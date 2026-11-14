@@ -1,0 +1,29 @@
+{
+  "name": "@ghostrelay/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared API contracts: OpenAPI document generated from the FastAPI service plus generated TypeScript types and a typed client",
+  "exports": {
+    ".": "./src/index.ts",
+    "./openapi.json": "./openapi.json"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "contracts:generate": "pnpm --filter @ghostrelay/api contracts:generate && openapi-typescript openapi.json -o src/schema.d.ts"
+  },
+  "dependencies": {
+    "@ghostrelay/domain": "workspace:*",
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "@ghostrelay/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

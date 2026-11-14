@@ -43,21 +43,34 @@ paths:
       summary: Liveness
       security: []
       responses:
-        '200': { description: Process alive, content: { application/json: { schema: { $ref: '#/components/schemas/Health' } } } }
+        "200":
+          {
+            description: Process alive,
+            content: { application/json: { schema: { $ref: "#/components/schemas/Health" } } },
+          }
   /ready:
     get:
       tags: [system]
       summary: Readiness (storage open, ledger verified to last K, projectors caught up)
       security: []
       responses:
-        '200': { description: Ready }
-        '503': { description: Not ready, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+        "200": { description: Ready }
+        "503":
+          {
+            description: Not ready,
+            content:
+              { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } },
+          }
   /status:
     get:
       tags: [system]
       summary: Node status, dependencies, lifecycle and connectivity mode
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/NodeStatus' } } } }
+        "200":
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: "#/components/schemas/NodeStatus" } } },
+          }
   /sessions:
     post:
       tags: [identity]
@@ -65,53 +78,102 @@ paths:
       security: []
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/SessionRequest' } } }
+        content: { application/json: { schema: { $ref: "#/components/schemas/SessionRequest" } } }
       responses:
-        '201': { description: Session, content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } } }
-        '401': { $ref: '#/components/responses/Problem' }
+        "201":
+          {
+            description: Session,
+            content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } },
+          }
+        "401": { $ref: "#/components/responses/Problem" }
   /sessions/challenge:
     post:
       tags: [identity]
       summary: Obtain a one-time challenge
       security: []
       responses:
-        '200': { description: Challenge, content: { application/json: { schema: { $ref: '#/components/schemas/Challenge' } } } }
+        "200":
+          {
+            description: Challenge,
+            content: { application/json: { schema: { $ref: "#/components/schemas/Challenge" } } },
+          }
   /identity/enrollment-requests:
     post:
       tags: [identity]
       summary: Begin enrollment of this device (produces request and SAS)
       responses:
-        '201': { description: Request created, content: { application/json: { schema: { $ref: '#/components/schemas/EnrollmentRequest' } } } }
+        "201":
+          {
+            description: Request created,
+            content:
+              { application/json: { schema: { $ref: "#/components/schemas/EnrollmentRequest" } } },
+          }
   /identity/devices:
     get:
       tags: [identity]
       summary: List devices and lease state (projection)
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Device' } } } } }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { $ref: "#/components/schemas/Device" } } },
+              },
+          }
   /identity/devices/{deviceId}/revoke:
     post:
       tags: [identity]
       summary: Revoke a device (T3)
-      parameters: [ { $ref: '#/components/parameters/DeviceId' }, { $ref: '#/components/parameters/CommandSignature' } ]
+      parameters:
+        [
+          { $ref: "#/components/parameters/DeviceId" },
+          { $ref: "#/components/parameters/CommandSignature" },
+        ]
       responses:
-        '201': { description: Event appended, content: { application/json: { schema: { $ref: '#/components/schemas/AppendResult' } } } }
-        '403': { $ref: '#/components/responses/Problem' }
+        "201":
+          {
+            description: Event appended,
+            content:
+              { application/json: { schema: { $ref: "#/components/schemas/AppendResult" } } },
+          }
+        "403": { $ref: "#/components/responses/Problem" }
   /commands:
     post:
       tags: [ledger]
       summary: Submit a typed command (validated, authorized, appended as event(s))
       parameters:
-        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 16, maxLength: 128 } }
-        - { $ref: '#/components/parameters/CommandSignature' }
+        - {
+            name: Idempotency-Key,
+            in: header,
+            required: true,
+            schema: { type: string, minLength: 16, maxLength: 128 },
+          }
+        - { $ref: "#/components/parameters/CommandSignature" }
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/Command' } } }
+        content: { application/json: { schema: { $ref: "#/components/schemas/Command" } } }
       responses:
-        '201': { description: Appended, content: { application/json: { schema: { $ref: '#/components/schemas/AppendResult' } } } }
-        '202': { description: Accepted, requires approval first, content: { application/json: { schema: { $ref: '#/components/schemas/ApprovalRequiredResult' } } } }
-        '400': { $ref: '#/components/responses/Problem' }
-        '403': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
+        "201":
+          {
+            description: Appended,
+            content:
+              { application/json: { schema: { $ref: "#/components/schemas/AppendResult" } } },
+          }
+        "202":
+          {
+            description: Accepted,
+            requires approval first,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/ApprovalRequiredResult" } },
+              },
+          }
+        "400": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
   /events:
     get:
       tags: [ledger]
@@ -121,65 +183,117 @@ paths:
         - { name: subject, in: query, schema: { type: string } }
         - { name: device, in: query, schema: { type: string } }
         - { name: after, in: query, description: Opaque cursor, schema: { type: string } }
-        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 100 } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 500, default: 100 },
+          }
         - { name: includeSuspect, in: query, schema: { type: boolean, default: false } }
       responses:
-        '200': { description: Page, content: { application/json: { schema: { $ref: '#/components/schemas/EventPage' } } } }
+        "200":
+          {
+            description: Page,
+            content: { application/json: { schema: { $ref: "#/components/schemas/EventPage" } } },
+          }
   /events/{eventId}:
     get:
       tags: [ledger]
       summary: Get one event with verification report
-      parameters: [ { $ref: '#/components/parameters/EventId' } ]
+      parameters: [{ $ref: "#/components/parameters/EventId" }]
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/EventDetail' } } } }
-        '404': { $ref: '#/components/responses/Problem' }
+        "200":
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: "#/components/schemas/EventDetail" } } },
+          }
+        "404": { $ref: "#/components/responses/Problem" }
   /events/{eventId}/proof:
     get:
       tags: [ledger]
       summary: Merkle inclusion proof against an evidence checkpoint
-      parameters: [ { $ref: '#/components/parameters/EventId' } ]
+      parameters: [{ $ref: "#/components/parameters/EventId" }]
       responses:
-        '200': { description: Proof, content: { application/json: { schema: { $ref: '#/components/schemas/InclusionProof' } } } }
+        "200":
+          {
+            description: Proof,
+            content:
+              { application/json: { schema: { $ref: "#/components/schemas/InclusionProof" } } },
+          }
   /ledger/verify:
     post:
       tags: [ledger]
       summary: Run integrity verification (async job)
       requestBody:
-        content: { application/json: { schema: { type: object, properties: { mode: { enum: [quick, full] } } } } }
+        content:
+          {
+            application/json:
+              { schema: { type: object, properties: { mode: { enum: [quick, full] } } } },
+          }
       responses:
-        '202': { description: Job accepted, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } }
+        "202":
+          {
+            description: Job accepted,
+            content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } },
+          }
   /evidence/packs:
     post:
       tags: [ledger]
       summary: Build a signed evidence pack for a set of events or an incident
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/EvidencePackRequest' } } }
+        content:
+          { application/json: { schema: { $ref: "#/components/schemas/EvidencePackRequest" } } }
       responses:
-        '202': { description: Job accepted, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } }
+        "202":
+          {
+            description: Job accepted,
+            content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } },
+          }
   /docs:
     post:
       tags: [docs]
       summary: Create a collaborative document (emits doc.created)
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/DocCreate' } } } }
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: "#/components/schemas/DocCreate" } } },
+        }
       responses:
-        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/DocRef' } } } }
+        "201":
+          {
+            description: Created,
+            content: { application/json: { schema: { $ref: "#/components/schemas/DocRef" } } },
+          }
   /docs/{docId}:
     get:
       tags: [docs]
       summary: Get current document JSON and heads
-      parameters: [ { $ref: '#/components/parameters/DocId' } ]
+      parameters: [{ $ref: "#/components/parameters/DocId" }]
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/DocState' } } } }
+        "200":
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: "#/components/schemas/DocState" } } },
+          }
   /docs/{docId}/changes:
     post:
       tags: [docs]
       summary: Submit a local Automerge change (server signs envelope when delegation allows, else client supplies signed envelope)
-      parameters: [ { $ref: '#/components/parameters/DocId' } ]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/DocChangeSubmit' } } } }
+      parameters: [{ $ref: "#/components/parameters/DocId" }]
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: "#/components/schemas/DocChangeSubmit" } } },
+        }
       responses:
-        '201': { description: Applied, content: { application/json: { schema: { $ref: '#/components/schemas/DocChangeResult' } } } }
-        '403': { $ref: '#/components/responses/Problem' }
+        "201":
+          {
+            description: Applied,
+            content:
+              { application/json: { schema: { $ref: "#/components/schemas/DocChangeResult" } } },
+          }
+        "403": { $ref: "#/components/responses/Problem" }
   /tasks:
     get:
       tags: [fieldops]
@@ -188,121 +302,283 @@ paths:
         - { name: status, in: query, schema: { type: string } }
         - { name: assignee, in: query, schema: { type: string } }
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Task' } } } } }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { $ref: "#/components/schemas/Task" } } },
+              },
+          }
   /incidents:
     get:
       tags: [fieldops]
       summary: List incidents
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Incident' } } } } }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { $ref: "#/components/schemas/Incident" } } },
+              },
+          }
   /twin/entities:
     get:
       tags: [twin]
       summary: List twin entities with derived state and provenance label
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/TwinEntity' } } } } }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { $ref: "#/components/schemas/TwinEntity" } } },
+              },
+          }
   /twin/entities/{entityId}/impact:
     get:
       tags: [twin]
       summary: Impact analysis (downstream dependents)
-      parameters: [ { name: entityId, in: path, required: true, schema: { type: string } } ]
+      parameters: [{ name: entityId, in: path, required: true, schema: { type: string } }]
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ImpactReport' } } } }
+        "200":
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: "#/components/schemas/ImpactReport" } } },
+          }
   /twin/telemetry:
     post:
       tags: [twin]
       summary: Ingest telemetry readings (adapters). Every reading must declare `simulated`
-      requestBody: { required: true, content: { application/json: { schema: { type: array, maxItems: 1000, items: { $ref: '#/components/schemas/Reading' } } } } }
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                {
+                  schema:
+                    {
+                      type: array,
+                      maxItems: 1000,
+                      items: { $ref: "#/components/schemas/Reading" },
+                    },
+                },
+            },
+        }
       responses:
-        '202': { description: Accepted }
+        "202": { description: Accepted }
   /workflows/definitions:
     get:
       tags: [workflow]
       summary: List workflow definitions
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/WorkflowDefinition' } } } } }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { type: array, items: { $ref: "#/components/schemas/WorkflowDefinition" } },
+                  },
+              },
+          }
   /workflows/instances:
     get:
       tags: [workflow]
       summary: List workflow instances
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/WorkflowInstance' } } } } }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { type: array, items: { $ref: "#/components/schemas/WorkflowInstance" } },
+                  },
+              },
+          }
   /approvals:
     get:
       tags: [approvals]
       summary: List approval requests
-      parameters: [ { name: state, in: query, schema: { enum: [pending, granted, denied, expired] } } ]
+      parameters:
+        [{ name: state, in: query, schema: { enum: [pending, granted, denied, expired] } }]
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ApprovalRequest' } } } } }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { type: array, items: { $ref: "#/components/schemas/ApprovalRequest" } },
+                  },
+              },
+          }
   /approvals/{requestId}/decision:
     post:
       tags: [approvals]
       summary: Grant or deny (human principals only, attestation required)
       parameters:
         - { name: requestId, in: path, required: true, schema: { type: string } }
-        - { $ref: '#/components/parameters/CommandSignature' }
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ApprovalDecision' } } } }
+        - { $ref: "#/components/parameters/CommandSignature" }
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: "#/components/schemas/ApprovalDecision" } } },
+        }
       responses:
-        '201': { description: Recorded, content: { application/json: { schema: { $ref: '#/components/schemas/AppendResult' } } } }
-        '403': { $ref: '#/components/responses/Problem' }
+        "201":
+          {
+            description: Recorded,
+            content:
+              { application/json: { schema: { $ref: "#/components/schemas/AppendResult" } } },
+          }
+        "403": { $ref: "#/components/responses/Problem" }
   /agents/runs:
     post:
       tags: [agents]
       summary: Request an agent run (T1 to request, run is propose-only)
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AgentRunRequest' } } } }
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: "#/components/schemas/AgentRunRequest" } } },
+        }
       responses:
-        '202': { description: Requested, content: { application/json: { schema: { $ref: '#/components/schemas/AgentRun' } } } }
-        '503': { $ref: '#/components/responses/Problem' }
+        "202":
+          {
+            description: Requested,
+            content: { application/json: { schema: { $ref: "#/components/schemas/AgentRun" } } },
+          }
+        "503": { $ref: "#/components/responses/Problem" }
   /agents/runs/{runId}:
     get:
       tags: [agents]
       summary: Run state, tool-call trace, proposals
-      parameters: [ { name: runId, in: path, required: true, schema: { type: string } } ]
+      parameters: [{ name: runId, in: path, required: true, schema: { type: string } }]
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AgentRun' } } } }
+        "200":
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: "#/components/schemas/AgentRun" } } },
+          }
   /knowledge/search:
     post:
       tags: [knowledge]
       summary: Hybrid retrieval with citations
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/KnowledgeQuery' } } } }
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: "#/components/schemas/KnowledgeQuery" } } },
+        }
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/KnowledgeResult' } } } }
+        "200":
+          {
+            description: OK,
+            content:
+              { application/json: { schema: { $ref: "#/components/schemas/KnowledgeResult" } } },
+          }
   /timemachine/sessions:
     post:
       tags: [timemachine]
       summary: Open a replay or what-if session (read-only fork)
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ReplayRequest' } } } }
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: "#/components/schemas/ReplayRequest" } } },
+        }
       responses:
-        '201': { description: Session, content: { application/json: { schema: { $ref: '#/components/schemas/ReplaySession' } } } }
+        "201":
+          {
+            description: Session,
+            content:
+              { application/json: { schema: { $ref: "#/components/schemas/ReplaySession" } } },
+          }
   /lab/experiments:
     post:
       tags: [lab]
       summary: Define and schedule a Blackout Labs experiment (scope, abort, rollback)
-      parameters: [ { $ref: '#/components/parameters/CommandSignature' } ]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Experiment' } } } }
+      parameters: [{ $ref: "#/components/parameters/CommandSignature" }]
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: "#/components/schemas/Experiment" } } },
+        }
       responses:
-        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Experiment' } } } }
-        '403': { $ref: '#/components/responses/Problem' }
+        "201":
+          {
+            description: Created,
+            content: { application/json: { schema: { $ref: "#/components/schemas/Experiment" } } },
+          }
+        "403": { $ref: "#/components/responses/Problem" }
   /sync/peers:
     get:
       tags: [sync]
       summary: Peers, session state, lag, violations
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/PeerStatus' } } } } }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { $ref: "#/components/schemas/PeerStatus" } } },
+              },
+          }
   /sync/bundles/export:
     post:
       tags: [sync]
       summary: Export a sealed bundle
-      requestBody: { content: { application/json: { schema: { type: object, properties: { sinceHeads: { type: object, additionalProperties: { type: integer } } } } } } }
+      requestBody:
+        {
+          content:
+            {
+              application/json:
+                {
+                  schema:
+                    {
+                      type: object,
+                      properties:
+                        { sinceHeads: { type: object, additionalProperties: { type: integer } } },
+                    },
+                },
+            },
+        }
       responses:
-        '202': { description: Job accepted, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } }
+        "202":
+          {
+            description: Job accepted,
+            content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } },
+          }
   /sync/bundles/import:
     post:
       tags: [sync]
       summary: Import a sealed bundle (idempotent)
-      requestBody: { required: true, content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+      requestBody:
+        {
+          required: true,
+          content: { application/octet-stream: { schema: { type: string, format: binary } } },
+        }
       responses:
-        '202': { description: Job accepted, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } }
+        "202":
+          {
+            description: Job accepted,
+            content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } },
+          }
 components:
   securitySchemes:
     session:
@@ -310,9 +586,17 @@ components:
       scheme: bearer
       description: Opaque short-lived session token. Never a JWT. Never stored in cookies.
   parameters:
-    DeviceId: { name: deviceId, in: path, required: true, schema: { $ref: '#/components/schemas/Hex32' } }
-    EventId: { name: eventId, in: path, required: true, schema: { $ref: '#/components/schemas/Hex32' } }
-    DocId: { name: docId, in: path, required: true, schema: { type: string, pattern: '^[a-z]+:[A-Za-z0-9_-]{8,64}$' } }
+    DeviceId:
+      { name: deviceId, in: path, required: true, schema: { $ref: "#/components/schemas/Hex32" } }
+    EventId:
+      { name: eventId, in: path, required: true, schema: { $ref: "#/components/schemas/Hex32" } }
+    DocId:
+      {
+        name: docId,
+        in: path,
+        required: true,
+        schema: { type: string, pattern: "^[a-z]+:[A-Za-z0-9_-]{8,64}$" },
+      }
     CommandSignature:
       name: X-GR-Command-Signature
       in: header
@@ -322,9 +606,9 @@ components:
   responses:
     Problem:
       description: Problem details
-      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
   schemas:
-    Hex32: { type: string, pattern: '^[0-9a-f]{64}$' }
+    Hex32: { type: string, pattern: "^[0-9a-f]{64}$" }
     Capability: { type: string, enum: [REAL, SIMULATED, EXPERIMENTAL, UNIMPLEMENTED] }
     Problem:
       type: object
@@ -334,7 +618,19 @@ components:
         title: { type: string }
         status: { type: integer }
         detail: { type: string }
-        code: { enum: [ValidationError, AuthzError, IntegrityError, ConflictError, DependencyUnavailable, PolicyDenied, Internal] }
+        code:
+          {
+            enum:
+              [
+                ValidationError,
+                AuthzError,
+                IntegrityError,
+                ConflictError,
+                DependencyUnavailable,
+                PolicyDenied,
+                Internal,
+              ],
+          }
         instance: { type: string }
     Health:
       type: object
@@ -344,9 +640,10 @@ components:
       type: object
       required: [lifecycle, connectivity, deviceId, orgId, dependencies]
       properties:
-        lifecycle: { enum: [Uninitialized, Enrolling, Active, Locked, Degraded, Quarantined, Revoked] }
+        lifecycle:
+          { enum: [Uninitialized, Enrolling, Active, Locked, Degraded, Quarantined, Revoked] }
         connectivity: { enum: [Isolated, Syncing, Converged, Partial] }
-        deviceId: { $ref: '#/components/schemas/Hex32' }
+        deviceId: { $ref: "#/components/schemas/Hex32" }
         orgId: { type: string }
         unsyncedLocalEvents: { type: integer }
         pendingEvents: { type: integer }
@@ -360,28 +657,40 @@ components:
             properties:
               name: { type: string }
               state: { enum: [up, degraded, down] }
-              capability: { $ref: '#/components/schemas/Capability' }
+              capability: { $ref: "#/components/schemas/Capability" }
     Challenge:
       type: object
       required: [nonce, audience, expiresAt]
-      properties: { nonce: { type: string }, audience: { type: string }, expiresAt: { type: integer } }
+      properties:
+        { nonce: { type: string }, audience: { type: string }, expiresAt: { type: integer } }
     SessionRequest:
       type: object
       required: [deviceId, nonce, signature]
-      properties: { deviceId: { $ref: '#/components/schemas/Hex32' }, nonce: { type: string }, signature: { type: string } }
+      properties:
+        {
+          deviceId: { $ref: "#/components/schemas/Hex32" },
+          nonce: { type: string },
+          signature: { type: string },
+        }
     Session:
       type: object
       required: [token, expiresAt, principal]
-      properties: { token: { type: string }, expiresAt: { type: integer }, principal: { type: string } }
+      properties:
+        { token: { type: string }, expiresAt: { type: integer }, principal: { type: string } }
     EnrollmentRequest:
       type: object
       required: [devicePub, nonce, sas]
-      properties: { devicePub: { $ref: '#/components/schemas/Hex32' }, nonce: { type: string }, sas: { type: string, description: Short authentication string to compare out of band } }
+      properties:
+        {
+          devicePub: { $ref: "#/components/schemas/Hex32" },
+          nonce: { type: string },
+          sas: { type: string, description: Short authentication string to compare out of band },
+        }
     Device:
       type: object
       required: [deviceId, principal, state, leaseNotAfter]
       properties:
-        deviceId: { $ref: '#/components/schemas/Hex32' }
+        deviceId: { $ref: "#/components/schemas/Hex32" }
         principal: { type: string }
         kind: { enum: [human, agent, service] }
         state: { enum: [active, revoked, quarantined] }
@@ -390,76 +699,153 @@ components:
       type: object
       required: [type, payload]
       properties:
-        type: { type: string, description: 'Registered command type, e.g. task.create' }
+        type: { type: string, description: "Registered command type, e.g. task.create" }
         subject: { type: string }
-        payload: { type: object, additionalProperties: true, description: Validated by the command's Zod schema. No floats }
+        payload:
+          {
+            type: object,
+            additionalProperties: true,
+            description: Validated by the command's Zod schema. No floats,
+          }
     AppendResult:
       type: object
       required: [eventIds]
-      properties: { eventIds: { type: array, items: { $ref: '#/components/schemas/Hex32' } } }
+      properties: { eventIds: { type: array, items: { $ref: "#/components/schemas/Hex32" } } }
     ApprovalRequiredResult:
       type: object
       required: [approvalRequestId]
-      properties: { approvalRequestId: { type: string }, requiredApprovers: { type: integer }, expiresAt: { type: integer } }
+      properties:
+        {
+          approvalRequestId: { type: string },
+          requiredApprovers: { type: integer },
+          expiresAt: { type: integer },
+        }
     EventHeader:
       type: object
       required: [v, org, dev, seq, prev, deps, type, schema, actor, hlc, payloadHash]
       properties:
         v: { const: 1 }
         org: { type: string }
-        dev: { $ref: '#/components/schemas/Hex32' }
+        dev: { $ref: "#/components/schemas/Hex32" }
         seq: { type: integer, minimum: 1 }
-        prev: { oneOf: [ { $ref: '#/components/schemas/Hex32' }, { type: 'null' } ] }
-        deps: { type: array, maxItems: 32, items: { $ref: '#/components/schemas/Hex32' } }
+        prev: { oneOf: [{ $ref: "#/components/schemas/Hex32" }, { type: "null" }] }
+        deps: { type: array, maxItems: 32, items: { $ref: "#/components/schemas/Hex32" } }
         type: { type: string }
         schema: { type: integer }
         actor: { type: string }
         subject: { type: string }
-        hlc: { type: object, required: [wall, ctr], properties: { wall: { type: integer }, ctr: { type: integer } } }
-        payloadHash: { $ref: '#/components/schemas/Hex32' }
-        attest: { type: object, properties: { dev: { $ref: '#/components/schemas/Hex32' }, sig: { type: string } } }
+        hlc:
+          {
+            type: object,
+            required: [wall, ctr],
+            properties: { wall: { type: integer }, ctr: { type: integer } },
+          }
+        payloadHash: { $ref: "#/components/schemas/Hex32" }
+        attest:
+          {
+            type: object,
+            properties: { dev: { $ref: "#/components/schemas/Hex32" }, sig: { type: string } },
+          }
     EventDetail:
       type: object
       required: [id, header, sig, authz, verification]
       properties:
-        id: { $ref: '#/components/schemas/Hex32' }
-        header: { $ref: '#/components/schemas/EventHeader' }
+        id: { $ref: "#/components/schemas/Hex32" }
+        header: { $ref: "#/components/schemas/EventHeader" }
         sig: { type: string }
         payload: { type: object, additionalProperties: true }
         payloadState: { enum: [present, shredded, absent] }
         authz: { enum: [VALID, SUSPECT] }
-        verification: { type: object, properties: { hashOk: { type: boolean }, sigOk: { type: boolean }, chainOk: { type: boolean }, depsPresent: { type: boolean } } }
+        verification:
+          {
+            type: object,
+            properties:
+              {
+                hashOk: { type: boolean },
+                sigOk: { type: boolean },
+                chainOk: { type: boolean },
+                depsPresent: { type: boolean },
+              },
+          }
     EventPage:
       type: object
       required: [items]
-      properties: { items: { type: array, items: { $ref: '#/components/schemas/EventDetail' } }, next: { type: string } }
+      properties:
+        {
+          items: { type: array, items: { $ref: "#/components/schemas/EventDetail" } },
+          next: { type: string },
+        }
     InclusionProof:
       type: object
       required: [checkpointId, merkleRoot, path]
-      properties: { checkpointId: { $ref: '#/components/schemas/Hex32' }, merkleRoot: { type: string }, leafIndex: { type: integer }, path: { type: array, items: { type: string } } }
+      properties:
+        {
+          checkpointId: { $ref: "#/components/schemas/Hex32" },
+          merkleRoot: { type: string },
+          leafIndex: { type: integer },
+          path: { type: array, items: { type: string } },
+        }
     Job:
       type: object
       required: [jobId, state]
-      properties: { jobId: { type: string }, state: { enum: [queued, running, succeeded, failed] }, resultRef: { type: string } }
+      properties:
+        {
+          jobId: { type: string },
+          state: { enum: [queued, running, succeeded, failed] },
+          resultRef: { type: string },
+        }
     EvidencePackRequest:
       type: object
       required: [scope]
-      properties: { scope: { oneOf: [ { type: object, properties: { incidentId: { type: string } }, required: [incidentId] }, { type: object, properties: { eventIds: { type: array, items: { $ref: '#/components/schemas/Hex32' } } }, required: [eventIds] } ] } }
+      properties:
+        {
+          scope:
+            {
+              oneOf:
+                [
+                  {
+                    type: object,
+                    properties: { incidentId: { type: string } },
+                    required: [incidentId],
+                  },
+                  {
+                    type: object,
+                    properties:
+                      { eventIds: { type: array, items: { $ref: "#/components/schemas/Hex32" } } },
+                    required: [eventIds],
+                  },
+                ],
+            },
+        }
     DocCreate:
       type: object
       required: [kind, aclRef]
-      properties: { kind: { enum: [task-body, incident-notes, kb-article, twin-layout, workflow-draft, note] }, aclRef: { type: string } }
+      properties:
+        {
+          kind:
+            { enum: [task-body, incident-notes, kb-article, twin-layout, workflow-draft, note] },
+          aclRef: { type: string },
+        }
     DocRef: { type: object, required: [docId], properties: { docId: { type: string } } }
     DocState:
       type: object
       required: [docId, heads, state]
-      properties: { docId: { type: string }, heads: { type: array, items: { type: string } }, state: { type: object, additionalProperties: true } }
+      properties:
+        {
+          docId: { type: string },
+          heads: { type: array, items: { type: string } },
+          state: { type: object, additionalProperties: true },
+        }
     DocChangeSubmit:
       type: object
       required: [change]
       properties:
         change: { type: string, description: base64url Automerge change bytes }
-        envelope: { type: object, description: Client-signed envelope when the server may not delegate-sign }
+        envelope:
+          {
+            type: object,
+            description: Client-signed envelope when the server may not delegate-sign,
+          }
     DocChangeResult:
       type: object
       required: [changeHash, applied]
@@ -472,12 +858,22 @@ components:
         title: { type: string }
         status: { enum: [open, assigned, in_progress, blocked, done, verified, cancelled] }
         assignee: { type: string }
-        conflict: { type: boolean, description: True when concurrent assignment or transition was resolved by rule }
+        conflict:
+          {
+            type: boolean,
+            description: True when concurrent assignment or transition was resolved by rule,
+          }
         bodyDocId: { type: string }
     Incident:
       type: object
       required: [incidentId, severity, state]
-      properties: { incidentId: { type: string }, severity: { type: integer, minimum: 1, maximum: 5 }, state: { enum: [declared, investigating, mitigating, resolved, closed] }, notesDocId: { type: string } }
+      properties:
+        {
+          incidentId: { type: string },
+          severity: { type: integer, minimum: 1, maximum: 5 },
+          state: { enum: [declared, investigating, mitigating, resolved, closed] },
+          notesDocId: { type: string },
+        }
     TwinEntity:
       type: object
       required: [entityId, kind, state, stateSource]
@@ -487,14 +883,18 @@ components:
         name: { type: string }
         state: { enum: [unknown, nominal, degraded, failed, maintenance] }
         stateSource: { enum: [real, simulated] }
-        capability: { $ref: '#/components/schemas/Capability' }
+        capability: { $ref: "#/components/schemas/Capability" }
     Reading:
       type: object
       required: [streamId, ts, value, simulated]
       properties:
         streamId: { type: string }
         ts: { type: integer }
-        value: { type: number, description: 'Ingest only. Never signed. Ledger digests use scaled integers' }
+        value:
+          {
+            type: number,
+            description: "Ingest only. Never signed. Ledger digests use scaled integers",
+          }
         quality: { type: integer }
         simulated: { type: boolean }
     ImpactReport:
@@ -502,21 +902,54 @@ components:
       required: [root, impacted]
       properties:
         root: { type: string }
-        impacted: { type: array, items: { type: object, properties: { entityId: { type: string }, path: { type: array, items: { type: string } }, criticality: { type: integer } } } }
-        capability: { $ref: '#/components/schemas/Capability' }
+        impacted:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                properties:
+                  {
+                    entityId: { type: string },
+                    path: { type: array, items: { type: string } },
+                    criticality: { type: integer },
+                  },
+              },
+          }
+        capability: { $ref: "#/components/schemas/Capability" }
     WorkflowDefinition:
       type: object
       required: [defId, version, defHash]
-      properties: { defId: { type: string }, version: { type: integer }, defHash: { $ref: '#/components/schemas/Hex32' }, graph: { type: object, additionalProperties: true } }
+      properties:
+        {
+          defId: { type: string },
+          version: { type: integer },
+          defHash: { $ref: "#/components/schemas/Hex32" },
+          graph: { type: object, additionalProperties: true },
+        }
     WorkflowInstance:
       type: object
       required: [instanceId, defId, state, epoch, ownerDevice]
       properties:
         instanceId: { type: string }
         defId: { type: string }
-        state: { enum: [Started, Running, WaitingApproval, WaitingEvent, Compensating, Suspended, Completed, Failed, Cancelled] }
+        state:
+          {
+            enum:
+              [
+                Started,
+                Running,
+                WaitingApproval,
+                WaitingEvent,
+                Compensating,
+                Suspended,
+                Completed,
+                Failed,
+                Cancelled,
+              ],
+          }
         epoch: { type: integer }
-        ownerDevice: { $ref: '#/components/schemas/Hex32' }
+        ownerDevice: { $ref: "#/components/schemas/Hex32" }
         duplicateRisk: { type: boolean }
     ApprovalRequest:
       type: object
@@ -524,7 +957,7 @@ components:
       properties:
         requestId: { type: string }
         action: { type: string }
-        paramsHash: { $ref: '#/components/schemas/Hex32' }
+        paramsHash: { $ref: "#/components/schemas/Hex32" }
         risk: { enum: [2, 3] }
         required: { type: integer }
         state: { enum: [pending, granted, denied, expired] }
@@ -534,11 +967,21 @@ components:
     ApprovalDecision:
       type: object
       required: [decision, paramsHash]
-      properties: { decision: { enum: [grant, deny] }, paramsHash: { $ref: '#/components/schemas/Hex32' }, comment: { type: string, maxLength: 2000 } }
+      properties:
+        {
+          decision: { enum: [grant, deny] },
+          paramsHash: { $ref: "#/components/schemas/Hex32" },
+          comment: { type: string, maxLength: 2000 },
+        }
     AgentRunRequest:
       type: object
       required: [agent, goal]
-      properties: { agent: { enum: [triage, investigator, planner, scribe, comms, sentinel] }, goal: { type: string, maxLength: 8000 }, contextRefs: { type: array, items: { type: string } } }
+      properties:
+        {
+          agent: { enum: [triage, investigator, planner, scribe, comms, sentinel] },
+          goal: { type: string, maxLength: 8000 },
+          contextRefs: { type: array, items: { type: string } },
+        }
     AgentRun:
       type: object
       required: [runId, state]
@@ -547,39 +990,126 @@ components:
         state: { enum: [Requested, Running, ProposalPending, Completed, Failed, Cancelled] }
         modelDigest: { type: string }
         failureReason: { enum: [timeout, budget, model-unavailable, guardrail] }
-        capability: { $ref: '#/components/schemas/Capability' }
-        proposals: { type: array, items: { type: object, properties: { proposalId: { type: string }, action: { type: string }, risk: { type: integer }, approvalRequestId: { type: string } } } }
+        capability: { $ref: "#/components/schemas/Capability" }
+        proposals:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                properties:
+                  {
+                    proposalId: { type: string },
+                    action: { type: string },
+                    risk: { type: integer },
+                    approvalRequestId: { type: string },
+                  },
+              },
+          }
     KnowledgeQuery:
       type: object
       required: [q]
-      properties: { q: { type: string, maxLength: 2000 }, k: { type: integer, minimum: 1, maximum: 50, default: 8 } }
+      properties:
+        {
+          q: { type: string, maxLength: 2000 },
+          k: { type: integer, minimum: 1, maximum: 50, default: 8 },
+        }
     KnowledgeResult:
       type: object
       required: [hits, mode]
       properties:
         mode: { enum: [hybrid, fts-only] }
-        hits: { type: array, items: { type: object, required: [chunkId, sourceRef, text], properties: { chunkId: { type: integer }, sourceRef: { type: string }, text: { type: string }, score: { type: number } } } }
+        hits:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                required: [chunkId, sourceRef, text],
+                properties:
+                  {
+                    chunkId: { type: integer },
+                    sourceRef: { type: string },
+                    text: { type: string },
+                    score: { type: number },
+                  },
+              },
+          }
     ReplayRequest:
       type: object
       required: [mode]
       properties:
         mode: { enum: [point-in-time, replay, what-if] }
-        atEvent: { $ref: '#/components/schemas/Hex32' }
+        atEvent: { $ref: "#/components/schemas/Hex32" }
         overrides: { type: array, items: { type: object, additionalProperties: true } }
     ReplaySession:
       type: object
       required: [sessionId, mode, readOnly]
-      properties: { sessionId: { type: string }, mode: { type: string }, readOnly: { const: true }, label: { const: SIMULATED } }
+      properties:
+        {
+          sessionId: { type: string },
+          mode: { type: string },
+          readOnly: { const: true },
+          label: { const: SIMULATED },
+        }
     Experiment:
       type: object
       required: [name, scope, faults, abort]
       properties:
         name: { type: string }
-        scope: { type: object, properties: { nodes: { type: array, items: { $ref: '#/components/schemas/Hex32' } }, labMode: { type: boolean } }, required: [nodes] }
-        faults: { type: array, items: { type: object, properties: { kind: { enum: [partition, delay, drop, duplicate, reorder, corrupt, clock-skew, inference-down] }, params: { type: object, additionalProperties: true } }, required: [kind] } }
-        abort: { type: object, properties: { maxDurationMs: { type: integer }, rollback: { const: true } }, required: [maxDurationMs, rollback] }
+        scope:
+          {
+            type: object,
+            properties:
+              {
+                nodes: { type: array, items: { $ref: "#/components/schemas/Hex32" } },
+                labMode: { type: boolean },
+              },
+            required: [nodes],
+          }
+        faults:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                properties:
+                  {
+                    kind:
+                      {
+                        enum:
+                          [
+                            partition,
+                            delay,
+                            drop,
+                            duplicate,
+                            reorder,
+                            corrupt,
+                            clock-skew,
+                            inference-down,
+                          ],
+                      },
+                    params: { type: object, additionalProperties: true },
+                  },
+                required: [kind],
+              },
+          }
+        abort:
+          {
+            type: object,
+            properties: { maxDurationMs: { type: integer }, rollback: { const: true } },
+            required: [maxDurationMs, rollback],
+          }
         assertions: { type: array, items: { type: string } }
     PeerStatus:
       type: object
       required: [peerDevice, state]
-      properties: { peerDevice: { $ref: '#/components/schemas/Hex32' }, state: { type: string }, lastSeen: { type: integer }, lagEvents: { type: integer }, violations: { type: integer }, skewEstimateMs: { type: integer } }
+      properties:
+        {
+          peerDevice: { $ref: "#/components/schemas/Hex32" },
+          state: { type: string },
+          lastSeen: { type: integer },
+          lagEvents: { type: integer },
+          violations: { type: integer },
+          skewEstimateMs: { type: integer },
+        }

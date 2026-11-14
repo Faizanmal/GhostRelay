@@ -1,0 +1,40 @@
+{
+  "name": "ghostrelay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GhostRelay: local-first Autonomous Resilience OS (Kiroween 2026)",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.18.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "bootstrap": "node scripts/bootstrap.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "contracts:generate": "turbo run contracts:generate --filter=@ghostrelay/contracts",
+    "contracts:check": "node scripts/contracts-check.mjs",
+    "e2e": "pnpm --filter @ghostrelay/web e2e",
+    "infra:up": "node scripts/infra.mjs up",
+    "infra:down": "node scripts/infra.mjs down",
+    "infra:ps": "node scripts/infra.mjs ps",
+    "infra:logs": "node scripts/infra.mjs logs",
+    "infra:config": "node scripts/infra.mjs config",
+    "db:migrate": "pnpm --filter @ghostrelay/api migrate",
+    "db:revision": "pnpm --filter @ghostrelay/api revision",
+    "db:downgrade": "pnpm --filter @ghostrelay/api downgrade",
+    "infra:init": "pnpm --filter @ghostrelay/api init-infra",
+    "verify": "node scripts/verify.mjs"
+  },
+  "devDependencies": {
+    "prettier": "catalog:",
+    "turbo": "catalog:"
+  }
+}

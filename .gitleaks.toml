@@ -1,0 +1,8 @@
+# Extend the default gitleaks rules. Only documented placeholders are allowlisted.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented placeholders and test fixtures"
+regexes = ['''CHANGE_ME''', '''hunter2''', '''AKIAEXAMPLE''']
+paths = ['''pnpm-lock\.yaml''', '''services/api/uv\.lock''']

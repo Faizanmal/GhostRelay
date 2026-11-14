@@ -1,32 +1,56 @@
 # Technology Stack (validated)
 
-Source: npm registry `latest` metadata and nodejs.org / vendor pages, checked **2026-11-14**. Re-check before pinning at scaffold time with `npm view <pkg> version`. "Validated" means package metadata (version, engines, license, peers) was read. API behavior still needs the listed spike.
+Sources: npm registry `latest`, PyPI resolution by `uv`, Docker Hub tag API, GitHub releases API, nodejs.org. Checked **2026-11-14**. "Validated" means version metadata was read or the dependency was installed and exercised. API behavior beyond that still needs the listed spike or test.
 
-| Area | Choice | Version seen | Notes |
+Stack amendment: ADR 0019 adds a hub tier (Next.js, FastAPI, Postgres/pgvector, Redis, NATS, Mosquitto, S3, observability) without changing the source-of-truth invariants.
+
+## Runtimes and tooling
+| Area | Choice | Version | Notes |
 | --- | --- | --- | --- |
-| Runtime | Node.js | 26.x Active LTS (since 2026-10-28), 24.x Maintenance | Min supported 24 |
-| Package manager | pnpm | 12.18.0 | Workspaces |
-| Language | TypeScript | **6.0.x pinned** (7.0.2 is latest) | typescript-eslint 8.72.2 peer is `<6.1.0`. TS 7 evaluated for type-check only |
-| Test | Vitest | 5.1.0 | Node `^22.12 \|\| ^24 \|\| >=26` |
-| Property testing | fast-check | 4.10.2 | |
+| Runtime | Node.js | 26.x Active LTS (dev machine 26.5.0). Min 24 | `.node-version` = 26 |
+| Package manager | pnpm | 11.18.0 (`packageManager`) | Workspaces + catalog. pnpm 12.18.0 exists. Upgrade is a separate change |
+| Monorepo tasks | Turborepo | 2.11.11 | |
+| Language | TypeScript | ~6.0.3 (catalog) | typescript-eslint 8.72.2 peer is `<6.1.0`. TS 7.0.2 not used yet |
+| Lint | ESLint 9.39 + typescript-eslint 8.72 (strict type-checked) + eslint-config-next 16.4.6 | | ESLint 9 marked deprecated upstream in favor of 10. Upgrade after eslint-config-next supports it |
+| Format | Prettier | 3.9.x | Ruff format for Python |
+| Unit/property tests | Vitest 5.1, fast-check 4.10 | | |
 | E2E | @playwright/test | 1.65.1 | |
-| Validation | Zod | 4.6.7 | Single source for types, validation, OpenAPI |
-| API server | Fastify | 5.12.8 | Zod-4 plugin compatibility to confirm at scaffold |
-| UI | React 19.3.1, Vite 8.3.8 | | |
-| Graph canvas | @xyflow/react | 12.12.1 | |
-| State machines | xstate | 5.33.4 | |
-| CRDT | @automerge/automerge | 3.5.0 | `author` field exists. No built-in change signatures (ADR 0005). Spike S-02 |
-| Crypto | @noble/curves 2.4.0, @noble/hashes 2.4.0, @noble/ciphers 2.4.0 | | Audited, ESM, provenance-attested |
-| SQLite | better-sqlite3 | 13.1.1 | Node `>=22`. Spike S-01 |
-| Vector search | sqlite-vec | 0.1.9 | Pre-1.0 → `EXPERIMENTAL`. Spike S-08 |
-| Observability | @opentelemetry/api | 1.10.0 | |
-| MCP | @modelcontextprotocol/sdk | 1.32.2 | peer: zod `^3.25 \|\| ^4.0` |
-| Inference engines | llama.cpp / Ollama (external) | not pinned | Spike S-09. `ollama` npm 0.6.4 optional |
+| Python | 3.13 via uv 0.8.3 | | `uv init --package` scaffold |
+| Python lint/type | ruff 0.17.5, mypy 2.4 (strict, pydantic plugin) | | |
+| Python tests | pytest 9.2, pytest-asyncio 1.5, httpx 0.28 | | |
+| Git hooks | pre-commit 4.6 with pre-commit-hooks v6.0.0, gitleaks v8.30.1, ruff-pre-commit v0.17.5 | | |
+| CI actions | checkout v7, setup-node v7, pnpm/action-setup v6, setup-uv v10, upload-artifact v7, gitleaks-action v3 | | |
 
-## Candidates not yet validated (do not use before checking)
-`ws`, mDNS library, MQTT client, PDF text extraction, expression engine (CEL vs JSON Logic), Merkle library, dependency-cruiser, Spectral, Mermaid CLI, gitleaks-class secret scanner, CodeQL/Semgrep, TanStack Query, router library, testing-library, secret/keystore bindings.
+## Application libraries
+| Area | Choice | Version |
+| --- | --- | --- |
+| Web framework | Next.js 16.4.6, React 19.3.0, Tailwind 4.3.3 | scaffolded by `create-next-app` |
+| Validation (TS) | Zod 4.6.x | |
+| Logging (TS) | pino 10.x | |
+| API contracts | openapi-typescript 7.13 (generator), openapi-fetch (client) | |
+| Hub API | FastAPI 0.162, uvicorn 0.54, pydantic-settings 2.16 | |
+| Logging (Py) | structlog 26.1 | |
+| DB | SQLAlchemy 2, psycopg 3.3 (binary), Alembic 1.20, pgvector-python 0.5 | |
+| Clients | redis-py 8.1, nats-py 2.16, aiomqtt 2.5, boto3 1.44 | |
+| Telemetry | OpenTelemetry SDK 1.45, OTLP/HTTP exporter, FastAPI instrumentation 0.66b2 | |
+
+## Infrastructure images (Docker Hub tags checked 2026-11-14)
+| Service | Image |
+| --- | --- |
+| PostgreSQL 18 + pgvector 0.8.7 | `pgvector/pgvector:0.8.7-pg18-trixie` |
+| Redis | `redis:8.8.4-alpine` |
+| NATS (JetStream) | `nats:2.15.3-alpine` |
+| MQTT | `eclipse-mosquitto:2.1.2-alpine` |
+| S3-compatible | `chrislusf/seaweedfs:4.53` (MinIO CE archived upstream, see ADR 0019) |
+| OTel Collector | `otel/opentelemetry-collector-contrib:0.165.0` |
+| Tracing | `jaegertracing/jaeger:2.23.0` |
+| Metrics | `prom/prometheus:v3.16.0` |
+| Dashboards | `grafana/grafana:13.2.6` |
+
+## Core packages from Phase 0 (not yet installed)
+@automerge/automerge 3.5.0, @noble/curves 2.4.0, @noble/hashes 2.4.0, @noble/ciphers 2.4.0, better-sqlite3 13.1.1, xstate 5.33.4, @xyflow/react 12.12.1, @opentelemetry/api 1.10.0, @modelcontextprotocol/sdk 1.32.2, sqlite-vec 0.1.9 (EXPERIMENTAL). Spikes S-01..S-09 still apply.
 
 ## Rules
-- Pin exact versions in the lockfile. Record any upgrade in an ADR note.
-- New dependency: check license (OSI-compatible), maintenance, provenance, size, and whether the crypto/consensus rule (AGENTS.md rule 4) applies.
-- Scaffolding uses official CLIs (`pnpm create vite`, `pnpm create playwright`, `pnpm init`).
+- Pin exact image tags and lockfiles. Record upgrades here with the date.
+- New dependency: check license (OSI-compatible), maintenance, provenance, and whether AGENTS.md rule 4 (no hand-rolled crypto/consensus) applies.
+- Scaffold with official CLIs (`pnpm create next-app`, `uv init`, `pnpm init`).

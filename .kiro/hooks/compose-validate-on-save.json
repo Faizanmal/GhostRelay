@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Validate Compose on infra save",
+      "trigger": "PostFileSave",
+      "description": "Validate the Docker Compose file after compose or infra config files are saved.",
+      "matcher": "infra[\\\\/].*\\.(ya?ml|conf|sh)$",
+      "action": {
+        "type": "command",
+        "command": "pnpm infra:config",
+        "timeout": 60
+      }
+    }
+  ]
+}

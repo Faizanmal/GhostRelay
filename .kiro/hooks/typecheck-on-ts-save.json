@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Typecheck on TypeScript save",
+      "trigger": "PostFileSave",
+      "description": "Type-check the TypeScript workspace packages after a TS/TSX file is saved.",
+      "matcher": "\\.(ts|tsx|mts)$",
+      "action": {
+        "type": "command",
+        "command": "pnpm --filter @ghostrelay/web --filter @ghostrelay/domain --filter @ghostrelay/contracts typecheck",
+        "timeout": 180
+      }
+    }
+  ]
+}

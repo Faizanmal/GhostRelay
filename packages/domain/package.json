@@ -1,0 +1,26 @@
+{
+  "name": "@ghostrelay/domain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared GhostRelay domain types and schemas (capability labels, health, errors, profiles)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ghostrelay/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

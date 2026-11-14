@@ -1,0 +1,38 @@
+{
+  "name": "@ghostrelay/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GhostRelay Command Center (Next.js)",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3000",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1 --port 3000",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "e2e:install": "playwright install chromium"
+  },
+  "dependencies": {
+    "@ghostrelay/contracts": "workspace:*",
+    "@ghostrelay/domain": "workspace:*",
+    "next": "16.4.6",
+    "pino": "catalog:",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ghostrelay/config": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "catalog:",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "catalog:",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Guard .kiro against gitignore",
+      "trigger": "PostFileSave",
+      "description": "Block if .kiro becomes gitignored (Kiroween 2026 disqualification risk).",
+      "matcher": "\\.gitignore$",
+      "action": {
+        "type": "command",
+        "command": "node -e \"const r=require('node:child_process').spawnSync('git',['check-ignore','-q','.kiro/steering/product.md']);if(r.status===0){console.error('.kiro is gitignored: this would disqualify the Kiroween submission');process.exit(2)}\"",
+        "timeout": 30
+      }
+    }
+  ]
+}

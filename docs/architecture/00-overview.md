@@ -93,6 +93,8 @@ Node classes:
 
 ## 4. Authority ownership table (normative)
 
+Hub-tier stores (ADR 0019) never appear in the Authority column below: PostgreSQL/pgvector, Redis, NATS JetStream, Mosquitto and S3 hold only derived, ephemeral or transport data.
+
 | Data | Authority | Synced as | Notes |
 | --- | --- | --- | --- |
 | Org genesis, principals, devices, roles, grants, revocations | Ledger | Events | Root of trust |

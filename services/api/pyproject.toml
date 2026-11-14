@@ -1,0 +1,94 @@
+[project]
+name = "ghostrelay-api"
+version = "0.1.0"
+description = "GhostRelay hub API: derived data, Knowledge Hub storage, hub-side AI-adjacent workloads"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "GhostRelay contributors" }]
+requires-python = ">=3.13"
+dependencies = [
+    "aiomqtt>=2.5.1",
+    "alembic>=1.20.1",
+    "boto3>=1.44.3",
+    "fastapi>=0.162.7",
+    "nats-py>=2.16.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.45.2",
+    "opentelemetry-instrumentation-fastapi>=0.66b2",
+    "opentelemetry-sdk>=1.45.2",
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.3",
+    "redis>=8.1.0",
+    "sqlalchemy>=2",
+    "structlog>=26.1.0",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[project.scripts]
+ghostrelay-api = "ghostrelay_api.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.8.3,<0.9.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.5",
+    "types-boto3[s3]>=1.44.3",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+extend-exclude = ["migrations/versions/__pycache__"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "S", "ASYNC", "SIM", "RUF", "PL", "C4", "PT", "TID", "T20", "N",
+]
+ignore = [
+    "E501",    # the formatter owns line wrapping; long strings are allowed
+    "PLC0415", # lazy imports are intentional in the CLI and probes (startup cost, optional deps)
+    "PLR0911", # CLI dispatch has many returns
+    "PLR2004", # magic values in comparisons are fine in probes and tests
+    "PLR0913", # many parameters in settings-like constructors
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLR0915"]
+"migrations/**" = ["N999"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src", "tests", "migrations"]
+mypy_path = "src"
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["nats.*", "pgvector.*", "aiomqtt.*", "alembic.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -m 'not integration'"
+markers = [
+    "integration: needs running infrastructure (docker compose); run with `pytest -m integration`",
+]
+filterwarnings = ["error::DeprecationWarning:ghostrelay_api.*"]
+
+[tool.coverage.run]
+source = ["ghostrelay_api"]
+branch = true

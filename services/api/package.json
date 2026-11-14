@@ -1,0 +1,20 @@
+{
+  "name": "@ghostrelay/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Turborepo wrapper for the uv-managed FastAPI service",
+  "scripts": {
+    "dev": "uv run ghostrelay-api serve",
+    "build": "uv sync --locked",
+    "lint": "uv run ruff check . && uv run ruff format --check .",
+    "format": "uv run ruff format . && uv run ruff check --fix .",
+    "typecheck": "uv run mypy",
+    "test": "uv run pytest",
+    "test:integration": "uv run pytest -m integration -o addopts=\"-ra --strict-markers\"",
+    "migrate": "uv run ghostrelay-api migrate",
+    "downgrade": "uv run ghostrelay-api downgrade",
+    "revision": "uv run ghostrelay-api revision",
+    "init-infra": "uv run ghostrelay-api init-infra",
+    "contracts:generate": "uv run ghostrelay-api openapi ../../packages/contracts/openapi.json"
+  }
+}

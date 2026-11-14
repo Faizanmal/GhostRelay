@@ -1,0 +1,30 @@
+packages:
+  - apps/*
+  - packages/*
+  - services/*
+
+# Single place for shared dependency versions (referenced as "catalog:" in package.json files).
+# Versions validated against the npm registry on 2026-11-14. See .kiro/steering/tech.md.
+catalog:
+  typescript: ~6.0.3
+  zod: ^4.6.7
+  vitest: ^5.1.0
+  fast-check: ^4.10.2
+  prettier: ^3.9.6
+  turbo: ^2.11.11
+  eslint: ^9.39.0
+  "@eslint/js": ^9.39.0
+  typescript-eslint: ^8.72.2
+  "@types/node": ^24.0.0
+  "@playwright/test": ^1.65.1
+  pino: ^10.1.0
+
+# pnpm 11 blocks dependency build scripts unless explicitly allowed.
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+
+minimumReleaseAgeExclude:
+  - "@playwright/test@1.65.1"
+  - playwright-core@1.65.1
+  - playwright@1.65.1

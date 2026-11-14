@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Ruff on Python save",
+      "trigger": "PostFileSave",
+      "description": "Run ruff lint and format check on the FastAPI service after a Python file is saved.",
+      "matcher": "services[\\\\/]api[\\\\/].*\\.py$",
+      "action": {
+        "type": "command",
+        "command": "pnpm --filter @ghostrelay/api lint",
+        "timeout": 120
+      }
+    }
+  ]
+}

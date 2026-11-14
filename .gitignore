@@ -30,3 +30,25 @@ models/*.gguf
 Thumbs.db
 .vscode/
 .idea/
+
+# Build tooling
+.next/
+.turbo/
+out/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Local environment (examples are committed, real values never)
+.env.local
+.env.*.local
+infra/.generated/

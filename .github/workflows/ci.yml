@@ -1,0 +1,136 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  typescript:
+    name: TypeScript (lint, typecheck, test, build, contracts)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v10
+        with:
+          working-directory: services/api
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --locked
+        working-directory: services/api
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Contracts are up to date
+        run: pnpm contracts:check
+
+  python:
+    name: Python (ruff, mypy, pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          working-directory: services/api
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest --cov --cov-report=term
+
+  integration:
+    name: Integration (compose, migrations, connectivity)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v10
+        with:
+          working-directory: services/api
+      - run: pnpm install --frozen-lockfile
+      - name: Generate .env with random secrets
+        run: node scripts/bootstrap.mjs --skip-install
+      - run: pnpm infra:config
+      - run: pnpm infra:up postgres redis nats mqtt s3
+      - run: pnpm db:migrate
+      - run: pnpm infra:init
+      - run: pnpm --filter @ghostrelay/api test:integration
+      - name: Compose logs on failure
+        if: failure()
+        run: pnpm infra:logs
+      - if: always()
+        run: pnpm infra:down --volumes
+
+  e2e:
+    name: End-to-end health (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v10
+        with:
+          working-directory: services/api
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --locked
+        working-directory: services/api
+      - run: pnpm --filter @ghostrelay/web exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: pnpm e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  hackathon-compliance:
+    name: Kiroween compliance (.kiro committed, license present)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: .kiro is tracked and not ignored
+        run: |
+          test -d .kiro/steering && test -d .kiro/specs
+          if git check-ignore -q .kiro/steering/product.md; then echo ".kiro is gitignored"; exit 1; fi
+          git ls-files --error-unmatch .kiro/steering/product.md
+      - name: LICENSE present
+        run: test -s LICENSE && grep -q "MIT License" LICENSE

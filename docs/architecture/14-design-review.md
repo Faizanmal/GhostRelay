@@ -22,6 +22,8 @@ Review date: 2026-11-14. Method: cross-read all architecture documents against t
 | C-14 | `events.authz_status` is mutable (VALID → SUSPECT) while the ledger is append-only | `authz_status` is a derived flag recomputed from the event set (excluded from immutability trigger) and explicitly outside the immutable columns | 05 §1 | RESOLVED |
 | C-15 | Executed effects can later be found SUSPECT (revocation arrives after execution) | Cannot be undone. Gate checks SUSPECT at execution time only. Residual risk documented (L-RV-1), mitigated by T2/T3 lease and co-sign requirements | 03, 12 | ACCEPTED-RISK |
 | C-16 | Workflow takeover needs an approver, which may be unreachable when the owner dies | Instance stays `Suspended` until a human with capability is reachable. Documented as availability trade-off | 08, 12 | ACCEPTED-RISK |
+| C-17 | Phase 1 infrastructure request (Next.js, FastAPI, Postgres/pgvector, Redis, NATS, MQTT, S3) vs Phase 0 design (Node-only, SQLite on nodes, Vite UI). A central Postgres could become a second source of truth (INV-1/INV-4) | Hub tier introduced as derived/ephemeral only. Nodes stay local-first on SQLite. FastAPI never signs or evaluates authority. Tables carry DERIVED comments. Next.js replaces Vite for Command Center | ADR 0019, 00 §4 | RESOLVED |
+| C-18 | MinIO was the default S3-compatible choice, but its community edition was archived upstream in 2026 | SeaweedFS (Apache-2.0) for local S3. Code uses only the S3 API | ADR 0019 | RESOLVED |
 
 ## 2. Critical design decisions: status
 

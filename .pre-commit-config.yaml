@@ -1,0 +1,50 @@
+# Install: `pnpm bootstrap` (runs `pre-commit install`), or `pre-commit install` directly.
+# Versions checked against GitHub releases on 2026-11-14.
+default_install_hook_types: [pre-commit]
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: \.md$
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: check-json
+        exclude: (tsconfig.*\.json|\.vscode/.*)$
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: detect-private-key
+      - id: mixed-line-ending
+        args: [--fix=lf]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.5
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+        files: ^services/api/
+      - id: ruff-format
+        files: ^services/api/
+
+  - repo: local
+    hooks:
+      - id: prettier
+        name: prettier (check)
+        entry: pnpm exec prettier --check --ignore-unknown
+        language: system
+        types_or: [javascript, ts, tsx, json, yaml, css]
+        exclude: ^(pnpm-lock\.yaml|packages/contracts/(openapi\.json|src/schema\.d\.ts))$
+      - id: kiro-not-ignored
+        name: .kiro must never be gitignored (Kiroween rule)
+        entry: node -e "const r=require('node:child_process').spawnSync('git',['check-ignore','-q','.kiro/steering/product.md']);process.exit(r.status===0?1:0)"
+        language: system
+        pass_filenames: false
+        always_run: true

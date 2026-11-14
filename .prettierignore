@@ -1,0 +1,18 @@
+node_modules
+.next
+.turbo
+dist
+coverage
+playwright-report
+test-results
+.venv
+**/__pycache__
+pnpm-lock.yaml
+uv.lock
+packages/contracts/src/schema.d.ts
+packages/contracts/openapi.json
+docs/test-reports
+# Markdown specs and ADRs are authored prose with Mermaid and wide tables; formatting is not enforced.
+docs/**/*.md
+.kiro/**/*.md
+*.md
