@@ -11,3 +11,11 @@ Dated, factual notes on how Kiro features shaped the build. Source material for 
 - Used web search and registry fetches to validate versions (see `.kiro/steering/tech.md`). The validation changed decisions: TypeScript pinned to 6.0.x because typescript-eslint 8.72.2 caps its peer at `<6.1.0`, and Automerge 3.5.0 has an `author` field but no change signatures, which led to ADR 0005 (signed envelopes).
 - A self-review pass of the drafts found 16 internal contradictions (for example signed checkpoints over a linearization prefix, hub-signed approvals, SUSPECT verdict vs order-independence). All are recorded in `docs/architecture/14-design-review.md` with the document changes that fixed them. This is a concrete example of spec-driven design catching errors before code.
 - Not yet used: hooks, custom agents, MCP servers, powers (tasks F-09, F-10, F-15 create them).
+
+## 2026-11-14 (Phase 1 infrastructure)
+- The infrastructure request conflicted with the Phase 0 design (Postgres/FastAPI/Next.js vs local-first Node/SQLite). Reading the steering invariants first led to ADR 0019 (hub tier holds only derived/ephemeral data) and design-review entries C-17/C-18 before any code was written.
+- Web search during version validation found that MinIO's community edition was archived upstream in 2026, which changed the S3 choice to SeaweedFS.
+- Created seven custom agents in `.kiro/agents/` using the IDE 1.0 / CLI V3 configuration format (checked against kiro.dev configuration reference): architecture-reviewer and security-reviewer are read-only through `permissions.rules`. Engineering agents get path- and command-scoped write permissions.
+- Created six hooks with the `createHook` tool: typecheck on TS save, ruff on Python save, Compose validation on infra save, gitleaks on config save, `.kiro` gitignore guard, evidence reminder after spec tasks (PostTaskExec).
+- Scaffolding used official CLIs: `pnpm create next-app` (Next.js 16.4.6) and `uv init --package` (FastAPI service).
+- Verification on the dev machine was limited by hardware (see `docs/blockers.md`). Docker Desktop never became ready, so infrastructure checks are delegated to CI and listed as unverified locally in `docs/development/verification-report.md`.
