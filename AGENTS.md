@@ -74,8 +74,13 @@ Source: https://kiroween.devpost.com/ (verified 2026-11-14). Re-check the Rules 
 | System acceptance criteria | `docs/acceptance-criteria.md` |
 | Validated versions | `.kiro/steering/tech.md` |
 | Capability status | `docs/capability-matrix.md` |
+| Dev setup, Compose profiles, commands | `docs/development/setup.md` |
+| What is verified and what is not | `docs/development/verification-report.md`, `docs/test-reports/` |
+| Custom agents and hooks | `.kiro/agents/`, `.kiro/hooks/` |
 
-Phase 0 (design) is complete with one documented partial (Mermaid syntax unverified, closed by task F-12). Implementation starts with `.kiro/specs/platform-foundation/tasks.md`.
+Before reporting work as done, run `pnpm verify` (add `-- --infra` when infrastructure is involved) and cite the generated report.
+
+Phase 0 (design) is complete with one documented partial (Mermaid syntax unverified, closed by task F-12). Phase 1 infrastructure foundation is in place (ADR 0019). Local infrastructure verification is blocked by dev-machine resources (`docs/blockers.md`).
 
 ## Workflow
 

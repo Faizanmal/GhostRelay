@@ -6,11 +6,28 @@ Built for Kiroween 2026, Frankenstein category, using Kiro.
 
 ## Status
 
-Project bootstrap. No product modules are implemented yet. See [`docs/capability-matrix.md`](docs/capability-matrix.md) for the honest per-module status.
+Phase 1 infrastructure foundation. No product modules are implemented yet. See [`docs/capability-matrix.md`](docs/capability-matrix.md) for the honest per-module status and [`docs/development/verification-report.md`](docs/development/verification-report.md) for what has and has not been verified.
+
+## Quick start
+
+```bash
+pnpm bootstrap      # checks tools, creates .env with random secrets, installs JS + Python deps, git hooks
+pnpm infra:up       # Docker Compose: Postgres+pgvector, Redis, NATS JetStream, Mosquitto, SeaweedFS (S3)
+pnpm db:migrate     # Alembic migrations
+pnpm infra:init     # S3 bucket and NATS stream
+pnpm dev            # web http://127.0.0.1:3000, API http://127.0.0.1:8000
+pnpm verify         # full verification, writes a raw report to docs/test-reports/
+```
+
+Requirements: Node 24+ (26 recommended), pnpm 11, uv, Docker (for infrastructure). Full guide: [`docs/development/setup.md`](docs/development/setup.md).
+
+## Layout
+
+`apps/web` (Next.js Command Center) · `services/api` (FastAPI hub API) · `packages/domain`, `packages/contracts`, `packages/config` · `infra/` (Compose profiles) · `docs/` (architecture, ADRs, threat model, API, roadmap) · `.kiro/` (steering, specs, agents, hooks).
 
 ## Modules
 
-Ghost Kernel, RelayNet, GhostMind, TwinForge, FlowEngine, TrustVault, TimeMachine, Blackout Labs, Command Center, Knowledge Hub, FieldOps, Edge Runtime, Ghost SDK. Details in [`.kiro/steering/product.md`](.kiro/steering/product.md).
+Ghost Kernel, RelayNet, GhostMind, TwinForge, FlowEngine, TrustVault, TimeMachine, Blackout Labs, Command Center, Knowledge Hub, FieldOps, Edge Runtime, Ghost SDK. Details in [`.kiro/steering/product.md`](.kiro/steering/product.md) and [`docs/architecture/`](docs/architecture/README.md).
 
 ## Engineering
 
