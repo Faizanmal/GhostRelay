@@ -1,0 +1,32 @@
+# NOTE: Never ignore .kiro/ or any of its subfolders (Kiroween 2026 requirement).
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+target/
+.venv/
+__pycache__/
+coverage/
+
+# Local data (node state, databases, models)
+.ghostrelay/
+*.db
+*.sqlite
+*.sqlite-journal
+models/*.gguf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
