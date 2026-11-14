@@ -1,0 +1,77 @@
+# 14 — Design Review: Contradictions and Decisions Register
+
+Review date: 2026-11-14. Method: cross-read all architecture documents against the invariants (00 §1) and the correctness properties (13), looking for statements that cannot all be true. Every contradiction below was found in the first drafts and **fixed in the documents listed**. Status values: `RESOLVED` (document changed), `RESOLVED-WITH-SPIKE` (design fixed, library behavior to be confirmed by a time-boxed spike with a stated fallback), `ACCEPTED-RISK` (documented limitation).
+
+## 1. Contradictions found and resolved
+
+| ID | Contradiction | Resolution | Docs changed | Status |
+| --- | --- | --- | --- | --- |
+| C-01 | Ledger is "source of truth" but Automerge also stores task text, so which wins for a task? | Field-level authority table (00 §4). Statuses and approvals only in ledger. Prose only in Automerge. Linter rule against authority-bearing field names in Automerge schemas | 00, 02 | RESOLVED |
+| C-02 | Event sourcing says "replay rebuilds state", but replay would re-run side effects | Side effects originate only from the outbox with keys. Replay and rewind never create intents (INV-9, P-REPL-2) | 00, 08, 13 | RESOLVED |
+| C-03 | Linearization is not prefix-stable (a late event can sort before projected events), yet the first draft had **signed checkpoints over a linearization prefix**, which late events would invalidate | Two checkpoint kinds. Local **projection checkpoints** are positional and disposable. Signed **evidence checkpoints** commit to the Merkle root of the *causal cut* (closure of listed frontier heads), which is stable under late arrivals | 02 §3, 05 §1 | RESOLVED |
+| C-04 | INV-6 says authorization is a function of causal past, but Automerge changes are not in the ledger DAG, so they have no causal past | Doc-change envelopes carry `authDeps` (the signer's ledger frontier at signing time). Authorization of a change = `AuthCausal` over `closure(authDeps)` | 04 §4.2, 05 §3, ADR 0005 | RESOLVED |
+| C-05 | P-AUTHZ-4 requires human-signed approvals, but a hub signing on behalf of a logged-in user would be signed by the hub's device key | Events carry optional `attest` (a signature by the human principal's own device over the command). T2+ events and all approvals require a valid `attest` or must be natively signed by a device bound to the human. Delegated hub signing is limited to T0/T1 | 01 §6, 03 §6-7, 13 | RESOLVED |
+| C-06 | Agent principals have keys, but agents run inside a node process that has its own device key | Agent principal = its own **device identity** (kind `agent`) with own chain, enrolled by an admin, capability-limited. The node's device key is separate | 03 §1 | RESOLVED |
+| C-07 | Light nodes hold *scoped subsets*, but per-device chain verification needs contiguous chains | Light nodes sync **all headers** (header + signature, small) and only scoped **payloads** (`payload_state='absent'` is legal). Metadata (type, subject, time) is visible to all org devices (accepted privacy trade-off, with scope-key encryption of payloads as a later hardening) | 04, 05, 12 | RESOLVED |
+| C-08 | P-AUTHZ-7 ("verdict independent of ingestion order of closure") conflicts with `SUSPECT`, which depends on **concurrent** events outside the closure | Split verdict. `AuthCausal(e)` ∈ {VALID, INVALID, PENDING} depends only on `closure(e)`. `Suspicion(e, S)` is a monotone flag derived from the whole set S. P-AUTHZ-7 applies to `AuthCausal`. New P-AUTHZ-8 covers suspicion | 03 §3, 13 | RESOLVED |
+| C-09 | "Exactly-once effects" desired by workflows but impossible under partition without consensus | Honest guarantees table (08 §4): at-least-once with idempotency key, never auto-retry ambiguous non-idempotent steps, epoch fencing, `duplicate-risk` flags | 08, 12 | RESOLVED |
+| C-10 | AGENTS rule 4 says use established libraries for consensus, but INV-5 forbids global consensus | No consensus in v1 (ADR 0004). If a future feature needs one, an established implementation is required. No hand-written consensus anywhere | ADR 0004 | RESOLVED |
+| C-11 | JCS canonicalization (RFC 8785) has floating-point serialization corner cases, but payloads may contain measurements | Signed payloads and headers permit only strings, booleans, null, arrays, objects and **safe integers**. Decimals are encoded as scaled integers or strings. Enforced by the schema layer and a property test | ADR 0006 | RESOLVED |
+| C-12 | Timers need wall-clock time but INV-8 distrusts clocks | Timer fires only when both local clock and `T_ref` reach `fireAt` (monotone floor). Liveness depends on clocks, safety does not | 08 §3, 12 | RESOLVED |
+| C-13 | Future-dated HLC values could be used to dominate tie-breaking in linearization | Future-dating bound relative to `max(local clock, T_ref)` with quarantine (`future-dated`) and later re-evaluation. Influence limited to ordering among *concurrent* events | ADR 0008 | RESOLVED |
+| C-14 | `events.authz_status` is mutable (VALID → SUSPECT) while the ledger is append-only | `authz_status` is a derived flag recomputed from the event set (excluded from immutability trigger) and explicitly outside the immutable columns | 05 §1 | RESOLVED |
+| C-15 | Executed effects can later be found SUSPECT (revocation arrives after execution) | Cannot be undone. Gate checks SUSPECT at execution time only. Residual risk documented (L-RV-1), mitigated by T2/T3 lease and co-sign requirements | 03, 12 | ACCEPTED-RISK |
+| C-16 | Workflow takeover needs an approver, which may be unreachable when the owner dies | Instance stays `Suspended` until a human with capability is reachable. Documented as availability trade-off | 08, 12 | ACCEPTED-RISK |
+
+## 2. Critical design decisions: status
+
+| Decision | Status | Where |
+| --- | --- | --- |
+| Source-of-truth boundaries | Decided | ADR 0002, 00 §4 |
+| Ledger structure (per-device chains + causal deps) | Decided | ADR 0003 |
+| No distributed consensus | Decided | ADR 0004 |
+| Automerge integration with signed envelopes | Decided, library API shape to confirm | ADR 0005, spike S-02 |
+| Crypto suite and canonical encoding | Decided | ADR 0006 |
+| Identity, enrollment, authorization, revocation | Decided | ADR 0007 |
+| Clock policy | Decided | ADR 0008 |
+| Storage | Decided | ADR 0009 |
+| RelayNet protocol and transports | Decided (framing JSON v1) | ADR 0010 |
+| Workflow semantics | Decided | ADR 0011 |
+| AI architecture and approval gate | Decided | ADR 0012 |
+| Digital twin and telemetry boundary | Decided | ADR 0013 |
+| API and UI stack | Decided | ADR 0014 |
+| Observability | Decided | ADR 0015 |
+| Testing and simulation strategy | Decided | ADR 0016 |
+| Light-node key custody | Decided with fallback, spike S-03 | ADR 0017 |
+| Data lifecycle / shredding | Decided | ADR 0018 |
+
+## 3. Time-boxed spikes (non-blocking, each with fallback)
+
+Spikes run at the start of the phase that needs them. A failed spike triggers the stated fallback and an ADR amendment, not a silent scope change.
+
+| ID | Question | Time box | Fallback if negative | Phase |
+| --- | --- | --- | --- | --- |
+| S-01 | `better-sqlite3` 13 prebuilt binaries work on Windows x64 + Node 26 + Linux x64 CI | 1 h | Pin to built-from-source toolchain, or `node:sqlite` behind the same port | 1 |
+| S-02 | Automerge 3.5: `decodeSyncMessage`, `decodeChange`, `getChanges`, `applyChanges` allow per-change verification before apply | 2 h | Skip Automerge sync messages. Exchange heads and changes (`getChanges`/`applyChanges`) | 2 |
+| S-03 | Ed25519 in WebCrypto with non-extractable keys on target browsers (Chrome, Safari, Firefox current) | 2 h | `@noble/curves` software key in IndexedDB, extractable, with warning label and shorter lease | 3 |
+| S-04 | Merkle tree: vetted library vs minimal RFC 6962-style implementation with test vectors | 2 h | Minimal implementation with published test vectors, reviewed twice | 1 |
+| S-05 | Expression engine for FlowEngine (CEL-js vs JSON Logic) with step budget | 3 h | JSON Logic subset | 3 |
+| S-06 | LAN discovery by mDNS from Node (library validation) | 2 h | Static peers and QR peer exchange only | 2 |
+| S-07 | PWA over LAN requires secure context: locally trusted CA workflow on phone and demo laptop | 3 h | Demo light node on localhost laptop browsers, phone via installed CA, or USB bundle for phone | 3 |
+| S-08 | `sqlite-vec` 0.1.9 loading under better-sqlite3 on Windows | 1 h | FTS5 only retrieval, brute-force cosine in SQL/JS for small corpora | 4 |
+| S-09 | llama.cpp / Ollama OpenAI-compatible API behavior for chat+embeddings on the dev machine | 2 h | Recorded-response fake server for tests, E0 mode in demo | 4 |
+
+## 4. Open decisions requiring the project owner (non-blocking for Phase 1)
+
+| ID | Question | Default if unanswered |
+| --- | --- | --- |
+| O-1 | Demo hardware (which laptops/phone, OS) | Windows laptop (current dev machine) + one additional laptop or container + phone |
+| O-2 | Team composition and eligibility confirmation (country exclusions, max three members) | Assume eligible. Owner must confirm before submission |
+| O-3 | Whether to enter bonus categories (blog, social, startup, student) | Plan for Blog and Social. Others only if eligible |
+| O-4 | GPU availability for Edge/GhostMind work | Assume none. E1 or recorded-response fake until measured |
+
+## 5. Gate result
+
+All contradictions in section 1 are `RESOLVED` or `ACCEPTED-RISK` with documentation. No critical decision is undecided. Spikes are bounded with fallbacks. **Design gate: PASSED for starting Phase 1, with one documented partial (G0-5: Mermaid syntax not tool-verified; task F-12 closes it).** See `docs/phase-gates/phase-0-design-gate.md` for criteria and evidence. This statement is about the design documents only, and says nothing about implementation correctness.
+
+This review was done by reading the documents against each other. It is not a formal verification. New contradictions found later must be added to section 1 before dependent code merges.

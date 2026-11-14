@@ -59,6 +59,24 @@ Source: https://kiroween.devpost.com/ (verified 2026-11-14). Re-check the Rules 
 - Submission write-up on Kiro usage: specs, steering, hooks, custom agents, MCP, powers, property-based testing.
 - Keep `docs/evidence/kiro-usage.md` updated as work happens so the write-up uses real evidence.
 
+## Where things are
+
+| Need | Location |
+| --- | --- |
+| Architecture and invariants | `docs/architecture/` (start with `README.md`), summary in `.kiro/steering/architecture.md` |
+| Decisions | `docs/adr/` |
+| Correctness properties (P-*) | `docs/architecture/13-correctness-properties.md` |
+| Known design contradictions and spikes | `docs/architecture/14-design-review.md` |
+| Threat model and security tests (ST-*) | `docs/security/threat-model.md` |
+| API contracts and event catalog | `docs/api/` |
+| Feature specs (requirements, design, tasks) | `.kiro/specs/<feature>/` (15 specs) |
+| Phases, gates, dependencies | `docs/roadmap.md`, `docs/phase-gates/` |
+| System acceptance criteria | `docs/acceptance-criteria.md` |
+| Validated versions | `.kiro/steering/tech.md` |
+| Capability status | `docs/capability-matrix.md` |
+
+Phase 0 (design) is complete with one documented partial (Mermaid syntax unverified, closed by task F-12). Implementation starts with `.kiro/specs/platform-foundation/tasks.md`.
+
 ## Workflow
 
 1. Read `.kiro/steering/*` and relevant specs.
