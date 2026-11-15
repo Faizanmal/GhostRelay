@@ -1,0 +1,27 @@
+{
+  "name": "@ghostrelay/trust",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline verification of GhostRelay grants and revocation lists, device request signing strings (browser + Node)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0"
+  },
+  "devDependencies": {
+    "@ghostrelay/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

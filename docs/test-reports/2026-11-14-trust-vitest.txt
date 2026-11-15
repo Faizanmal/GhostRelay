@@ -1,0 +1,12 @@
+﻿# command: pnpm --filter @ghostrelay/trust test
+$ vitest run
+
+ RUN  v5.1.0 E:/Hackathons/devpost/kiroween/packages/trust
+
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  02:18:13
+   Duration  7.16s (tests 76%, import 14%, transform 9%, worker 1%)
+
+

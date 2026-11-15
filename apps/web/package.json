@@ -16,6 +16,7 @@
   "dependencies": {
     "@ghostrelay/contracts": "workspace:*",
     "@ghostrelay/domain": "workspace:*",
+    "@ghostrelay/trust": "workspace:*",
     "next": "16.4.6",
     "pino": "catalog:",
     "react": "19.3.0",

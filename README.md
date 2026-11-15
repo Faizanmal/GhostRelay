@@ -6,7 +6,7 @@ Built for Kiroween 2026, Frankenstein category, using Kiro.
 
 ## Status
 
-Phase 1 infrastructure foundation. No product modules are implemented yet. See [`docs/capability-matrix.md`](docs/capability-matrix.md) for the honest per-module status and [`docs/development/verification-report.md`](docs/development/verification-report.md) for what has and has not been verified.
+Phase 1 infrastructure plus the identity, tenancy and device-trust foundation (ADR 0020): accounts and sessions, workspaces with onboarding, invitations, role-based and resource-scoped permissions, browser device enrollment with Ed25519 keys, signed offline authorization grants with revocation lists, and a signed audit history. Tenant isolation uses PostgreSQL row-level security. Offline and partition behavior is documented in [`docs/security/offline-authorization.md`](docs/security/offline-authorization.md). Other product modules are not implemented yet. See [`docs/capability-matrix.md`](docs/capability-matrix.md) for the honest per-module status and [`docs/development/verification-report.md`](docs/development/verification-report.md) for what has and has not been verified.
 
 ## Quick start
 
@@ -23,7 +23,7 @@ Requirements: Node 24+ (26 recommended), pnpm 11, uv, Docker (for infrastructure
 
 ## Layout
 
-`apps/web` (Next.js Command Center) · `services/api` (FastAPI hub API) · `packages/domain`, `packages/contracts`, `packages/config` · `infra/` (Compose profiles) · `docs/` (architecture, ADRs, threat model, API, roadmap) · `.kiro/` (steering, specs, agents, hooks).
+`apps/web` (Next.js Command Center) · `services/api` (FastAPI hub API) · `packages/domain`, `packages/contracts`, `packages/config`, `packages/trust` (offline grant verification shared by browsers and nodes) · `infra/` (Compose profiles) · `docs/` (architecture, ADRs, threat model, API, roadmap) · `.kiro/` (steering, specs, agents, hooks).
 
 ## Modules
 

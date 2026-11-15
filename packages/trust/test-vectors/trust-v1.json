@@ -1,0 +1,62 @@
+{
+  "device_private_seed": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+  "device_public_key": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
+  "enrollment": {
+    "challenge": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8",
+    "enrollment_id": "1d2e3f40-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+    "message": "Z2hvc3RyZWxheS9lbnJvbGwvdjEANmYxYzJjMWUtNmE0My00YzU1LTlhNTEtMmY0ZjdkOGI5YTEwfDFkMmUzZjQwLTVhNmItNGM3ZC04ZTlmLTBhMWIyYzNkNGU1ZnxRRUZDUTBSRlJrZElTVXBMVEUxT1QxQlJVbE5VVlZaWFdGbGFXMXhkWGw4fEtheTY0VUc4eXZDeUxocVUwMDBMeHpZZVVtMExfaExJbDVTOGt5S1diZGM",
+    "sas": "506475"
+  },
+  "grant": {
+    "canonical": "{\"caps\":[\"sync:replicate\",\"tasks:read\",\"tasks:write@3f2e1d0c-b9a8-4776-8655-443322110000\",\"workspace:read\"],\"dev\":\"9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d\",\"dpk\":\"Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc\",\"exp\":1800086400,\"iat\":1800000000,\"iss\":\"6f1c2c1e-6a43-4c55-9a51-2f4f7d8b9a10\",\"jti\":\"5c4b3a29-1807-46f5-a4e3-d2c1b0a9f8e7\",\"kid\":\"0b9e6a1c-3e7d-4c2a-8f61-5d4b3a2c1e00\",\"nbf\":1800000000,\"rev\":3,\"sub\":\"7e6d5c4b-3a29-4180-9f6e-5d4c3b2a1908\",\"typ\":\"offline-grant\",\"v\":1}",
+    "payload": {
+      "caps": [
+        "sync:replicate",
+        "tasks:read",
+        "tasks:write@3f2e1d0c-b9a8-4776-8655-443322110000",
+        "workspace:read"
+      ],
+      "dev": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+      "dpk": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
+      "exp": 1800086400,
+      "iat": 1800000000,
+      "iss": "6f1c2c1e-6a43-4c55-9a51-2f4f7d8b9a10",
+      "jti": "5c4b3a29-1807-46f5-a4e3-d2c1b0a9f8e7",
+      "kid": "0b9e6a1c-3e7d-4c2a-8f61-5d4b3a2c1e00",
+      "nbf": 1800000000,
+      "rev": 3,
+      "sub": "7e6d5c4b-3a29-4180-9f6e-5d4c3b2a1908",
+      "typ": "offline-grant",
+      "v": 1
+    },
+    "token": "grv1.eyJjYXBzIjpbInN5bmM6cmVwbGljYXRlIiwidGFza3M6cmVhZCIsInRhc2tzOndyaXRlQDNmMmUxZDBjLWI5YTgtNDc3Ni04NjU1LTQ0MzMyMjExMDAwMCIsIndvcmtzcGFjZTpyZWFkIl0sImRldiI6IjlhOGI3YzZkLTVlNGYtNGEzYi05YzJkLTFlMGY5YThiN2M2ZCIsImRwayI6IktheTY0VUc4eXZDeUxocVUwMDBMeHpZZVVtMExfaExJbDVTOGt5S1diZGMiLCJleHAiOjE4MDAwODY0MDAsImlhdCI6MTgwMDAwMDAwMCwiaXNzIjoiNmYxYzJjMWUtNmE0My00YzU1LTlhNTEtMmY0ZjdkOGI5YTEwIiwianRpIjoiNWM0YjNhMjktMTgwNy00NmY1LWE0ZTMtZDJjMWIwYTlmOGU3Iiwia2lkIjoiMGI5ZTZhMWMtM2U3ZC00YzJhLThmNjEtNWQ0YjNhMmMxZTAwIiwibmJmIjoxODAwMDAwMDAwLCJyZXYiOjMsInN1YiI6IjdlNmQ1YzRiLTNhMjktNDE4MC05ZjZlLTVkNGMzYjJhMTkwOCIsInR5cCI6Im9mZmxpbmUtZ3JhbnQiLCJ2IjoxfQ.Q0rhNU_ANJIr85nfMVNxmyheMSIJQuG3rTFFz8xQTW4FtjNXxh5nbAYlWP-DmjP8cEzbztSz1DVPbw22BRK7Cw"
+  },
+  "grant_tampered": "grv1.eyJjYXBzIjpbInN5bmM6cmVwbGljYXRlIiwidGFza3M6cmVhZCIsInRhc2tzOndyaXRlQDNmMmUxZDBjLWI5YTgtNDc3Ni04NjU1LTQ0MzMyMjExMDAwMCIsIndvcmtzcGFjZTpyZWFkIiwibWVtYmVyczptYW5hZ2UiXSwiZGV2IjoiOWE4YjdjNmQtNWU0Zi00YTNiLTljMmQtMWUwZjlhOGI3YzZkIiwiZHBrIjoiS2F5NjRVRzh5dkN5TGhxVTAwMEx4elllVW0wTF9oTElsNVM4a3lLV2JkYyIsImV4cCI6MTgwMDA4NjQwMCwiaWF0IjoxODAwMDAwMDAwLCJpc3MiOiI2ZjFjMmMxZS02YTQzLTRjNTUtOWE1MS0yZjRmN2Q4YjlhMTAiLCJqdGkiOiI1YzRiM2EyOS0xODA3LTQ2ZjUtYTRlMy1kMmMxYjBhOWY4ZTciLCJraWQiOiIwYjllNmExYy0zZTdkLTRjMmEtOGY2MS01ZDRiM2EyYzFlMDAiLCJuYmYiOjE4MDAwMDAwMDAsInJldiI6Mywic3ViIjoiN2U2ZDVjNGItM2EyOS00MTgwLTlmNmUtNWQ0YzNiMmExOTA4IiwidHlwIjoib2ZmbGluZS1ncmFudCIsInYiOjF9.Q0rhNU_ANJIr85nfMVNxmyheMSIJQuG3rTFFz8xQTW4FtjNXxh5nbAYlWP-DmjP8cEzbztSz1DVPbw22BRK7Cw",
+  "keys": {
+    "0b9e6a1c-3e7d-4c2a-8f61-5d4b3a2c1e00": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+  },
+  "request_signing": {
+    "body": "{\"ttl_seconds\":600}",
+    "device_id": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+    "method": "POST",
+    "nonce": "AAAAAAAAAAAAAAAAAAAAAA",
+    "path": "/v1/device/grants?x=1",
+    "signature": "sQxIgjWN--DLSX5khU1zGubkmLnk79PVxJEzSVQ5_3gJvtw_l2ZYiQLQycefn681b7Zuj8uEsKy9rUtwDPjTBQ",
+    "string": "ghostrelay/req/v1\nPOST\n/v1/device/grants?x=1\n7a20adaaac878b0a68daa8179af9c971f03e12499d059029355a58ac5e90b74a\n1800000000\nAAAAAAAAAAAAAAAAAAAAAA\n9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+    "timestamp": "1800000000"
+  },
+  "revocation_list": {
+    "payload": {
+      "devices": [],
+      "epoch": 4,
+      "grants": ["5c4b3a29-1807-46f5-a4e3-d2c1b0a9f8e7"],
+      "iat": 1800000500,
+      "iss": "6f1c2c1e-6a43-4c55-9a51-2f4f7d8b9a10",
+      "kid": "0b9e6a1c-3e7d-4c2a-8f61-5d4b3a2c1e00",
+      "typ": "revocation-list",
+      "v": 1
+    },
+    "token": "rlv1.eyJkZXZpY2VzIjpbXSwiZXBvY2giOjQsImdyYW50cyI6WyI1YzRiM2EyOS0xODA3LTQ2ZjUtYTRlMy1kMmMxYjBhOWY4ZTciXSwiaWF0IjoxODAwMDAwNTAwLCJpc3MiOiI2ZjFjMmMxZS02YTQzLTRjNTUtOWE1MS0yZjRmN2Q4YjlhMTAiLCJraWQiOiIwYjllNmExYy0zZTdkLTRjMmEtOGY2MS01ZDRiM2EyYzFlMDAiLCJ0eXAiOiJyZXZvY2F0aW9uLWxpc3QiLCJ2IjoxfQ.O3rU8ypUd5axXpc6C--8niwyBSD6C3DN5ike-OrqS4yCbD4l-uoSULeNooABt7UoKyZgRpDPHjQpxQ05Ov2MCw"
+  },
+  "workspace_id": "6f1c2c1e-6a43-4c55-9a51-2f4f7d8b9a10"
+}

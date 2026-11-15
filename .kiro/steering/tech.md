@@ -15,7 +15,7 @@ Stack amendment: ADR 0019 adds a hub tier (Next.js, FastAPI, Postgres/pgvector, 
 | Format | Prettier | 3.9.x | Ruff format for Python |
 | Unit/property tests | Vitest 5.1, fast-check 4.10 | | |
 | E2E | @playwright/test | 1.65.1 | |
-| Python | 3.13 via uv 0.8.3 | | `uv init --package` scaffold |
+| Python | 3.14 via uv 0.8.3 (changed 2026-11-14 from 3.13: pytest-pglite 0.4.1 requires >=3.14) | | `uv init --package` scaffold. `.python-version` = 3.14, Dockerfile `python:3.14-slim` |
 | Python lint/type | ruff 0.17.5, mypy 2.4 (strict, pydantic plugin) | | |
 | Python tests | pytest 9.2, pytest-asyncio 1.5, httpx 0.28 | | |
 | Git hooks | pre-commit 4.6 with pre-commit-hooks v6.0.0, gitleaks v8.30.1, ruff-pre-commit v0.17.5 | | |
@@ -33,6 +33,10 @@ Stack amendment: ADR 0019 adds a hub tier (Next.js, FastAPI, Postgres/pgvector, 
 | DB | SQLAlchemy 2, psycopg 3.3 (binary), Alembic 1.20, pgvector-python 0.5 | |
 | Clients | redis-py 8.1, nats-py 2.16, aiomqtt 2.5, boto3 1.44 | |
 | Telemetry | OpenTelemetry SDK 1.45, OTLP/HTTP exporter, FastAPI instrumentation 0.66b2 | |
+| Identity crypto (Py, ADR 0020) | argon2-cffi >=25.1 (Argon2id), cryptography >=46 (Ed25519, AES-256-GCM), PyJWT[crypto] >=2.10 (OIDC ID tokens), httpx >=0.28 (OIDC discovery/token) | resolved by `uv add` 2026-11-14 |
+| Identity crypto (TS) | @noble/curves 2.4.0 (Ed25519 verify, software fallback), @noble/hashes 2.4.0; browsers use WebCrypto Ed25519 with non-extractable keys | `packages/trust` |
+| Test database | pytest-pglite 0.4.1 (PGlite = PostgreSQL 17.5 in WebAssembly, via wasmtime) for local runs without Docker; CI uses the PostgreSQL 18 image via `GR_TEST_DATABASE_URL` | dev-only. Windows needs `tcp=True, unix_socket=False, template_cache=False`. PGlite shares one backend across connections, so tests use a single-connection pool with prepared statements disabled |
+| S3 test double | moto[s3] >=5.1 | dev-only |
 
 ## Infrastructure images (Docker Hub tags checked 2026-11-14)
 | Service | Image |
@@ -48,7 +52,7 @@ Stack amendment: ADR 0019 adds a hub tier (Next.js, FastAPI, Postgres/pgvector, 
 | Dashboards | `grafana/grafana:13.2.6` |
 
 ## Core packages from Phase 0 (not yet installed)
-@automerge/automerge 3.5.0, @noble/curves 2.4.0, @noble/hashes 2.4.0, @noble/ciphers 2.4.0, better-sqlite3 13.1.1, xstate 5.33.4, @xyflow/react 12.12.1, @opentelemetry/api 1.10.0, @modelcontextprotocol/sdk 1.32.2, sqlite-vec 0.1.9 (EXPERIMENTAL). Spikes S-01..S-09 still apply.
+@automerge/automerge 3.5.0, @noble/ciphers 2.4.0, better-sqlite3 13.1.1, xstate 5.33.4, @xyflow/react 12.12.1, @opentelemetry/api 1.10.0, @modelcontextprotocol/sdk 1.32.2, sqlite-vec 0.1.9 (EXPERIMENTAL). Spikes S-01..S-09 still apply.
 
 ## Rules
 - Pin exact image tags and lockfiles. Record upgrades here with the date.

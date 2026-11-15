@@ -77,6 +77,7 @@ def test_production_accepts_strong_secrets() -> None:
         enabled_dependencies="postgres,redis",
         database_url=f"postgresql+psycopg://app:{STRONG}@db:5432/ghostrelay",
         redis_url=f"redis://:{STRONG}@cache:6379/0",
+        key_encryption_key="a" * 43,
     )
     assert settings.env.hardened
 
@@ -108,3 +109,29 @@ def test_load_settings_error_never_leaks_values(monkeypatch: pytest.MonkeyPatch)
         load_settings()
     assert "hunter2" not in str(excinfo.value)
     assert "GR_S3_SECRET_KEY" in str(excinfo.value)
+
+
+def test_production_requires_kek_for_identity_and_secure_cookies() -> None:
+    with pytest.raises(ValidationError) as excinfo:
+        make(
+            env="production",
+            enabled_dependencies="postgres",
+            database_url=f"postgresql+psycopg://app:{STRONG}@db:5432/ghostrelay",
+            cookie_secure=False,
+            oidc_issuer="http://idp.example",
+        )
+    message = str(excinfo.value)
+    assert "GR_KEY_ENCRYPTION_KEY" in message
+    assert "GR_COOKIE_SECURE" in message
+    assert "GR_OIDC_ISSUER" in message
+
+
+def test_kek_must_be_32_bytes_base64url() -> None:
+    with pytest.raises(ValidationError, match="32 bytes"):
+        make(key_encryption_key="c2hvcnQ")
+    assert len(make(key_encryption_key="a" * 43).kek_bytes()) == 32
+
+
+def test_cookie_security_defaults_by_profile() -> None:
+    assert make().secure_cookies is False
+    assert make(env="staging", key_encryption_key="a" * 43).secure_cookies is True

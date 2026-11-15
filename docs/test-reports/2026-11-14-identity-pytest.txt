@@ -1,0 +1,16 @@
+﻿# command (services/api): uv run ruff check . ; uv run ruff format --check . ; uv run mypy ; uv run pytest -q -p no:cacheprovider
+# database: PGlite (PostgreSQL 17.5) via pytest-pglite; GR_TEST_DATABASE_URL unset
+All checks passed!
+56 files already formatted
+Success: no issues found in 53 source files
+........................................................................ [ 57%]
+.....................................................                    [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  E:\Hackathons\devpost\kiroween\services\api\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+125 passed, 4 deselected, 1 warning in 502.40s (0:08:22)
+DONE 
+

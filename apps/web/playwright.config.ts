@@ -18,16 +18,17 @@ export default defineConfig({
   // Starts the FastAPI service (no infrastructure dependencies enabled) and the production web build.
   webServer: [
     {
-      command: "uv run ghostrelay-api serve",
+      // API with an injected PostgreSQL engine (PGlite locally, GR_TEST_DATABASE_URL in CI); see the script docstring.
+      command: "uv run python scripts/e2e_server.py",
       cwd: "../../services/api",
       url: `http://127.0.0.1:${String(API_PORT)}/health`,
       reuseExistingServer: reuse,
-      timeout: 120_000,
+      timeout: 240_000,
       env: {
-        GR_ENV: "test",
         GR_PORT: String(API_PORT),
-        GR_ENABLED_DEPENDENCIES: "",
-        GR_LOG_FORMAT: "json",
+        ...(process.env["GR_TEST_DATABASE_URL"]
+          ? { GR_TEST_DATABASE_URL: process.env["GR_TEST_DATABASE_URL"] }
+          : {}),
       },
     },
     {

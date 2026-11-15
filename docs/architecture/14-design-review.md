@@ -24,6 +24,8 @@ Review date: 2026-11-14. Method: cross-read all architecture documents against t
 | C-16 | Workflow takeover needs an approver, which may be unreachable when the owner dies | Instance stays `Suspended` until a human with capability is reachable. Documented as availability trade-off | 08, 12 | ACCEPTED-RISK |
 | C-17 | Phase 1 infrastructure request (Next.js, FastAPI, Postgres/pgvector, Redis, NATS, MQTT, S3) vs Phase 0 design (Node-only, SQLite on nodes, Vite UI). A central Postgres could become a second source of truth (INV-1/INV-4) | Hub tier introduced as derived/ephemeral only. Nodes stay local-first on SQLite. FastAPI never signs or evaluates authority. Tables carry DERIVED comments. Next.js replaces Vite for Command Center | ADR 0019, 00 §4 | RESOLVED |
 | C-18 | MinIO was the default S3-compatible choice, but its community edition was archived upstream in 2026 | SeaweedFS (Apache-2.0) for local S3. Code uses only the S3 API | ADR 0019 | RESOLVED |
+| C-19 | INV-1 makes the ledger the only authority for identity and authority, but the hub now stores memberships, role bindings and device trust in PostgreSQL and the FastAPI hub signs grants and revocation lists (C-17 said FastAPI never signs) | Account-plane data (users, passwords, sessions, invitations, nonces) is hub-authoritative and is not ledger data. Workspace authority changes are recorded as signed, hash-chained `audit_events` with workspace keys. Until the ledger exists, the hub is the interim authority for workspace membership and device trust. When TrustVault lands, these events are bridged into ledger events and the PostgreSQL tables become projections. Offline grants are short-lived and only cover tier ≤1 permissions | ADR 0020, `docs/security/offline-authorization.md` | ACCEPTED-RISK (bridge UNIMPLEMENTED) |
+| C-20 | ADR 0007 ruled out cookies for API authentication, but browser sessions need HttpOnly storage that page scripts cannot read | Web sessions use an HttpOnly SameSite=Lax cookie through the same-origin `/hub` proxy, with a session-bound CSRF header for unsafe methods. Devices keep signature-based request authentication. ADR 0007 amended for the browser case only | ADR 0020 | RESOLVED |
 
 ## 2. Critical design decisions: status
 
@@ -62,6 +64,7 @@ Spikes run at the start of the phase that needs them. A failed spike triggers th
 | S-07 | PWA over LAN requires secure context: locally trusted CA workflow on phone and demo laptop | 3 h | Demo light node on localhost laptop browsers, phone via installed CA, or USB bundle for phone | 3 |
 | S-08 | `sqlite-vec` 0.1.9 loading under better-sqlite3 on Windows | 1 h | FTS5 only retrieval, brute-force cosine in SQL/JS for small corpora | 4 |
 | S-09 | llama.cpp / Ollama OpenAI-compatible API behavior for chat+embeddings on the dev machine | 2 h | Recorded-response fake server for tests, E0 mode in demo | 4 |
+| S-10 | Can PGlite (via pytest-pglite) stand in for PostgreSQL when Docker is unavailable: FORCE RLS, `SET LOCAL ROLE`, SECURITY DEFINER functions, pgvector? | 1 h | CI-only database tests | 1. **Done 2026-11-14: positive** on PGlite 17.5. Found later: all client connections share one backend, so the harness uses a single-connection pool without prepared statements. Real PostgreSQL 18 runs in CI only |
 
 ## 4. Open decisions requiring the project owner (non-blocking for Phase 1)
 

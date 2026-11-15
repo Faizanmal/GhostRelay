@@ -14,6 +14,10 @@ from fastapi.responses import JSONResponse
 
 from ghostrelay_api import __version__
 from ghostrelay_api.config import Dependency, Settings, get_settings
+from ghostrelay_api.identity.context import Clock, system_clock
+from ghostrelay_api.identity.db import make_engine
+from ghostrelay_api.identity.errors import ApiError
+from ghostrelay_api.identity.routes import router as identity_router
 from ghostrelay_api.logs import configure_logging, get_logger
 from ghostrelay_api.probes import Probe, check_dependencies
 from ghostrelay_api.schemas import (
@@ -23,9 +27,12 @@ from ghostrelay_api.schemas import (
     ReadinessResponse,
 )
 from ghostrelay_api.telemetry import setup_telemetry
+from ghostrelay_api.tenancy.storage import TenantObjectStore
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
+
+    from sqlalchemy import Engine
 
 PROBLEM_JSON = "application/problem+json"
 log = get_logger("ghostrelay_api.http")
@@ -40,8 +47,28 @@ def _problem(status: int, title: str, code: str, detail: str | None = None) -> J
     )
 
 
+def _object_store_factory(settings: Settings) -> Callable[[uuid.UUID], TenantObjectStore]:
+    import boto3
+    from botocore.config import Config as BotoConfig
+
+    assert settings.s3_secret_key is not None  # noqa: S101 - guaranteed by config validation
+    client = boto3.client(
+        "s3",
+        endpoint_url=settings.s3_endpoint_url,
+        region_name=settings.s3_region,
+        aws_access_key_id=settings.s3_access_key,
+        aws_secret_access_key=settings.s3_secret_key.get_secret_value(),
+        config=BotoConfig(s3={"addressing_style": "path"}, retries={"max_attempts": 3}),
+    )
+    return lambda workspace_id: TenantObjectStore(client, settings.s3_bucket, workspace_id)
+
+
 def create_app(
-    settings: Settings | None = None, probes: dict[Dependency, Probe] | None = None
+    settings: Settings | None = None,
+    probes: dict[Dependency, Probe] | None = None,
+    *,
+    engine: Engine | None = None,
+    clock: Clock | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings)
@@ -53,14 +80,28 @@ def create_app(
         openapi_url="/openapi.json",
     )
     app.state.settings = settings
+    app.state.clock = clock or system_clock
+    if engine is None and Dependency.POSTGRES in settings.enabled_dependencies:
+        assert settings.database_url is not None  # noqa: S101 - guaranteed by config validation
+        engine = make_engine(settings.database_url.get_secret_value())
+    app.state.engine = engine
+    if Dependency.S3 in settings.enabled_dependencies:
+        app.state.object_store = _object_store_factory(settings)
 
     if settings.cors_origins:
         app.add_middleware(
             CORSMiddleware,
             allow_origins=settings.cors_origins,
-            allow_methods=["GET"],
-            allow_headers=["content-type", "x-request-id"],
+            allow_methods=["GET", "POST", "PATCH", "DELETE"],
+            allow_headers=["content-type", "x-request-id", "x-gr-csrf"],
+            allow_credentials=True,
         )
+
+    @app.exception_handler(ApiError)
+    async def api_error_handler(_: Request, exc: ApiError) -> JSONResponse:
+        return _problem(exc.status, exc.title, exc.code, exc.detail)
+
+    app.include_router(identity_router)
 
     @app.middleware("http")
     async def request_context(

@@ -42,11 +42,24 @@ jobs:
         run: pnpm contracts:check
 
   python:
-    name: Python (ruff, mypy, pytest)
+    name: Python (ruff, mypy, pytest on PostgreSQL 18)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: services/api
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18-trixie
+        env:
+          POSTGRES_USER: ghostrelay
+          POSTGRES_PASSWORD: ci-only-not-secret
+          POSTGRES_DB: ghostrelay_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ghostrelay" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      # Identity tests use this real PostgreSQL instead of the local PGlite fallback.
+      GR_TEST_DATABASE_URL: postgresql+psycopg://ghostrelay:ci-only-not-secret@127.0.0.1:5432/ghostrelay_test
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10
@@ -86,8 +99,20 @@ jobs:
         run: pnpm infra:down --volumes
 
   e2e:
-    name: End-to-end health (Playwright)
+    name: End-to-end (Playwright, PostgreSQL 18)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18-trixie
+        env:
+          POSTGRES_USER: ghostrelay
+          POSTGRES_PASSWORD: ci-only-not-secret
+          POSTGRES_DB: ghostrelay_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ghostrelay" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      GR_TEST_DATABASE_URL: postgresql+psycopg://ghostrelay:ci-only-not-secret@127.0.0.1:5432/ghostrelay_e2e
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

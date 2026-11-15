@@ -68,7 +68,10 @@ class Settings(BaseSettings):
     nats_user: str | None = None
     nats_password: SecretStr | None = None
     nats_stream: str = "GHOST_EVENTS"
-    nats_subjects: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["gr.events.>"])
+    # Tenant-scoped subjects (ADR 0020): gr.ws.<workspaceId>.events.<...>
+    nats_subjects: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["gr.ws.*.events.>"]
+    )
     mqtt_host: str | None = None
     mqtt_port: int = Field(default=1883, ge=1, le=65535)
     mqtt_user: str | None = None
@@ -80,6 +83,34 @@ class Settings(BaseSettings):
     s3_secret_key: SecretStr | None = None
 
     otel_endpoint: str | None = None
+
+    # Identity (ADR 0020)
+    key_encryption_key: SecretStr | None = None  # base64url, 32 bytes; wraps workspace signing keys
+    session_idle_minutes: int = Field(default=720, ge=5, le=10_080)
+    session_absolute_hours: int = Field(default=168, ge=1, le=2_160)
+    cookie_secure: bool | None = None  # default: True except in local/test/ci
+    trust_proxy_headers: bool = False  # honor X-Forwarded-For (set when behind the web proxy)
+    signup_enabled: bool = True
+    request_skew_seconds: int = Field(default=300, ge=30, le=900)
+    invitation_ttl_hours: int = Field(default=72, ge=1, le=720)
+    enrollment_ttl_seconds: int = Field(default=300, ge=60, le=3600)
+    login_max_failures: int = Field(default=5, ge=3, le=20)
+    login_lockout_minutes: int = Field(default=15, ge=1, le=1440)
+    oidc_issuer: str | None = None
+    oidc_client_id: str | None = None
+    oidc_client_secret: SecretStr | None = None
+    oidc_redirect_uri: str | None = None  # e.g. http://127.0.0.1:3000/hub/v1/auth/oidc/callback
+    oidc_scopes: str = "openid email profile"
+
+    @property
+    def secure_cookies(self) -> bool:
+        if self.cookie_secure is not None:
+            return self.cookie_secure
+        return self.env not in {Profile.LOCAL, Profile.TEST, Profile.CI}
+
+    @property
+    def oidc_enabled(self) -> bool:
+        return bool(self.oidc_issuer and self.oidc_client_id and self.oidc_redirect_uri)
 
     @field_validator("enabled_dependencies", mode="before")
     @classmethod
@@ -97,7 +128,11 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _validate_profile_rules(self) -> Settings:
-        problems = [*self._missing_dependency_settings(), *self._hardened_problems()]
+        problems = [
+            *self._missing_dependency_settings(),
+            *self._hardened_problems(),
+            *self._kek_problems(),
+        ]
         if problems:
             raise ConfigError("Invalid configuration: " + "; ".join(problems))
         return self
@@ -123,6 +158,30 @@ class Settings(BaseSettings):
                 )
         return problems
 
+    def _kek_problems(self) -> list[str]:
+        if self.key_encryption_key is None:
+            return []
+        import base64
+        import binascii
+
+        raw = self.key_encryption_key.get_secret_value()
+        try:
+            decoded = base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4))
+        except binascii.Error, ValueError:
+            return ["GR_KEY_ENCRYPTION_KEY must be base64url"]
+        if len(decoded) != 32:
+            return ["GR_KEY_ENCRYPTION_KEY must decode to 32 bytes"]
+        return []
+
+    def kek_bytes(self) -> bytes:
+        if self.key_encryption_key is None:
+            msg = "GR_KEY_ENCRYPTION_KEY is not configured"
+            raise ConfigError(msg)
+        import base64
+
+        raw = self.key_encryption_key.get_secret_value()
+        return base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4))
+
     def _hardened_problems(self) -> list[str]:
         if not self.env.hardened:
             return []
@@ -133,6 +192,12 @@ class Settings(BaseSettings):
             problems.append(f"GR_LOG_FORMAT must be 'json' in profile '{self.env}'")
         if "*" in self.cors_origins:
             problems.append("GR_CORS_ORIGINS must not contain '*'")
+        if Dependency.POSTGRES in self.enabled_dependencies and self.key_encryption_key is None:
+            problems.append("GR_KEY_ENCRYPTION_KEY is required (wraps workspace signing keys)")
+        if self.cookie_secure is False:
+            problems.append(f"GR_COOKIE_SECURE must not be false in profile '{self.env}'")
+        if self.oidc_issuer and not self.oidc_issuer.startswith("https://"):
+            problems.append("GR_OIDC_ISSUER must use https")
         secrets: dict[str, str | None] = {
             "GR_DATABASE_URL password": _url_password(self.database_url),
             "GR_REDIS_URL password": _url_password(self.redis_url),

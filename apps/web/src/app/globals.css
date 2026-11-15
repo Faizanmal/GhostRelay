@@ -9,6 +9,7 @@
   --ok: #4ade80;
   --warn: #fbbf24;
   --bad: #f87171;
+  --accent: #a78bfa;
 }
 
 @theme inline {
@@ -20,6 +21,7 @@
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
+  --color-accent: var(--accent);
 }
 
 body {

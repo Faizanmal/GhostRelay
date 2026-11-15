@@ -55,3 +55,6 @@ infra/.generated/
 
 # Clean-checkout verification workspace
 .verify-clean/
+
+# Scratch command output
+*.tmp

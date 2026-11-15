@@ -2,7 +2,31 @@
 
 Labels: `REAL`, `SIMULATED`, `EXPERIMENTAL`, `UNIMPLEMENTED`. Update with every change. Do not mark `REAL` without linked test evidence in `docs/test-reports/`.
 
-Last updated: 2026-11-14 (Phase 1 infrastructure foundation). No product module is implemented yet.
+Last updated: 2026-11-14 (identity, tenancy and device trust foundation, ADR 0020). Product modules other than the identity foundation are not implemented yet.
+
+## Identity, tenancy and device trust (ADR 0020)
+
+Evidence: `docs/test-reports/2026-11-14-identity-pytest.txt`, `2026-11-14-identity-e2e.txt`, `2026-11-14-trust-vitest.txt`. PostgreSQL behavior was tested on PGlite (PostgreSQL 17.5 in WebAssembly). It was not tested on the PostgreSQL 18 Compose image, because Docker is unavailable on the dev machine (`docs/blockers.md`).
+
+| Capability | Status | Evidence / notes |
+| --- | --- | --- |
+| Password signup and login (Argon2id, lockout, timing-equal failures) | REAL | `tests/identity/test_auth.py`, e2e |
+| Cookie sessions (HttpOnly, idle/absolute expiry, CSRF, list and revoke) | REAL | `test_auth.py`, e2e |
+| OIDC login (code + PKCE, nonce, JWKS) | EXPERIMENTAL | `test_oidc.py` against a fake provider only. No real IdP tested |
+| Email verification, password reset, invitation email delivery | UNIMPLEMENTED | Invitations use a manual single-use link |
+| Workspaces, onboarding checklist, sites and zones | REAL | `test_members.py`, e2e |
+| Memberships, invitations, role bindings (system roles, resource scope) | REAL | `test_members.py`, e2e |
+| Custom roles | UNIMPLEMENTED | Only the six system roles exist |
+| Device enrollment (Ed25519 proof of possession, SAS), approval, suspend, revoke | REAL | `test_devices.py`, e2e |
+| Browser key custody (WebCrypto non-extractable key in IndexedDB) | REAL | e2e (Chromium). The software fallback is labeled `software` and was not exercised in e2e |
+| OS keystore / hardware key custody (native agents) | UNIMPLEMENTED | Accepted as `key_storage` values only |
+| Device-signed requests (timestamp window, nonce replay protection) | REAL | `test_devices.py` |
+| Offline grants and signed revocation lists, offline verification (Python + TS) | REAL | `test_grants.py`, `packages/trust` vectors and property tests, e2e |
+| Tenant isolation: PostgreSQL RLS (FORCE) + composite FKs | REAL | `test_tenancy.py`, e2e cross-tenant test |
+| Tenant isolation: object storage keys | REAL | `tests/test_tenant_boundaries.py` (moto S3) |
+| Tenant isolation: NATS subjects and permissions | EXPERIMENTAL | Subject helpers unit-tested. Not exercised against a NATS server |
+| Signed, hash-chained audit history with verification | REAL | `test_audit.py`, e2e |
+| Bridge from hub audit events to the TrustVault ledger | UNIMPLEMENTED | Design review C-19 |
 
 ## Product modules
 
@@ -16,7 +40,7 @@ Last updated: 2026-11-14 (Phase 1 infrastructure foundation). No product module 
 | TrustVault | UNIMPLEMENTED | - | |
 | TimeMachine | UNIMPLEMENTED | - | |
 | Blackout Labs | UNIMPLEMENTED | - | |
-| Command Center | UNIMPLEMENTED | - | Next.js shell with a live status panel exists. No product screens |
+| Command Center | EXPERIMENTAL | e2e | Account, workspace, member, device, session and audit screens. No operational monitoring screens yet |
 | Knowledge Hub | UNIMPLEMENTED | - | `kb_chunks` table (pgvector) exists. No ingestion or retrieval |
 | FieldOps | UNIMPLEMENTED | - | |
 | Edge Runtime | UNIMPLEMENTED | - | |

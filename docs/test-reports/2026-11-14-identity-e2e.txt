@@ -1,0 +1,58 @@
+﻿# command: pnpm --filter @ghostrelay/web build ; pnpm e2e
+# API: services/api/scripts/e2e_server.py on PGlite (PostgreSQL 17.5)
+$ next build
+â–² Next.js 16.4.6 (Turbopack)
+âœ“ Running next.config.ts took 650ms
+
+  Creating an optimized production build ...
+âœ“ Compiled successfully in 10.5s
+  Running TypeScript ...
+  Finished TypeScript in 35.7s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/10) ...
+  Generating static pages using 3 workers (2/10) 
+  Generating static pages using 3 workers (4/10) 
+  Generating static pages using 3 workers (7/10) 
+âœ“ Generating static pages using 3 workers (10/10) in 2.2s
+  Finalizing page optimization ...
+
+Route (app)
+â”Œ â—‹ /
+â”œ â—‹ /_not-found
+â”œ â—‹ /account/sessions
+â”œ Æ’ /api/health
+â”œ Æ’ /api/ready
+â”œ Æ’ /hub/[...path]
+â”œ Æ’ /invite/[token]
+â”œ â—‹ /login
+â”œ â—‹ /signup
+â”œ Æ’ /w/[slug]
+â”œ Æ’ /w/[slug]/audit
+â”œ Æ’ /w/[slug]/devices
+â”œ Æ’ /w/[slug]/members
+â”œ Æ’ /w/[slug]/settings
+â”” â—‹ /workspaces
+
+
+â—‹  (Static)   prerendered as static content
+Æ’  (Dynamic)  server-rendered on demand
+
+$ pnpm --filter @ghostrelay/web e2e
+$ playwright test
+
+Running 10 tests using 2 workers
+
+  ok  1 [chromium] â€º e2e\health.spec.ts:12:3 â€º health endpoints â€º api liveness (229ms)
+  ok  2 [chromium] â€º e2e\health.spec.ts:6:3 â€º health endpoints â€º web liveness (307ms)
+  ok  3 [chromium] â€º e2e\health.spec.ts:18:3 â€º health endpoints â€º api readiness with no dependencies enabled reports all disabled (98ms)
+  ok  4 [chromium] â€º e2e\health.spec.ts:25:3 â€º health endpoints â€º web readiness sees the API end to end (561ms)
+  ok  5 [chromium] â€º e2e\health.spec.ts:33:1 â€º command center page renders live status from the readiness endpoint (4.0s)
+  ok  6 [chromium] â€º e2e\identity.spec.ts:36:1 â€º signup, workspace onboarding, device enrollment, offline grant and revocation (22.1s)
+  ok  7 [chromium] â€º e2e\identity.spec.ts:92:1 â€º invitation link is accepted by the invited user in another browser (21.7s)
+  ok  9 [chromium] â€º e2e\identity.spec.ts:144:1 â€º unauthenticated visitors are sent to sign in (2.4s)
+  ok  8 [chromium] â€º e2e\identity.spec.ts:126:1 â€º a user cannot reach another tenant's workspace through the UI or the API (16.2s)
+  ok 10 [chromium] â€º e2e\identity.spec.ts:154:3 â€º mobile viewport â€º onboarding and device pages fit without horizontal scrolling (11.1s)
+
+  10 passed (1.8m)
+DONE 0 
+

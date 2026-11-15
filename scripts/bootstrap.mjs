@@ -79,6 +79,8 @@ if (existsSync(envPath)) {
     GR_S3_ACCESS_KEY: `GR${randomBytes(9).toString("hex").toUpperCase()}`,
     GR_S3_SECRET_KEY: secret(),
     GR_GRAFANA_ADMIN_PASSWORD: secret(),
+    // 32-byte key-encryption key for workspace signing keys (ADR 0020). Node's base64url has no padding.
+    GR_KEY_ENCRYPTION_KEY: randomBytes(32).toString("base64url"),
   };
   const content = readFileSync(join(ROOT, ".env.example"), "utf8")
     .split(/\r?\n/)

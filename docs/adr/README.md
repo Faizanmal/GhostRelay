@@ -23,5 +23,6 @@ Format: Context, Decision, Alternatives considered, Consequences, Validation. St
 | [0017](0017-light-node-key-custody.md) | Light-node key custody | Accepted (spike S-03) |
 | [0018](0018-data-lifecycle-shredding.md) | Data lifecycle and crypto-shredding | Accepted |
 | [0019](0019-hub-tier-and-polyglot-stack.md) | Hub tier and polyglot development stack (Next.js, FastAPI, Postgres/pgvector, Redis, NATS, MQTT, S3) | Accepted. Amends 0001, 0009, 0014 |
+| [0020](0020-identity-tenancy-and-device-trust.md) | Identity, tenancy and device trust on the hub (RLS, cookie sessions, Ed25519 devices, offline grants) | Accepted. Amends 0007 |
 
 Template: copy any ADR and edit.
