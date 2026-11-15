@@ -1,3 +1,31 @@
+# Verification Report
+
+## Identity, tenancy and device trust (ADR 0020), 2026-11-14
+
+Commit `8dcd1cc`. Same machine as below. The API now runs on Python 3.14. Raw output: [`docs/test-reports/2026-11-15T07-40-24-verify.md`](../test-reports/2026-11-15T07-40-24-verify.md) (all steps PASS on a clean tree), plus [`2026-11-14-identity-pytest.txt`](../test-reports/2026-11-14-identity-pytest.txt), [`2026-11-14-identity-e2e.txt`](../test-reports/2026-11-14-identity-e2e.txt) and [`2026-11-14-trust-vitest.txt`](../test-reports/2026-11-14-trust-vitest.txt). An earlier run, [`2026-11-15T07-26-39-verify.md`](../test-reports/2026-11-15T07-26-39-verify.md), failed two steps: a contracts test still pinned to the Phase 1 path list, and contract drift before the commit. Both are fixed in `8dcd1cc`.
+
+**Database caveat.** PostgreSQL behavior was verified on PGlite (PostgreSQL 17.5 compiled to WebAssembly, via `pytest-pglite`), not on the PostgreSQL 18 Compose image. Docker is still unavailable. PGlite serves all client connections from one backend, so local tests and the e2e server use a single-connection pool without prepared statements. Production uses a normal pool. CI is configured to run the same tests on `pgvector/pgvector:0.8.7-pg18-trixie` but has not run yet.
+
+| Requirement | Result | Evidence |
+| --- | --- | --- |
+| Registration, login, lockout, expired and revoked sessions, CSRF, session listing and revocation | PASS | `tests/identity/test_auth.py` |
+| OIDC (PKCE, state single use, nonce, open-redirect guard) against a fake provider | PASS (EXPERIMENTAL: no real IdP) | `tests/identity/test_oidc.py` |
+| Workspace creation, onboarding, resources, invitations (expired, revoked, reused, wrong email), role bindings, last-owner protection, privilege escalation refused | PASS | `tests/identity/test_members.py` |
+| Cross-tenant access through API (404) and directly through RLS as `ghostrelay_app`, composite FK cross-tenant references rejected | PASS | `tests/identity/test_tenancy.py`, e2e cross-tenant test |
+| Object storage key prefixes and NATS subject checks | PASS (moto S3; no NATS server) | `tests/test_tenant_boundaries.py` |
+| Device enrollment: proof of possession, signature over other bytes, challenge burned after a failed proof, expired challenge, duplicate or malformed keys, unauthorized enroller, approval rules, revoked is terminal | PASS | `tests/identity/test_devices.py` |
+| Device-signed requests: valid request, replayed nonce, stale/future timestamp, tampered body or path, wrong key, suspended device | PASS | `tests/identity/test_devices.py` |
+| Offline grants: tier ≤1 only, TTL capped by policy, no capabilities beyond those held, expiry with skew, tampered or foreign grants, revocation during a partition, signed revocation lists (forged epoch rejected), key rotation | PASS | `tests/identity/test_grants.py` |
+| TS verifier: cross-language vectors, single-character tampering (property), canonical JSON round trip (property), revocation epoch rollback protection, strict base64url | PASS | `packages/trust/src/trust.test.ts` (14 tests) |
+| Audit chain: signatures, hash links, tamper detection, append-only trigger | PASS | `tests/identity/test_audit.py` |
+| UI journeys in Chromium: signup → workspace → site → enroll browser (SAS) → offline grant verified locally → revoke → still valid on an uninformed verifier → rejected after list refresh → audit chain verified; invitation accepted in a second browser context, refused for a different email, single use; cross-tenant UI and API; unauthenticated redirect; 390 px mobile viewport without horizontal overflow | PASS (5/5 identity, 5/5 health) | `apps/web/e2e/identity.spec.ts` |
+
+Defects found by the tests and fixed: base64url decoding accepted non-canonical encodings in both languages (fast-check property). Concurrent requests failed on PGlite (Playwright; harness-only).
+
+Not verified: PostgreSQL 18 behavior, browsers other than Chromium (Safari and Firefox WebCrypto Ed25519, spike S-03), the software-key fallback in a browser, a real OIDC provider, NATS permission enforcement on a server, CI. A separate security review agent was not run on this change.
+
+---
+
 # Phase 1 Infrastructure: Verification Report
 
 Date: 2026-11-14. Machine: Windows 10 (19045), Intel Core i5-3320M (4 threads), 7.9 GB RAM, Node 26.5.0, pnpm 11.18.0, uv 0.8.3, Python 3.13.1, Docker CLI 29.9.2 / Compose 5.6.1.
