@@ -3,9 +3,11 @@ import {
   Kernel,
   MemoryPersistence,
   softwareSigner,
+  type EventRegistry,
   type Role,
   type Signer,
 } from "@ghostrelay/kernel/core";
+import type { BlobSync } from "./blobs";
 import type { Limits } from "./limits";
 import { SyncNode } from "./node";
 import type { Session } from "./session";
@@ -44,11 +46,17 @@ export const TEST_LIMITS: Partial<Limits> = {
   peerQuarantineMs: 200,
 };
 
+export interface ReplicaOptions {
+  registry?: EventRegistry;
+  blobs?: (kernel: Kernel) => BlobSync;
+}
+
 export async function replica(
   name: string,
   s: Signer,
   actor: string,
   extra: Partial<Limits> = {},
+  opts: ReplicaOptions = {},
 ): Promise<Replica> {
   const persistence = new MemoryPersistence();
   const kernel = await Kernel.open({
@@ -57,6 +65,7 @@ export async function replica(
     anchors: anchors(),
     signer: s,
     actor,
+    ...(opts.registry ? { registry: opts.registry } : {}),
   });
   const node = await SyncNode.create({
     kernel,
@@ -64,6 +73,7 @@ export async function replica(
     actor,
     workspaceId: WS,
     limits: { ...TEST_LIMITS, ...extra },
+    ...(opts.blobs ? { blobs: opts.blobs(kernel) } : {}),
   });
   return { name, signer: s, actor, kernel, node, persistence };
 }
@@ -72,8 +82,9 @@ export async function replica(
 export async function founder(
   members: { signer: Signer; actor: string; roles: Role[] }[],
   extra: Partial<Limits> = {},
+  opts: ReplicaOptions = {},
 ): Promise<Replica> {
-  const r = await replica("founder", ANCHOR.signer, ANCHOR.actor, extra);
+  const r = await replica("founder", ANCHOR.signer, ANCHOR.actor, extra, opts);
   await r.kernel.append({
     type: "workspace.created",
     aggregate: { type: "workspace", id: WS },

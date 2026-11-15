@@ -5,7 +5,9 @@
  * frame closes the session. Afterwards, violations are counted and the peer is quarantined past the limit.
  */
 import type { Kernel, SignedEvent } from "@ghostrelay/kernel/core";
-import { b64uEncode, type CanonicalValue } from "@ghostrelay/kernel/core";
+import { b64uEncode, concatBytes, type CanonicalValue } from "@ghostrelay/kernel/core";
+import { bulkDecode, bulkEncode } from "./bulk-codec";
+import type { BlobSync } from "./blobs";
 import {
   deriveKeys,
   ephemeral,
@@ -54,8 +56,12 @@ export interface SessionHost {
   cursorFor(dev: string): Frontier | undefined;
   updateCursor(dev: string, actor: string, frontier: Frontier, transport: TransportInfo): void;
   sessionChanged(session: Session): void;
+  /** An authenticated peer reported holding everything up to this frontier (local writes become shared). */
+  peerHolds(frontier: Frontier): void;
   now(): number;
   random(): number;
+  /** Optional content-addressed blob exchange (evidence files). */
+  readonly blobs?: BlobSync | undefined;
 }
 
 export interface SessionStats {
@@ -71,6 +77,25 @@ export interface SessionStats {
   violations: number;
   wantsSent: number;
   refusedByPeer: number;
+  blobsSent: number;
+  blobsReceived: number;
+  blobBytesIn: number;
+  blobBytesOut: number;
+}
+
+interface IncomingBlob {
+  total: number;
+  size: number;
+  chunks: Map<number, Uint8Array>;
+  started: number;
+}
+
+interface OutgoingBlob {
+  hash: string;
+  bytes: Uint8Array;
+  next: number;
+  total: number;
+  chunk: number;
 }
 
 interface InFlight {
@@ -105,8 +130,16 @@ export class Session {
     violations: 0,
     wantsSent: 0,
     refusedByPeer: 0,
+    blobsSent: 0,
+    blobsReceived: 0,
+    blobBytesIn: 0,
+    blobBytesOut: 0,
   };
   lastError: string | null = null;
+  private readonly incomingBlobs = new Map<string, IncomingBlob>();
+  private readonly outgoingBlobs: OutgoingBlob[] = [];
+  private readonly blobRequested = new Map<string, number>();
+  private blobTimer: ReturnType<typeof setTimeout> | null = null;
 
   private readonly eph = ephemeral();
   private myHello: Hello | null = null;
@@ -184,6 +217,7 @@ export class Session {
       this.headsTimer = null;
       this.sendHeads();
       this.pump();
+      void this.requestBlobs();
     }, 25);
   }
 
@@ -352,6 +386,7 @@ export class Session {
         this.mergePeerFrontier(frame.frontier);
         for (const id of frame.missing) if (!this.wantQueue.includes(id)) this.wantQueue.push(id);
         this.pump();
+        void this.requestBlobs();
         break;
       case "EVENTS": {
         if (frame.events.length > this.host.limits.maxBatchEvents) {
@@ -382,6 +417,7 @@ export class Session {
           this.seenBatches.delete(this.seenBatches.keys().next().value ?? 0);
         this.sendInner({ t: "ACK", batch: frame.batch, frontier: front, accepted, rejected });
         this.requestMissing();
+        if (accepted) void this.requestBlobs();
         break;
       }
       case "ACK": {
@@ -406,6 +442,34 @@ export class Session {
         this.sendInner({ t: "PONG", ts: frame.ts });
         break;
       case "PONG":
+        break;
+      case "BLOB_WANT": {
+        const blobs = this.host.blobs;
+        if (!blobs) break;
+        for (const hash of frame.hashes) {
+          if (this.outgoingBlobs.some((o) => o.hash === hash)) continue;
+          const bytes = await blobs.store.get(hash);
+          if (!bytes || bytes.length > this.host.limits.maxBlobBytes) continue;
+          // Chunks travel base64 inside a sealed (again base64) frame: stay well under the peer's frame limit.
+          const chunk = Math.max(4096, Math.floor(this.peerMaxFrame * 0.4));
+          this.outgoingBlobs.push({
+            hash,
+            bytes,
+            next: 0,
+            total: Math.max(1, Math.ceil(bytes.length / chunk)),
+            chunk,
+          });
+        }
+        this.pumpBlobs();
+        break;
+      }
+      case "BLOB":
+        await this.onBlobChunk(frame);
+        break;
+      case "BLOB_ACK":
+        if (this.host.blobs && this.peer)
+          await this.host.blobs.store.markSent(frame.hash, this.peer.dev);
+        this.host.sessionChanged(this);
         break;
       case "BYE":
         this.finish(`peer said bye: ${frame.reason}`, true);
@@ -587,6 +651,7 @@ export class Session {
     const merged: Frontier = { ...this.peerFrontier };
     for (const [dev, seq] of Object.entries(f)) if ((merged[dev] ?? 0) < seq) merged[dev] = seq;
     this.peerFrontier = merged;
+    this.host.peerHolds(merged);
   }
 
   private updateState(): void {
@@ -604,7 +669,109 @@ export class Session {
     this.host.sessionChanged(this);
   }
 
+  /** Ask the peer for referenced files this replica lacks; stale partial transfers are restarted. */
+  private async requestBlobs(): Promise<void> {
+    const blobs = this.host.blobs;
+    if (!blobs || !this.keys || !this.peer || this.state === "closed") return;
+    const now = this.host.now();
+    const retryAfter = this.host.limits.ackTimeoutMs * 8;
+    let wanted: string[];
+    try {
+      wanted = await blobs.wanted();
+    } catch {
+      return;
+    }
+    const ask = wanted
+      .filter((h) => {
+        const inc = this.incomingBlobs.get(h);
+        if (inc && now - inc.started > retryAfter) {
+          this.incomingBlobs.delete(h); // lost chunks: start over
+          return true;
+        }
+        return !inc && (this.blobRequested.get(h) ?? 0) < now - retryAfter;
+      })
+      .slice(0, 16);
+    if (!ask.length) return;
+    for (const h of ask) this.blobRequested.set(h, now);
+    this.sendInner({ t: "BLOB_WANT", hashes: ask });
+  }
+
+  private pumpBlobs(): void {
+    if (this.blobTimer || this.state === "closed") return;
+    for (let o = this.outgoingBlobs[0]; o; o = this.outgoingBlobs[0]) {
+      if (this.link.bufferedAmount() > this.host.limits.maxInFlightBytes / 2) {
+        this.blobTimer = setTimeout(() => {
+          this.blobTimer = null;
+          this.pumpBlobs();
+        }, 20);
+        return;
+      }
+      const part = o.bytes.subarray(o.next * o.chunk, (o.next + 1) * o.chunk);
+      this.sendInner({
+        t: "BLOB",
+        hash: o.hash,
+        index: o.next,
+        total: o.total,
+        size: o.bytes.length,
+        data: bulkEncode(part),
+      });
+      o.next++;
+      this.stats.blobBytesOut += part.length;
+      if (o.next >= o.total) {
+        this.outgoingBlobs.shift();
+        this.stats.blobsSent++;
+      }
+    }
+  }
+
+  private async onBlobChunk(frame: Extract<Inner, { t: "BLOB" }>): Promise<void> {
+    const blobs = this.host.blobs;
+    const limits = this.host.limits;
+    if (!blobs) return;
+    if (frame.size > limits.maxBlobBytes) {
+      this.violation("too-large", "blob exceeds maxBlobBytes");
+      return;
+    }
+    if (await blobs.store.has(frame.hash)) return;
+    let inc = this.incomingBlobs.get(frame.hash);
+    if (!inc) {
+      if (this.incomingBlobs.size >= limits.maxIncomingBlobs) return; // memory bound; requested again later
+      inc = { total: frame.total, size: frame.size, chunks: new Map(), started: this.host.now() };
+      this.incomingBlobs.set(frame.hash, inc);
+    }
+    if (inc.total !== frame.total || inc.size !== frame.size || frame.index >= frame.total) {
+      this.incomingBlobs.delete(frame.hash);
+      this.violation("invalid-frame", "inconsistent blob chunk");
+      return;
+    }
+    let data: Uint8Array;
+    try {
+      data = bulkDecode(frame.data);
+    } catch {
+      this.violation("invalid-frame", "blob chunk is not base64url");
+      return;
+    }
+    inc.chunks.set(frame.index, data);
+    this.stats.blobBytesIn += data.length;
+    if (inc.chunks.size < inc.total) return;
+    this.incomingBlobs.delete(frame.hash);
+    const parts: Uint8Array[] = [];
+    for (let i = 0; i < inc.total; i++) parts.push(inc.chunks.get(i) ?? new Uint8Array(0));
+    const bytes = concatBytes(...parts);
+    try {
+      if (bytes.length !== inc.size) throw new Error("size mismatch");
+      await blobs.store.put(frame.hash, bytes);
+    } catch {
+      this.violation("invalid-frame", "blob does not match its hash");
+      return;
+    }
+    this.stats.blobsReceived++;
+    this.sendInner({ t: "BLOB_ACK", hash: frame.hash });
+    this.host.sessionChanged(this);
+  }
+
   private tick(): void {
+    void this.requestBlobs();
     const now = this.host.now();
     if (now - this.lastActivity > this.host.limits.idleTimeoutMs) {
       this.fail("timeout", "idle timeout");
@@ -653,6 +820,7 @@ export class Session {
     for (const f of this.inFlight.values()) if (f.timer) clearTimeout(f.timer);
     if (this.pingTimer) clearInterval(this.pingTimer);
     if (this.headsTimer) clearTimeout(this.headsTimer);
+    if (this.blobTimer) clearTimeout(this.blobTimer);
     // The link's close handler stays installed (finish() is idempotent) so reconnectors still see the close.
     if (closeLink) this.link.close(reason);
     this.host.sessionChanged(this);

@@ -9,6 +9,7 @@ import {
   type SignedEvent,
   type Signer,
 } from "@ghostrelay/kernel/core";
+import type { BlobSync } from "./blobs";
 import type { Frontier } from "./frames";
 import { limits as makeLimits, type Limits } from "./limits";
 import { Session, type SessionHost } from "./session";
@@ -101,6 +102,7 @@ export interface SyncStatus {
     quarantined: number;
     unsynced: number;
     suspect: number;
+    persistError: string | null;
   };
   sessions: SessionView[];
   peers: (PeerRecord & { behind: number; connected: boolean; quarantinedUntil: number | null })[];
@@ -118,9 +120,12 @@ export interface SyncNodeOptions {
   limits?: Partial<Limits>;
   now?: () => number;
   random?: () => number;
+  /** Deferred evidence-file sync; omit to sync events only. */
+  blobs?: BlobSync;
 }
 
 export class SyncNode implements SessionHost {
+  readonly blobs: BlobSync | undefined;
   readonly kernel: Kernel;
   readonly workspaceId: string;
   readonly deviceId: string;
@@ -138,6 +143,7 @@ export class SyncNode implements SessionHost {
   private readonly randomFn: () => number;
   private unsubscribe: () => void;
   private notifyQueued = false;
+  private persistError: string | null = null;
 
   private constructor(options: SyncNodeOptions) {
     this.kernel = options.kernel;
@@ -149,6 +155,7 @@ export class SyncNode implements SessionHost {
     this.cursors = options.cursors ?? new MemoryCursorStore();
     this.nowFn = options.now ?? (() => Date.now());
     this.randomFn = options.random ?? Math.random;
+    this.blobs = options.blobs;
     this.unsubscribe = this.kernel.subscribe(() => {
       for (const s of this.active) s.localChanged();
       this.notify();
@@ -250,6 +257,30 @@ export class SyncNode implements SessionHost {
     void this.cursors.save(record);
   }
 
+  /**
+   * Local events covered by a peer's frontier are no longer local-only (frontiers are contiguous per device:
+   * the kernel only accepts an event after its chain predecessor). The claim comes from an authenticated
+   * member; a false claim can only hide the "not yet shared" marker, never data.
+   */
+  peerHolds(frontier: Frontier): void {
+    if (this.kernel.status().unsynced === 0) return;
+    const ids = this.kernel
+      .unsyncedEvents()
+      .filter((e) => (frontier[e.header.dev] ?? 0) >= e.header.seq)
+      .map((e) => e.id);
+    if (ids.length) {
+      this.kernel.markSynced(ids).then(
+        () => {
+          this.notify();
+        },
+        (error: unknown) => {
+          this.persistError = `could not record shared events: ${(error as Error).message}`;
+          this.notify();
+        },
+      );
+    }
+  }
+
   sessionChanged(session: Session): void {
     if (session.state === "closed" && this.active.delete(session)) {
       this.closed.unshift(session);
@@ -308,6 +339,7 @@ export class SyncNode implements SessionHost {
         quarantined: k.quarantined,
         unsynced: k.unsynced,
         suspect: k.suspect,
+        persistError: this.persistError,
       },
       sessions: [...[...this.active].map(view), ...this.closed.slice(0, 5).map(view)],
       peers: Object.values(this.peers)

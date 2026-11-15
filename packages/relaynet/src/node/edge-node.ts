@@ -15,6 +15,8 @@ import { Reconnector, TRANSPORTS, type Link, type TransportKind } from "../trans
 import { dialWebSocket } from "../transports/websocket";
 import { Discovery } from "./discovery";
 import { FilePersistence } from "./file-persistence";
+import { FileBlobStore } from "./file-blob-store";
+import { blobSync } from "../blobs";
 
 export interface EdgeNodeOptions {
   dataDir: string;
@@ -115,6 +117,8 @@ export async function startEdgeNode(o: EdgeNodeOptions): Promise<EdgeNode> {
     workspaceId: o.workspaceId,
     cursors: new FileCursorStore(join(o.dataDir, "cursors.json")),
     limits: lim,
+    // Store-and-forward of evidence files: the edge node fetches every referenced file and serves it on.
+    blobs: blobSync(kernel, new FileBlobStore(join(o.dataDir, "blobs"))),
   });
   const kind: TransportKind = o.mode === "cloud" ? "websocket-cloud" : "websocket-edge";
 

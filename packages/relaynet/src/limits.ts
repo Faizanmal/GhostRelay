@@ -24,6 +24,10 @@ export interface Limits {
   maxCompressionRatio: number;
   maxTransferMs: number;
   maxQrFrames: number;
+  /** Largest evidence file accepted over a session. */
+  maxBlobBytes: number;
+  /** Concurrent incoming blob assemblies per session (memory bound). */
+  maxIncomingBlobs: number;
 }
 
 export const DEFAULT_LIMITS: Limits = {
@@ -47,6 +51,8 @@ export const DEFAULT_LIMITS: Limits = {
   maxCompressionRatio: 50,
   maxTransferMs: 10 * 60_000,
   maxQrFrames: 2000,
+  maxBlobBytes: 25 * 1024 * 1024,
+  maxIncomingBlobs: 4,
 };
 
 /** WebRTC SCTP messages above ~256 KiB are not portable across browsers. */

@@ -6,5 +6,6 @@ export * from "./session";
 export * from "./node";
 export * from "./bundle";
 export * from "./qr";
+export * from "./blobs";
 export * from "./transports/loopback";
 export * from "./transports/websocket";

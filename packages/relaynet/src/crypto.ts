@@ -14,6 +14,7 @@ import {
   type CanonicalValue,
   type Signer,
 } from "@ghostrelay/kernel/core";
+import { bulkDecode, bulkEncode } from "./bulk-codec";
 
 const encoder = new TextEncoder();
 export const TAG_HANDSHAKE = encoder.encode("ghostrelay/hs/v1\0");
@@ -89,7 +90,7 @@ function nonceFor(seq: number): Uint8Array {
 }
 
 export function seal(key: Uint8Array, seq: number, aad: Uint8Array, plaintext: Uint8Array): string {
-  return b64uEncode(xchacha20poly1305(key, nonceFor(seq), aad).encrypt(plaintext));
+  return bulkEncode(xchacha20poly1305(key, nonceFor(seq), aad).encrypt(plaintext));
 }
 
 /** Returns null when authentication fails (corruption, tampering, wrong key or wrong sequence number). */
@@ -100,7 +101,7 @@ export function open(
   ciphertext: string,
 ): Uint8Array | null {
   try {
-    return xchacha20poly1305(key, nonceFor(seq), aad).decrypt(b64uDecode(ciphertext));
+    return xchacha20poly1305(key, nonceFor(seq), aad).decrypt(bulkDecode(ciphertext));
   } catch {
     return null;
   }

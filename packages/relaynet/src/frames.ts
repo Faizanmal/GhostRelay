@@ -111,6 +111,22 @@ export const InnerSchema = z.discriminatedUnion("t", [
   PingSchema,
   ByeSchema,
   ErrorSchema,
+  z.object({ t: z.literal("BLOB_WANT"), hashes: z.array(hex64).min(1).max(16) }).strict(),
+  z
+    .object({
+      t: z.literal("BLOB"),
+      hash: hex64,
+      index: z.number().int().min(0).max(100_000),
+      total: z.number().int().min(1).max(100_000),
+      size: z
+        .number()
+        .int()
+        .min(0)
+        .max(1024 * 1024 * 1024),
+      data: z.string().regex(/^[A-Za-z0-9_-]*$/),
+    })
+    .strict(),
+  z.object({ t: z.literal("BLOB_ACK"), hash: hex64 }).strict(),
 ]);
 export type Inner = z.infer<typeof InnerSchema>;
 export type Frontier = z.infer<typeof frontier>;

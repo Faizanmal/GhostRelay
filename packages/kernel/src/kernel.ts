@@ -417,6 +417,7 @@ export class Kernel {
       if (!known.length) return;
       await this.persistence.commit({ ...emptyBatch(), unsyncedDelete: known });
       for (const id of known) this.unsynced.delete(id);
+      for (const listener of this.listeners) listener(); // the unsynced count is visible state
     });
   }
 
