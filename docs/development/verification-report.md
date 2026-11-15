@@ -5,7 +5,8 @@
 Same machine (i5-3320M, Windows 10, Node 26.5.0, headless Chromium 159 through Playwright). Raw output:
 - [`2026-11-14-relaynet-tests.txt`](../test-reports/2026-11-14-relaynet-tests.txt): 25 tests.
 - [`2026-11-14-relaynet-e2e.txt`](../test-reports/2026-11-14-relaynet-e2e.txt): 2 browser journeys.
-- The repository-wide `pnpm verify` run linked from the evidence list.
+- [`2026-11-15T16-15-11-verify.md`](../test-reports/2026-11-15T16-15-11-verify.md): `pnpm verify` on clean commit `d44ed79`, all steps PASS (12/12 Playwright tests).
+- [`2026-11-15T15-47-19-verify.md`](../test-reports/2026-11-15T15-47-19-verify.md): the earlier run, where 3 identity journeys failed. Playwright's default 30 s test timeout ran out while the CPU-heavy RelayNet journey ran in parallel; the identity journeys then took 40-44 s. Timeouts were raised to 120 s per test and 15 s per assertion in `playwright.config.ts`.
 
 | Requirement | Result | Evidence |
 | --- | --- | --- |
