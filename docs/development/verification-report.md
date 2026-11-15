@@ -5,7 +5,8 @@
 Same machine as below. Raw output:
 - [`docs/test-reports/2026-11-14-kernel-tests.txt`](../test-reports/2026-11-14-kernel-tests.txt): 40 tests, 5 files, all passing.
 - [`docs/test-reports/2026-11-14-kernel-bench.md`](../test-reports/2026-11-14-kernel-bench.md): benchmarks.
-- The repository-wide `pnpm verify` runs listed under "Evidence" below.
+- [`docs/test-reports/2026-11-15T11-40-39-verify.md`](../test-reports/2026-11-15T11-40-39-verify.md): repository-wide `pnpm verify` on clean commit `2a12757`, all steps PASS. Kernel lint, typecheck and tests ran uncached. Other packages were replayed from the Turbo cache because their inputs were unchanged.
+- [`docs/test-reports/2026-11-15T11-32-55-verify.md`](../test-reports/2026-11-15T11-32-55-verify.md): the run before it, which failed lint on `bench/report.mjs` (`process` global). Fixed before commit.
 
 **Storage caveat.** The test suite exercises Dexie on fake-indexeddb in Node. Real browser IndexedDB was exercised only by the benchmark, in headless Chromium 159. Firefox and Safari were not tested.
 
