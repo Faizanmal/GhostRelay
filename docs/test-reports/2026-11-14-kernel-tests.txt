@@ -1,0 +1,51 @@
+# command (packages/kernel): pnpm exec vitest run --reporter=verbose
+# IndexedDB in these tests: fake-indexeddb 6.2.8 in Node v26.5.0 (not a browser)
+
+ RUN  v5.1.0 E:/Hackathons/devpost/kiroween/packages/kernel
+
+ ✓ src/kernel.test.ts > authorization in the causal past > accepts admitted members and quarantines strangers, wrong actors and insufficient roles 838ms
+ ✓ src/kernel.test.ts > authorization in the causal past > lets field staff lock an asset out but only operators restore it 270ms
+ ✓ src/kernel.test.ts > authorization in the causal past > only owners admit owners 107ms
+ ✓ src/kernel.test.ts > chain, dependencies and lamport > buffers out-of-order events and releases them when dependencies arrive 315ms
+ ✓ src/kernel.test.ts > chain, dependencies and lamport > rejects an inflated lamport timestamp (no sorting last by fiat) 384ms
+ ✓ src/kernel.test.ts > chain, dependencies and lamport > detects equivocation and marks the device's later events suspect (P-TAMP-3) 270ms
+ ✓ src/kernel.test.ts > chain, dependencies and lamport > treats duplicates and foreign-workspace events correctly 289ms
+ ✓ src/kernel.test.ts > revocation: deny-overrides and suspicion > events concurrent with a removal become SUSPECT; events after it are INVALID 271ms
+ ✓ src/kernel.test.ts > revocation: deny-overrides and suspicion > a removal that arrives late rewinds projections that already used the device's events 278ms
+ ✓ src/kernel.test.ts > schema validation and event migrations > upcasts task.created v1 payloads to v2 at read time without rewriting the event (P-REPL-5) 231ms
+ ✓ src/kernel.test.ts > schema validation and event migrations > quarantines invalid payloads and stores unknown future types without projecting them 231ms
+ ✓ src/kernel.test.ts > no last-write-wins for operational decisions > concurrent asset status decisions resolve to the most restrictive and flag a conflict 298ms
+ ✓ src/kernel.test.ts > no last-write-wins for operational decisions > concurrent inspection results become disputed and block close-out 389ms
+ ✓ src/kernel.test.ts > no last-write-wins for operational decisions > concurrent assignments are kept as a conflict, and stale transitions are rejected, not applied 475ms
+ ✓ src/kernel.test.ts > helpers > event ids are content addresses 10ms
+ ✓ src/docs.test.ts > collaborative documents (Automerge behind signed envelopes) > three editors converge for any delivery order with duplicates (P-CONV-2, property) 5678ms
+ ✓ src/docs.test.ts > collaborative documents (Automerge behind signed envelopes) > rejects tampered envelopes, unbound actors and non-editors before Automerge sees them (P-AUTHZ-5, P-TAMP-5) 639ms
+ ✓ src/docs.test.ts > collaborative documents (Automerge behind signed envelopes) > holds changes whose ledger authority has not arrived, then applies them 405ms
+ ✓ src/envelope.test.ts > canonical serialization > sorts keys by UTF-16 code units like RFC 8785 §3.2.3 12ms
+ ✓ src/envelope.test.ts > canonical serialization > rejects floats and non-safe integers in signed data 9ms
+ ✓ src/envelope.test.ts > canonical serialization > is independent of key insertion order (property) 98ms
+ ✓ src/envelope.test.ts > event envelope > derives the id from the canonical header and verifies 175ms
+ ✓ src/envelope.test.ts > event envelope > rejects unknown header fields, unsorted deps and prev/seq mismatch 15ms
+ ✓ src/envelope.test.ts > event envelope > rejects a float hidden in the payload 24ms
+ ✓ src/envelope.test.ts > event envelope > detects any modification of header, signature or payload (P-TAMP-1, property) 465ms
+ ✓ src/envelope.test.ts > verifiers > noble strict and WebCrypto agree on honest and tampered signatures (property) 1635ms
+ ✓ src/persistence.test.ts > persistence contract: memory > survives reopen with identical ledger and projections, and serves indexed queries 691ms
+ ✓ src/persistence.test.ts > persistence contract: memory > refuses writes to stores through a non-owner 77ms
+ ✓ src/persistence.test.ts > persistence contract: memory > commits atomically: a batch that violates append-only leaves nothing behind 79ms
+ ✓ src/persistence.test.ts > persistence contract: dexie > survives reopen with identical ledger and projections, and serves indexed queries 589ms
+ ✓ src/persistence.test.ts > persistence contract: dexie > refuses writes to stores through a non-owner 82ms
+ ✓ src/persistence.test.ts > persistence contract: dexie > commits atomically: a batch that violates append-only leaves nothing behind 125ms
+ ✓ src/persistence.test.ts > recovery after interrupted writes > completes a local write interrupted between reservation and commit, exactly once, with the same id 216ms
+ ✓ src/persistence.test.ts > recovery after interrupted writes > keeps the reservation when the device key is unavailable, and refuses new local writes 116ms
+ ✓ src/persistence.test.ts > recovery after interrupted writes > rolls memory back to storage when an ingest commit fails 139ms
+ ✓ src/persistence.test.ts > recovery after interrupted writes > refuses to open when a stored event was modified (IntegrityError) 114ms
+ ✓ src/persistence.test.ts > recovery after interrupted writes > rebuilds read models when the snapshot or read-model cursor does not match the ledger 254ms
+ ✓ src/persistence.test.ts > recovery after interrupted writes > an aborted Dexie transaction persists nothing (IndexedDB transaction semantics, via fake-indexeddb) 124ms
+ ✓ src/properties.test.ts > kernel properties > replicas converge after partitions; any delivery order with duplicates gives the same state; replay is deterministic 20773ms
+ ✓ src/properties.test.ts > kernel properties > a device removed during a partition: its concurrent events are SUSPECT everywhere and never projected (P-AUTHZ-2/3) 2807ms
+
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+   Start at  16:57:24
+   Duration  26.39s (tests 80%, import 19%, transform 1%)
+

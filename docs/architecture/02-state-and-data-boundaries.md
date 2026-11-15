@@ -59,6 +59,8 @@ Properties:
 
 Conflicts are resolved by rule, not by coordination (ADR 0004). Each entity type declares its rule in its spec.
 
+> **Amended by ADR 0021 (2026-11-14).** The implemented kernel linearizes by `(lamport, deviceId, eventId)` instead of HLC (§2). The task-assignment rule below ("last in total order") is superseded by multi-value registers with an explicit conflict. Safety-sensitive values resolve conservatively. The implemented rules are listed in `docs/api/events-catalog.md` §"Ghost Kernel v1".
+
 | Situation | Rule |
 | --- | --- |
 | Two devices assign a task concurrently | Both `task.assigned` events are kept. Projection picks winner by linearization order (last in total order). Loser's assignee gets a `conflict` marker in the read model and a UI notice. Both facts remain in the audit trail |

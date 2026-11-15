@@ -61,3 +61,33 @@ Naming: `<namespace>.<entity>.<past-tense-verb>`. Payloads are validated by Zod 
 | `ext.<plugin>.*` | sdk | per manifest | per manifest | plugin-defined, schema registered at install |
 
 Rules: new types require a catalog row, a Zod schema, an owner, a tier, projector handling (or explicit "ignored"), and tests. Unknown types from newer peers are stored and verified but not projected.
+
+## Ghost Kernel v1 (implemented, `packages/kernel/src/domain/events.ts`)
+
+Envelope: ADR 0021 §3. Roles come from `workspace.device.admitted` events in the event's causal past (trust anchors are owners). "Conflict rule" applies to concurrent events (neither in the other's causal past).
+
+| Type | Schema | Payload | Roles | Conflict rule |
+| --- | --- | --- | --- | --- |
+| `workspace.created` | 1 | `name` | trust anchor, seq 1 | second creation rejected |
+| `workspace.renamed` | 1 | `name` | owner, admin | MVR, `nameConflict` |
+| `workspace.device.admitted` | 1 | `device, actor, roles[], label` | owner, admin (owner role only by owners) | roles union |
+| `workspace.device.removed` | 1 | `device, reason` | owner, admin; anchors cannot be removed | deny-overrides: concurrent events of the device become SUSPECT |
+| `workspace.site.defined` | 1 | `siteId, name` | owner, admin, operator | MVR name |
+| `asset.registered` | 1 | `name, kind, siteId` | owner, admin, operator | second registration rejected |
+| `asset.renamed` / `asset.relocated` | 1 | `name` / `siteId` | owner, admin, operator | MVR with conflict flag |
+| `asset.status.set` | 1 | `status (operational, degraded, out_of_service), reason` | field and up; `operational` needs operator | MVR, most restrictive wins while in conflict |
+| `asset.retired` | 1 | `reason` | owner, admin | later events rejected |
+| `task.created` | 2 | v2: `title, siteId, assetId, priority`; v1: `title, site` (upcast: `site`→`siteId`, `assetId: null`, `priority: normal`) | owner, admin, operator | second creation rejected |
+| `task.assigned` | 1 | `assignee` | owner, admin, operator | MVR: concurrent assignees kept, `assignee: null`, `assignmentConflict` |
+| `task.status.changed` | 1 | `from, to, note` | field and up; `verified`/`cancelled` need operator | state machine; stale `from` recorded as rejected transition, `statusConflict` |
+| `task.checklist.completed` | 1 | `itemId, label` | field and up | grow-only set |
+| `inspection.scheduled` | 1 | `assetId, title` | owner, admin, operator | second schedule rejected |
+| `inspection.finding.recorded` | 1 | `findingId, severity 1-5, text` | field and up | grow-only set |
+| `inspection.result.decided` | 1 | `result (pass, conditional, fail), basis` | owner, admin, operator | MVR; different concurrent results → `disputed` |
+| `inspection.closed` | 1 | none | owner, admin, operator | rejected unless exactly one decided result |
+| `incident.declared` | 1 | `title, severity 1-5, assetId` | field and up | second declaration rejected |
+| `incident.severity.changed` | 1 | `severity` | field and up | MVR, highest wins while in conflict |
+| `incident.state.changed` | 1 | `from, to` | field and up; `resolved`/`closed` need operator | state machine with rejected transitions |
+| `incident.note.added` | 1 | `noteId, text` | field and up | append in linearization order |
+
+Unknown types (or newer schema versions) from newer peers are stored and verified when the device is a member, and are not projected.

@@ -37,6 +37,10 @@ Stack amendment: ADR 0019 adds a hub tier (Next.js, FastAPI, Postgres/pgvector, 
 | Identity crypto (TS) | @noble/curves 2.4.0 (Ed25519 verify, software fallback), @noble/hashes 2.4.0; browsers use WebCrypto Ed25519 with non-extractable keys | `packages/trust` |
 | Test database | pytest-pglite 0.4.1 (PGlite = PostgreSQL 17.5 in WebAssembly, via wasmtime) for local runs without Docker; CI uses the PostgreSQL 18 image via `GR_TEST_DATABASE_URL` | dev-only. Windows needs `tcp=True, unix_socket=False, template_cache=False`. PGlite shares one backend across connections, so tests use a single-connection pool with prepared statements disabled |
 | S3 test double | moto[s3] >=5.1 | dev-only |
+| Kernel browser storage (ADR 0021) | dexie 4.4.7 (Apache-2.0) | npm registry 2026-11-14 |
+| Collaborative text | @automerge/automerge 3.5.0 (MIT) | spike S-02 positive 2026-11-14 |
+| Kernel crypto | @noble/curves 2.4.0 Ed25519 in strict mode (`zip215: false`) as the default verifier; WebCrypto Ed25519 opt-in (EXPERIMENTAL, C-24) | |
+| Kernel tests / bench | fake-indexeddb 6.2.8 (dev, Node IndexedDB), vite 8.3.8 (dev, browser bench bundle), @playwright/test (Chromium bench) | |
 
 ## Infrastructure images (Docker Hub tags checked 2026-11-14)
 | Service | Image |
@@ -52,7 +56,7 @@ Stack amendment: ADR 0019 adds a hub tier (Next.js, FastAPI, Postgres/pgvector, 
 | Dashboards | `grafana/grafana:13.2.6` |
 
 ## Core packages from Phase 0 (not yet installed)
-@automerge/automerge 3.5.0, @noble/ciphers 2.4.0, better-sqlite3 13.1.1, xstate 5.33.4, @xyflow/react 12.12.1, @opentelemetry/api 1.10.0, @modelcontextprotocol/sdk 1.32.2, sqlite-vec 0.1.9 (EXPERIMENTAL). Spikes S-01..S-09 still apply.
+@noble/ciphers 2.4.0, better-sqlite3 13.1.1, xstate 5.33.4, @xyflow/react 12.12.1, @opentelemetry/api 1.10.0, @modelcontextprotocol/sdk 1.32.2, sqlite-vec 0.1.9 (EXPERIMENTAL). Spikes S-01..S-09 still apply.
 
 ## Rules
 - Pin exact image tags and lockfiles. Record upgrades here with the date.

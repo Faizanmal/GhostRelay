@@ -1,0 +1,37 @@
+{
+  "name": "@ghostrelay/kernel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ghost Kernel: local-first signed event ledger, causal authorization, projections, IndexedDB persistence (ADR 0021)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./dexie": "./src/persistence/dexie.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "bench": "vitest run --config bench/vitest.config.ts",
+    "bench:chromium": "node bench/chromium.mjs"
+  },
+  "dependencies": {
+    "@automerge/automerge": "3.5.0",
+    "@ghostrelay/trust": "workspace:*",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "dexie": "4.4.7",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ghostrelay/config": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "fake-indexeddb": "6.2.8",
+    "fast-check": "catalog:",
+    "typescript": "catalog:",
+    "vite": "8.3.8",
+    "vitest": "catalog:"
+  }
+}

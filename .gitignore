@@ -58,3 +58,6 @@ infra/.generated/
 
 # Scratch command output
 *.tmp
+
+# Benchmark scratch output (results are copied to docs/test-reports/)
+packages/kernel/bench/.out/

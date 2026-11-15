@@ -4,6 +4,24 @@ Labels: `REAL`, `SIMULATED`, `EXPERIMENTAL`, `UNIMPLEMENTED`. Update with every 
 
 Last updated: 2026-11-14 (identity, tenancy and device trust foundation, ADR 0020). Product modules other than the identity foundation are not implemented yet.
 
+## Ghost Kernel browser runtime (ADR 0021)
+
+Evidence: `docs/test-reports/2026-11-14-kernel-tests.txt` (vitest raw output) and `docs/test-reports/2026-11-14-kernel-bench.md`. IndexedDB behavior was tested in Node through fake-indexeddb. Real IndexedDB was exercised only by the Chromium benchmark (headless Chromium 159 via Playwright), not by the test suite.
+
+| Capability | Status | Evidence / notes |
+| --- | --- | --- |
+| Versioned signed envelope, canonical serialization, id/digest/signature verification | REAL | `envelope.test.ts` (RFC 8785 key-order vector, tamper property) |
+| Strict-header and payload schema validation, event migrations (upcasters) | REAL | `kernel.test.ts` (task.created v1→v2, invalid payloads quarantined, unknown future types stored) |
+| Append-only persistence on IndexedDB via Dexie, atomic batches, explicit store ownership | REAL | `persistence.test.ts` (contract run on memory and Dexie/fake-indexeddb). Real IndexedDB: Chromium benchmark |
+| Idempotent ingestion, out-of-order buffering, Lamport check, equivocation detection | REAL | `kernel.test.ts`, `properties.test.ts` |
+| Causal authorization from ledger authority, deny-overrides on revocation during partitions | REAL | `kernel.test.ts`, `properties.test.ts` (revocation property) |
+| Projections, snapshots, rewinds, deterministic replay, read-model repair | REAL | `properties.test.ts` (rebuild, snapshot-seeded reopen), `persistence.test.ts` |
+| Aggregates: workspace, assets, tasks, inspections, incidents with no-LWW conflict policy | REAL | `kernel.test.ts`, `properties.test.ts` (safety invariants) |
+| Optimistic local updates, interrupted-write recovery (reservations) | REAL | `persistence.test.ts` (crash between reservation and commit, key unavailable, commit failure rollback) |
+| Automerge collaborative text behind signed envelopes | REAL | `docs.test.ts` (3-editor convergence property, tamper and authority gates) |
+| WebCrypto Ed25519 fast verifier | EXPERIMENTAL | Opt-in. Engine agreement on crafted edge cases is not guaranteed (design review C-24) |
+| Sync transport, hub bridge, Command Center integration, payload shredding, suspicion review | UNIMPLEMENTED | Spec tasks KB-12..KB-15 |
+
 ## Identity, tenancy and device trust (ADR 0020)
 
 Evidence: `docs/test-reports/2026-11-14-identity-pytest.txt`, `2026-11-14-identity-e2e.txt`, `2026-11-14-trust-vitest.txt`. PostgreSQL behavior was tested on PGlite (PostgreSQL 17.5 in WebAssembly). It was not tested on the PostgreSQL 18 Compose image, because Docker is unavailable on the dev machine (`docs/blockers.md`).
@@ -32,7 +50,7 @@ Evidence: `docs/test-reports/2026-11-14-identity-pytest.txt`, `2026-11-14-identi
 
 | Module | Status | Evidence | Notes |
 | --- | --- | --- | --- |
-| Ghost Kernel | UNIMPLEMENTED | - | |
+| Ghost Kernel | EXPERIMENTAL | `docs/test-reports/2026-11-14-kernel-tests.txt`, `2026-11-14-kernel-bench.md` | Browser runtime (`packages/kernel`, ADR 0021) is REAL per the rows below. Not yet wired into the Command Center. No sync transport. The Node/SQLite full node is UNIMPLEMENTED |
 | RelayNet | UNIMPLEMENTED | - | |
 | GhostMind | UNIMPLEMENTED | - | |
 | TwinForge | UNIMPLEMENTED | - | |

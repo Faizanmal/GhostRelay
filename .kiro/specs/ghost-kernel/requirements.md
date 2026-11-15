@@ -46,3 +46,13 @@ Distributed local-first runtime: storage adapter, lifecycle, command bus, projec
 
 ### R9 Observability
 1. THE kernel SHALL emit the signals defined in `docs/architecture/11` §1 and redact secrets from logs (ST-LOG-1).
+
+### R10 Browser runtime (ADR 0021, added 2026-11-14)
+1. THE kernel SHALL persist to IndexedDB through Dexie.js behind an async `Persistence` port, committing each state change as one atomic batch, and SHALL refuse a commit that writes a store through a non-owner.
+2. THE event envelope SHALL contain event id, workspace id, actor and device identities, aggregate type and id, event type, schema version, Lamport timestamp, causal dependencies (`prev`, `deps`), payload, payload digest and an Ed25519 signature, with deterministic canonical serialization.
+3. WHEN an event is ingested, THE kernel SHALL verify structure, id hash, payload digest and signature, then chain linkage, dependency presence, `lamport = 1 + max(parents)`, payload schema (upcasting older versions) and causal authorization, and SHALL buffer events with missing dependencies until they arrive.
+4. WHEN the same event is delivered more than once, in any order, THE resulting ledger and projections SHALL be identical (P-IDEM-1, P-CONV-1/3).
+5. THE kernel SHALL resolve concurrent writes to safety-sensitive or non-mergeable fields without last-write-wins: multi-value registers with conservative resolution, explicit `disputed` states and recorded rejected transitions.
+6. WHEN a local write is interrupted between reservation and commit, THE kernel SHALL complete the same event on the next open and SHALL never produce two different events for one `(device, seq)` (P-SYS-2).
+7. THE kernel SHALL use Automerge only for collaborative free-text documents and SHALL apply a change only after verifying its signed envelope and the author's authority at `closure(authDeps)` (P-AUTHZ-5).
+8. THE kernel SHALL record benchmark results for ingestion, projection rebuild and local queries with hardware details.

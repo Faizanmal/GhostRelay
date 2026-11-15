@@ -1,5 +1,47 @@
 # Verification Report
 
+## Ghost Kernel browser runtime (ADR 0021), 2026-11-14
+
+Same machine as below. Raw output:
+- [`docs/test-reports/2026-11-14-kernel-tests.txt`](../test-reports/2026-11-14-kernel-tests.txt): 40 tests, 5 files, all passing.
+- [`docs/test-reports/2026-11-14-kernel-bench.md`](../test-reports/2026-11-14-kernel-bench.md): benchmarks.
+- The repository-wide `pnpm verify` runs listed under "Evidence" below.
+
+**Storage caveat.** The test suite exercises Dexie on fake-indexeddb in Node. Real browser IndexedDB was exercised only by the benchmark, in headless Chromium 159. Firefox and Safari were not tested.
+
+| Requirement | Result | Evidence |
+| --- | --- | --- |
+| Envelope fields, deterministic serialization (RFC 8785 key-order vector), strict header schema | PASS | `envelope.test.ts` |
+| Signature verification and tampering: any single-character mutation of a serialized event is rejected (property, 300 runs). A tampered copy delivered first is quarantined without blocking the genuine event (property) | PASS | `envelope.test.ts`, `properties.test.ts` |
+| Schema validation, event migrations (v1→v2 upcaster, original bytes untouched), unknown future types stored but not projected | PASS | `kernel.test.ts` |
+| Append-only persistence, atomic commits, explicit store ownership (memory and Dexie adapters, same contract) | PASS | `persistence.test.ts` |
+| Idempotent ingestion and duplicate delivery (P-IDEM-1) | PASS | `kernel.test.ts`, `properties.test.ts` |
+| Out-of-order delivery buffered and released; Lamport inflation rejected; equivocation detected (P-TAMP-3) | PASS | `kernel.test.ts`, `properties.test.ts` |
+| Concurrent updates and network partitions: 3 replicas across random partition phases converge to identical linearization and state hash. A fresh observer given a shuffled, duplicated, chunked delivery matches them (P-CONV-1/3, 25 runs) | PASS | `properties.test.ts` |
+| Revocation during a partition: concurrent events SUSPECT on every replica and absent from read models (P-AUTHZ-2/3, 15 runs, at least one suspect event observed) | PASS | `properties.test.ts` |
+| Deterministic replay: rebuild from empty and snapshot-seeded reopen give the same hash (P-REPL-1/3) | PASS | `properties.test.ts`, `persistence.test.ts` |
+| No LWW for safety decisions: asset status most restrictive, incident severity highest, inspection result disputed, stale transitions rejected | PASS | `kernel.test.ts`, `properties.test.ts` (invariants over every generated run) |
+| Optimistic local updates; recovery after interrupted writes (reservation completed once with the same id, key unavailable, commit failure rollback, tampered storage refused, drifted read models rebuilt) | PASS | `persistence.test.ts` |
+| Automerge only for collaborative text: 3-editor convergence for any delivery order (P-CONV-2, 20 runs). Tampered, unbound or unauthorized envelopes never reach Automerge. Pending until authority arrives | PASS | `docs.test.ts` |
+| Benchmarks of ingestion, projection rebuild and local queries with hardware record | DONE | bench report. Run 1 exposed an O(state) serialization on every commit, fixed before run 2 |
+
+Defects found and fixed during this work:
+- **Stale pending record.** An event buffered and released in one batch left a stale pending record, which was re-applied on reopen. Found by a property test.
+- **Quarantine key spoofing.** A tampered copy could block the genuine event because quarantine was keyed by the claimed id.
+- **Snapshot serialization on every commit.** Found by the benchmark.
+
+Not verified:
+- browsers other than Chromium
+- storage quota exhaustion
+- multi-tab access to one database
+- the Node/SQLite full node, which is not implemented
+- a sync transport
+- Command Center integration
+
+The security-reviewer and distributed-systems-engineer agents were not run on this change.
+
+---
+
 ## Identity, tenancy and device trust (ADR 0020), 2026-11-14
 
 Commit `8dcd1cc`. Same machine as below. The API now runs on Python 3.14. Raw output: [`docs/test-reports/2026-11-15T07-40-24-verify.md`](../test-reports/2026-11-15T07-40-24-verify.md) (all steps PASS on a clean tree), plus [`2026-11-14-identity-pytest.txt`](../test-reports/2026-11-14-identity-pytest.txt), [`2026-11-14-identity-e2e.txt`](../test-reports/2026-11-14-identity-e2e.txt) and [`2026-11-14-trust-vitest.txt`](../test-reports/2026-11-14-trust-vitest.txt). An earlier run, [`2026-11-15T07-26-39-verify.md`](../test-reports/2026-11-15T07-26-39-verify.md), failed two steps: a contracts test still pinned to the Phase 1 path list, and contract drift before the commit. Both are fixed in `8dcd1cc`.
