@@ -25,7 +25,7 @@
 - [x] RN-05 Ledger sync: frontier exchange instead of per-chain ranges, batches, ACK, retries, WANT by id. Equivocation evidence comes from the kernel.
 - [x] RN-06 Convergence property: 4 replicas, 20 runs per test execution (not the 500 seeds of the plan), idempotent redelivery.
 - [ ] RN-07 Document (Automerge) sync over RelayNet. Not implemented.
-- [ ] RN-08 Blob sync. Not implemented.
+- [x] RN-08 Blob sync (2026-11-14): `BLOB_WANT` for files referenced by `evidence.attached` events, chunks sized to the peer's frame limit, SHA-256 verified on completion, `BLOB_ACK`, retry of lost or stale transfers, memory/IndexedDB/file stores, edge-node store-and-forward. Bundles and QR still carry events only. While integrating it, two earlier bugs were fixed: C-29 (sealed frames above 8192 base64 characters failed) and C-32 (local events never marked shared).
 - [x] RN-09 WebSocket transport (browser and Node), edge node with ws server. TLS is left to a terminating proxy.
 - [x] RN-10 Encrypted bundles (key code or passphrase), double import, corruption and bomb tests.
 - [x] RN-11 Limits: frame, batch, WANT, proof, in-flight, handshake and idle timeouts, violation quarantine, decompression caps.

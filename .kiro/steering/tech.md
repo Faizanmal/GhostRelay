@@ -42,6 +42,7 @@ Stack amendment: ADR 0019 adds a hub tier (Next.js, FastAPI, Postgres/pgvector, 
 | Kernel crypto | @noble/curves 2.4.0 Ed25519 in strict mode (`zip215: false`) as the default verifier; WebCrypto Ed25519 opt-in (EXPERIMENTAL, C-24) | |
 | RelayNet (ADR 0022) | ws 8.23.0 (MIT, edge node server), @noble/ciphers 2.4.0 (XChaCha20-Poly1305), @noble/curves x25519, @noble/hashes hkdf/scrypt, qrcode 1.5.4 (MIT), jsqr 1.4.0 (Apache-2.0) | npm registry 2026-11-14 |
 | Kernel tests / bench | fake-indexeddb 6.2.8 (dev, Node IndexedDB), vite 8.3.8 (dev, browser bench bundle), @playwright/test (Chromium bench) | |
+| FieldOps (ADR 0023), TrustVault services | No new third-party dependencies: Zod (catalog), kernel, TrustVault; RelayNet only as a dev dependency for tests. RelayNet added dexie 4.4.7 for the browser blob store | 2026-11-14 |
 
 ## Infrastructure images (Docker Hub tags checked 2026-11-14)
 | Service | Image |

@@ -63,7 +63,7 @@ export function AnimatedQr({ frames }: { frames: string[] }) {
   );
 }
 
-async function decodeImage(file: Blob): Promise<string | null> {
+export async function decodeImage(file: Blob): Promise<string | null> {
   const bitmap = await createImageBitmap(file);
   const canvas = document.createElement("canvas");
   canvas.width = bitmap.width;

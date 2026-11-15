@@ -4,7 +4,8 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "no-referrer" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Camera for same-origin QR scanning and evidence capture in the field app; nothing else.
+  { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
 ];
 
 const nextConfig: NextConfig = {
@@ -17,6 +18,8 @@ const nextConfig: NextConfig = {
     "@ghostrelay/trust",
     "@ghostrelay/kernel",
     "@ghostrelay/relaynet",
+    "@ghostrelay/trustvault",
+    "@ghostrelay/fieldops",
   ],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

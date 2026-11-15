@@ -2,13 +2,14 @@
 
 Labels: `REAL`, `SIMULATED`, `EXPERIMENTAL`, `UNIMPLEMENTED`. Update with every change. Do not mark `REAL` without linked test evidence in `docs/test-reports/`.
 
-Last updated: 2026-11-14 (identity, tenancy and device trust foundation, ADR 0020). Product modules other than the identity foundation are not implemented yet.
+Last updated: 2026-11-14 (FieldOps, ADR 0023; TrustVault verification services; RelayNet file sync RN-08).
 
 ## RelayNet (ADR 0022)
 
 Evidence:
 - `docs/test-reports/2026-11-14-relaynet-tests.txt` (25 vitest tests, Node)
 - `docs/test-reports/2026-11-14-relaynet-e2e.txt` (Playwright, isolated Chromium contexts on one machine)
+- `docs/test-reports/2026-11-14-relaynet-tests-rn08.txt` (33 tests after file sync, the C-29 codec fix and the C-32 shared marker)
 
 No physical devices were available, so phones, other laptops and real camera scanning are untested.
 
@@ -22,9 +23,40 @@ No physical devices were available, so phones, other laptops and real camera sca
 | LAN discovery (UDP multicast beacons between edge nodes) | LAN | REAL | `edge.test.ts` on this host (loopback multicast). Not tested across two machines |
 | WebRTC data channel with manual offer/answer codes, no STUN/TURN | same machine or LAN, manual pairing | REAL (same machine) | e2e: host candidates only, every non-127.0.0.1 request blocked. Not tested across a LAN |
 | Encrypted portable bundles (key code or passphrase, signed, bounded decompression) | none (file), manual pairing | REAL | `bundle.test.ts` (bit flips, truncation, bombs, forged signature), e2e under browser offline mode |
-| Single and animated multi-frame QR | optical, manual pairing | REAL (rendered pixels) | `qr.test.ts` (qrcode → pixels → jsQR), e2e (screenshots of the animated QR decoded in another context, offline mode). Camera scanning is implemented but untested (no camera) |
+| Single and animated multi-frame QR | optical, manual pairing | REAL (rendered pixels) | `qr.test.ts` (qrcode → pixels → jsQR), e2e (screenshots of the animated QR decoded in another context, offline mode). Camera scanning is implemented but untested (no camera); it was blocked by `Permissions-Policy: camera=()` until C-33 |
 | Transport dashboard (connections, queued and in-flight events, transfers, conflicts, device status) | none | REAL | e2e assertions on the Sync status tab |
-| Automerge document sync, blob sync, light-node scope enforcement | | UNIMPLEMENTED | relaynet tasks RN-07, RN-08, RN-12 |
+| Deferred file (blob) sync: BLOB_WANT/BLOB/BLOB_ACK, chunked, SHA-256 verified on completion, retried after loss, multi-hop through relays and the edge node (durable file store) | any live link | REAL | `blobs.test.ts`: offline capture then reconnect, read-only relay with drops/duplicates and a link kill, lying sender rejected then honest peer, edge node over WebSocket; FieldOps e2e (photo arrives after WebRTC reconnect). Bundles and QR do not carry files |
+| "Not yet shared" marker: local events covered by an authenticated peer's frontier are marked shared | any live link | REAL | `blobs.test.ts`, FieldOps e2e (summary returns to "confirmed"). A member could falsely claim to hold events and hide the marker (C-32) |
+| Sealed frames of any size up to `maxFrameBytes` | any live link | REAL | `bulk-codec.test.ts`, regression for C-29 (fails on the old codec: `2026-11-14-relaynet-c29-regression-before-fix.txt`) |
+| Automerge document sync, light-node scope enforcement | | UNIMPLEMENTED | relaynet tasks RN-07, RN-12 |
+
+## FieldOps (ADR 0023)
+
+Evidence:
+- `docs/test-reports/2026-11-14-fieldops-tests.txt` (vitest: three-replica workflow over RelayNet loopback sessions, convergence property with 25 runs, domain unit tests)
+- `docs/test-reports/2026-11-14-fieldops-e2e.txt` (Playwright: two isolated Chromium contexts with every non-127.0.0.1 request blocked, plus a 390 px phone viewport check)
+
+| Capability | Status | Evidence / notes |
+| --- | --- | --- |
+| Asset register, search (id, name, kind, passport fields) and filters (site, status, kind) | REAL | workflow test, e2e |
+| Equipment passport per field with conflict display and resolution | REAL | workflow test (concurrent location values), e2e |
+| Asset QR labels (`GRASSET1`) and identification from a photo or screenshot of the label | REAL | e2e: label rendered in one browser, decoded in the other. Live camera scanning: EXPERIMENTAL, untested (no camera) |
+| Work orders: creation (also from incidents and failed inspections), assignment to a person and team, priority, due day, filters, status machine with rejected-transition log | REAL | workflow and property tests, e2e |
+| Approvals with separation of duties (command layer and projection), deny-overrides for concurrent rejection | REAL | workflow test (concurrent approve/reject on partitioned replicas), property test (forged approvals), e2e |
+| Tasks linked to work orders, progress, completion blocked while tasks are open | REAL | workflow test |
+| Inspection templates (versioned, check/number/text/choice, required items), checklist answers validated per item, conflicts block close-out | REAL | workflow and property tests, e2e |
+| Recurring inspections computed locally, due list, scheduling, calendar | REAL | workflow test (next due after close), e2e (due list). Computed per device, not stored |
+| Incidents with log, severity, transitions and linked work orders | REAL | workflow test |
+| Shift handovers with open items and acknowledgement by someone other than the author | REAL | workflow test |
+| Teams with observed-remove membership, "My work" | REAL | property test (concurrent add vs remove), workflow test |
+| Operational calendar (week and month) | REAL | workflow test of `calendar()`. UI rendering covered by the phone viewport check only |
+| Comments and TrustVault-verified activity history, signed evidence pack export | REAL | workflow test (pack verifies offline, tampered file detected), e2e |
+| Evidence capture stored locally first, deferred file sync, per-file state (waiting / verified / shared with N peers) | REAL | workflow test (files reach both peers after reconnection), e2e (photo verified on the supervisor's browser after WebRTC reconnect). `<input capture>` opens the camera only on devices that support it; untested on a phone |
+| Offline operation after admission, unsynced marker per record and summary | REAL | workflow test (partitioned replica), e2e (browser offline mode for the field work) |
+| Field users limited to work orders assigned to them or their team | EXPERIMENTAL | Command layer only (C-34); the ledger authorizes by role |
+| Human-device attestation for approvals (T2) | UNIMPLEMENTED | Approvals are signed by the approver's device |
+| Collaborative rich-text descriptions (Automerge), inventory deltas | UNIMPLEMENTED | FieldOps R10 |
+| Accessibility audit (axe) | UNIMPLEMENTED | Task FO-10. Keyboard use and labels were built in but not audited |
 
 ## Ghost Kernel browser runtime (ADR 0021)
 
@@ -73,16 +105,16 @@ Evidence: `docs/test-reports/2026-11-14-identity-pytest.txt`, `2026-11-14-identi
 | Module | Status | Evidence | Notes |
 | --- | --- | --- | --- |
 | Ghost Kernel | EXPERIMENTAL | `docs/test-reports/2026-11-14-kernel-tests.txt`, `2026-11-14-kernel-bench.md` | Browser runtime (`packages/kernel`, ADR 0021) is REAL per the rows below. Not yet wired into the Command Center. No sync transport. The Node/SQLite full node is UNIMPLEMENTED |
-| RelayNet | EXPERIMENTAL | `docs/test-reports/2026-11-14-relaynet-tests.txt`, `2026-11-14-relaynet-e2e.txt` | Ledger sync over WebSocket, WebRTC, QR and bundles is REAL per the rows below. Document (Automerge) sync, blob sync and light-node payload scope are UNIMPLEMENTED |
+| RelayNet | EXPERIMENTAL | `docs/test-reports/2026-11-14-relaynet-tests.txt`, `2026-11-14-relaynet-e2e.txt` | Ledger sync over WebSocket, WebRTC, QR and bundles is REAL per the rows below. Deferred file sync is REAL (RN-08). Document (Automerge) sync and light-node payload scope are UNIMPLEMENTED |
 | GhostMind | UNIMPLEMENTED | - | |
 | TwinForge | UNIMPLEMENTED | - | |
 | FlowEngine | UNIMPLEMENTED | - | |
-| TrustVault | UNIMPLEMENTED | - | |
+| TrustVault | EXPERIMENTAL | `docs/test-reports/2026-11-14-trustvault-tests.txt` | `packages/trustvault`: re-verified activity histories, file integrity against signed hashes, signed evidence packs that verify offline (tampering detected), separation-of-duties check. Envelope signing, verification and causal authorization live in the kernel (C-30). Merkle evidence checkpoints, human-device attestation (T2) and key custody are UNIMPLEMENTED |
 | TimeMachine | UNIMPLEMENTED | - | |
 | Blackout Labs | UNIMPLEMENTED | - | |
-| Command Center | EXPERIMENTAL | e2e | Account, workspace, member, device, session and audit screens. Offline field node (`/field`): local ledger, tasks, incidents, assets, transports and the sync dashboard |
+| Command Center | EXPERIMENTAL | e2e | Account, workspace, member, device, session and audit screens. Offline field node (`/field`): FieldOps app, transports and the sync dashboard |
 | Knowledge Hub | UNIMPLEMENTED | - | `kb_chunks` table (pgvector) exists. No ingestion or retrieval |
-| FieldOps | UNIMPLEMENTED | - | |
+| FieldOps | REAL (rows below) | `docs/test-reports/2026-11-14-fieldops-tests.txt`, `2026-11-14-fieldops-e2e.txt` | Daily operations on the local ledger, offline after admission (ADR 0023). Limits in the FieldOps section |
 | Edge Runtime | UNIMPLEMENTED | - | |
 | Ghost SDK | UNIMPLEMENTED | - | |
 

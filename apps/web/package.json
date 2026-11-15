@@ -16,9 +16,11 @@
   "dependencies": {
     "@ghostrelay/contracts": "workspace:*",
     "@ghostrelay/domain": "workspace:*",
+    "@ghostrelay/fieldops": "workspace:*",
     "@ghostrelay/kernel": "workspace:*",
     "@ghostrelay/relaynet": "workspace:*",
     "@ghostrelay/trust": "workspace:*",
+    "@ghostrelay/trustvault": "workspace:*",
     "next": "16.4.6",
     "pino": "catalog:",
     "qrcode": "1.5.4",

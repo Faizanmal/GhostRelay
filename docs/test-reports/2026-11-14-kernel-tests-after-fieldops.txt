@@ -1,0 +1,10 @@
+$ vitest run
+
+ RUN  v5.1.0 E:/Hackathons/devpost/kiroween/packages/kernel
+
+
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+   Start at  02:37:19
+   Duration  55.79s (tests 80%, import 16%, transform 4%)
+

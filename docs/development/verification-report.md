@@ -1,5 +1,30 @@
 # Verification Report
 
+## FieldOps (ADR 0023), TrustVault services, RelayNet file sync, 2026-11-14
+
+Same machine. Raw output:
+- [`2026-11-15T21-37-22-verify.md`](../test-reports/2026-11-15T21-37-22-verify.md): `pnpm verify` on the uncommitted tree, all steps PASS (14/14 Playwright tests). Turborepo replays cached logs for packages whose inputs did not change.
+- [`2026-11-15T21-20-26-verify.md`](../test-reports/2026-11-15T21-20-26-verify.md): the previous run, which FAILED lint (two unused variables in `relaynet/src/blobs.ts`) and one RelayNet test. That test (file transfer through a relay with 5% packet drop) used a plain connection for one link; a dropped handshake frame left that link down for good. It passed standalone and failed under the parallel turbo load. Fixed by giving every link a reconnector. Both fixes are in this change.
+- [`2026-11-14-fieldops-tests.txt`](../test-reports/2026-11-14-fieldops-tests.txt) (10 tests), [`2026-11-14-fieldops-e2e.txt`](../test-reports/2026-11-14-fieldops-e2e.txt) (2 journeys), [`2026-11-14-trustvault-tests.txt`](../test-reports/2026-11-14-trustvault-tests.txt) (4), [`2026-11-14-relaynet-tests-rn08.txt`](../test-reports/2026-11-14-relaynet-tests-rn08.txt) (33), [`2026-11-14-kernel-tests-after-fieldops.txt`](../test-reports/2026-11-14-kernel-tests-after-fieldops.txt) (40), [`2026-11-14-relaynet-c29-regression-before-fix.txt`](../test-reports/2026-11-14-relaynet-c29-regression-before-fix.txt) (the C-29 regression test failing on the old codec).
+
+| Requirement | Result | Evidence |
+| --- | --- | --- |
+| Complete workflow: asset → passport → template → inspection with answers, findings and photo → incident → work order with tasks and assignment → offline work → reconciliation → approval → close → handover | PASS | `workflow.test.ts`: three replicas over real RelayNet sessions on the loopback network |
+| Offline reconciliation: partitioned replicas edit concurrently, reconnect, converge to identical state hashes; conflicts shown (priority highest, passport values kept) | PASS | `workflow.test.ts`; property test (25 runs, 4 replicas, random operations and delivery orders) |
+| Approvals: separation of duties in commands and in the projection (forged events), concurrent approve/reject → rejection prevails | PASS | `workflow.test.ts`, `properties.test.ts`, e2e |
+| Unauthorized operations refused (field user creating assets, deciding inspections, approving, restoring an asset) | PASS | `workflow.test.ts` (AuthzError) |
+| Deferred evidence files: stored locally first, synced after reconnection, verified against the signed hash, acknowledged by peers; corrupt sender rejected | PASS | `workflow.test.ts`, `blobs.test.ts`, e2e (photo arrives in the other browser after WebRTC reconnect) |
+| QR asset identification | PASS (image) | e2e: label canvas screenshot decoded in another browser opens the asset. Live camera: NOT RUN (no camera) |
+| Unsynchronized changes shown and cleared after sync | PASS | e2e (offline banner, "not yet shared" marks, summary back to "confirmed") |
+| TrustVault: re-verified histories, signed evidence packs verify offline, tampering detected | PASS | `trustvault.test.ts`, `workflow.test.ts`, e2e (history verdict, pack export) |
+| Restart from persistence reproduces the state | PASS | `workflow.test.ts` (memory persistence); browser IndexedDB upgrade with new stores checked once with fake-indexeddb (probe, not kept as a test) |
+| Phone viewport | PASS | e2e: 390 px, no horizontal scrolling in any section |
+| Accessibility audit (axe), physical devices, real camera | NOT RUN | FO-10 open; no devices |
+
+Defects found and fixed during this work: C-29 (sealed frames above 8192 base64 characters failed authentication), C-32 (local events never marked shared), FieldOps state lost when switching tabs, the relay test design flaw above. A test-generator bug in the day-arithmetic property (dates before 1970) was fixed in the test.
+
+---
+
 ## RelayNet (ADR 0022), 2026-11-14
 
 Same machine (i5-3320M, Windows 10, Node 26.5.0, headless Chromium 159 through Playwright). Raw output:

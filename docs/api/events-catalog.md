@@ -91,3 +91,27 @@ Envelope: ADR 0021 §3. Roles come from `workspace.device.admitted` events in th
 | `incident.note.added` | 1 | `noteId, text` | field and up | append in linearization order |
 
 Unknown types (or newer schema versions) from newer peers are stored and verified when the device is a member, and are not projected.
+
+## FieldOps v1 (implemented, `packages/fieldops/src/events.ts`, ADR 0023)
+
+Registered by `fieldOpsRegistry()` together with the kernel catalog. Owner of every `fo_*` read model: projector `fieldops`. OPERATORS = owner, admin, operator; FIELD = OPERATORS + field.
+
+| Type | Aggregate | Payload (v1 unless noted) | Roles | Conflict rule |
+| --- | --- | --- | --- | --- |
+| `task.created` v3 | task | v2 + `workOrderId\|null`, `dueDay\|null` (upcast v2→v3 with nulls) | OPERATORS | kernel |
+| `inspection.scheduled` v2 | inspection | `assetId`, `title`, `templateId\|null`, `templateVersion\|null`, `dueDay\|null` (upcast v1→v2 with nulls) | OPERATORS | checklist copied from the template version in the scheduler's past |
+| `asset.passport.updated` | asset | `field` (serial, manufacturer, model, installedOn, warrantyUntil, location, notes, criticality), `value` ≤ 500 | OPERATORS | MVR per field |
+| `workorder.created` | workorder | `title`, `description`, `priority`, `assetId\|null`, `siteId`, `dueDay\|null`, `requiresApproval`, `origin {incident\|inspection, id}\|null` | OPERATORS | duplicate creation rejected |
+| `workorder.assigned` | workorder | `assignee\|null`, `teamId\|null` | OPERATORS | MVR, unresolved while in conflict |
+| `workorder.priority.changed` | workorder | `priority` | OPERATORS | MVR, highest applies |
+| `workorder.rescheduled` | workorder | `dueDay\|null` | OPERATORS | MVR, earliest applies |
+| `workorder.status.changed` | workorder | `from`, `to`, `note` | FIELD; `cancelled`/`closed` need OPERATORS | state machine, stale `from` rejected |
+| `workorder.approval.decided` | workorder | `decision approve\|reject`, `note` | OPERATORS | separation of duties; concurrent rejection prevails |
+| `inspection.template.defined` | template | `version`, `name`, `assetKind\|null`, `everyDays` 0–366, `items[≤50] {itemId, label, kind check\|number\|text\|choice, required, options?, min?, max?}` | OPERATORS | MVR per version; conflicting versions unused |
+| `inspection.item.answered` | inspection | `itemId`, `value boolean\|int\|string`, `note` | FIELD | validated against the item; MVR per item |
+| `shift.handover.submitted` | handover | `shiftDay`, `shift day\|evening\|night`, `siteId`, `toTeamId\|null`, `summary`, `openItems[≤100] {type, id}` | FIELD | duplicate rejected |
+| `shift.handover.acknowledged` | handover | `note` | FIELD, not the author | set of acknowledgers |
+| `comment.added` | comment | `target {type, id}`, `text` ≤ 2000 | FIELD | append-only |
+| `evidence.attached` | evidence | `target`, `sha256`, `size` ≤ 25 MiB, `mime`, `name`, `note` | FIELD | append-only; file synced separately (RelayNet blobs) |
+| `team.defined` | team | `name`, `siteId\|null` | OPERATORS | MVR name |
+| `team.member.added` / `team.member.removed` | team | `member` (actor id) | OPERATORS | observed-remove set |

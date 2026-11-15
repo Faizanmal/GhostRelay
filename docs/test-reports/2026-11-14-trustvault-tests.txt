@@ -1,0 +1,10 @@
+$ vitest run --passWithNoTests
+
+ RUN  v5.1.0 E:/Hackathons/devpost/kiroween/packages/trustvault
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  02:35:44
+   Duration  3.75s (import 45%, transform 34%, tests 17%, worker 3%)
+

@@ -1,0 +1,21 @@
+npm notice run @ghostrelay/fieldops@0.1.0 npx
+npm notice run vitest run --reporter=verbose
+
+ RUN  v5.1.0 E:/Hackathons/devpost/kiroween/packages/fieldops
+
+ ✓ src/workflow.test.ts > FieldOps end-to-end workflow > runs from asset creation to approval across three replicas with offline work and reconciliation 10867ms
+ ✓ src/workflow.test.ts > FieldOps end-to-end workflow > refuses commands with invalid input and reports typed errors 66ms
+ ✓ src/properties.test.ts > FieldOps projection properties > replicas converge to identical state for any concurrent operations and delivery order, with safety invariants (property) 18155ms
+ ✓ src/properties.test.ts > FieldOps projection properties > team membership is an observed-remove set: a concurrent add survives a remove 401ms
+ ✓ src/properties.test.ts > FieldOps projection properties > concurrent template versions with different content are not used until a new version is defined 376ms
+ ✓ src/properties.test.ts > FieldOps projection properties > conflicting checklist answers block close-out until answered again with both in view 376ms
+ ✓ src/properties.test.ts > FieldOps projection properties > the projection refuses an approval by the person who completed the work, even when forged past the command layer 295ms
+ ✓ src/properties.test.ts > FieldOps projection properties > upcasts kernel v2 tasks and v1 inspections written by devices without FieldOps 93ms
+ ✓ src/properties.test.ts > days and QR payloads > day arithmetic round-trips (property) 73ms
+ ✓ src/properties.test.ts > days and QR payloads > asset QR payloads round-trip and refuse other workspaces and foreign codes 3ms
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  02:39:09
+   Duration  28.03s (tests 74%, import 24%, transform 1%)
+

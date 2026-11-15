@@ -141,6 +141,7 @@ flowchart LR
 - `relaynet` depends on `kernel` ports and `trustvault`.
 - Domain modules (`fieldops`, `twinforge`, `flowengine`, `mind`, `knowledge`, `timemachine`, `blackout`) depend only on `kernel` ports, `trustvault` verification API, `core-types`. They never import each other. They interact through ledger events and kernel-brokered services.
 - Apps depend on packages. Packages never depend on apps.
+- **As built (2026-11-14, C-30):** `@ghostrelay/trust` (codec, canonical JSON) ← `@ghostrelay/kernel` (envelope, verification, causal authorization, projections, ADR 0021) ← `@ghostrelay/trustvault` (verified histories, evidence packs, separation of duties) ← domain modules (`@ghostrelay/fieldops`). `@ghostrelay/relaynet` depends on the kernel only. Domain modules never import RelayNet; transports reach them through ports such as FieldOps' `EvidenceStore` (C-31). Test code may use RelayNet as a dev dependency.
 - Enforcement: `dependency-cruiser` rules in CI (task F-07 in `platform-foundation`).
 
 ## 7. Further reading

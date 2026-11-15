@@ -1,0 +1,30 @@
+npm notice run @ghostrelay/relaynet@0.1.0 npx
+npm notice run vitest run src/bulk-codec.test.ts -t regression
+
+ RUN  v5.1.0 E:/Hackathons/devpost/kiroween/packages/relaynet
+
+ ❯ src/bulk-codec.test.ts (3 tests | 1 failed | 2 skipped) 20481ms
+   ❯ large sealed frames (1)
+     × a batch far above 8 KiB syncs in one session (regression for C-29) 20477ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bulk-codec.test.ts > large sealed frames > a batch far above 8 KiB syncs in one session (regression for C-29)
+Error: timed out waiting for large batch converges
+ ❯ waitFor src/test-support.ts:123:47
+    121|   const start = Date.now();
+    122|   while (!check()) {
+    123|     if (Date.now() - start > timeoutMs) throw new Error(`timed out wai…
+       |                                               ^
+    124|     await new Promise((r) => setTimeout(r, 20));
+    125|   }
+ ❯ src/bulk-codec.test.ts:46:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  23:02:37
+   Duration  21.98s (tests 95%, import 4%, transform 1%)
+

@@ -1,0 +1,29 @@
+{
+  "name": "@ghostrelay/fieldops",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FieldOps: daily operations (assets, work orders, inspections, incidents, handovers, evidence) on the Ghost Kernel (ADR 0023)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ghostrelay/kernel": "workspace:*",
+    "@ghostrelay/trustvault": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ghostrelay/config": "workspace:*",
+    "@ghostrelay/relaynet": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

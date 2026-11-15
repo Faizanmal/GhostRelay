@@ -12,9 +12,12 @@ import {
   b64uEncode,
   type Signer,
 } from "@ghostrelay/kernel/core";
+import { fieldOpsProjectors, fieldOpsRegistry, type FieldOpsContext } from "@ghostrelay/fieldops";
 import {
+  DexieBlobStore,
   LocalStorageCursorStore,
   SyncNode,
+  blobSync,
   exportBundle,
   importBundle,
   newKeyCode,
@@ -47,6 +50,10 @@ export interface Runtime {
   node: SyncNode;
   signer: Signer;
   keyStorage: string;
+  /** Evidence files of this workspace (IndexedDB, content-addressed, owner relaynet.blobs). */
+  files: DexieBlobStore;
+  /** FieldOps command context bound to this device. */
+  ops: FieldOpsContext;
 }
 
 export function listWorkspaces(): LocalWorkspace[] {
@@ -91,15 +98,26 @@ export function openRuntime(meta: LocalWorkspace): Promise<Runtime> {
         anchors: meta.anchors,
         signer,
         actor: meta.actor,
+        // FieldOps events and projections (ADR 0023). A changed projector set rebuilds read models on open.
+        registry: fieldOpsRegistry(),
+        projectors: fieldOpsProjectors(),
       });
+      const files = new DexieBlobStore(`gr-blobs-${meta.ws}`);
       const node = await SyncNode.create({
         kernel,
         signer,
         actor: meta.actor,
         workspaceId: meta.ws,
         cursors: new LocalStorageCursorStore(`ghostrelay-field-cursors:${meta.ws}`),
+        blobs: blobSync(kernel, files),
       });
-      return { meta, kernel, node, signer, keyStorage: key.storage };
+      const ops: FieldOpsContext = {
+        kernel,
+        deviceId: signer.deviceId,
+        actor: meta.actor,
+        evidence: files,
+      };
+      return { meta, kernel, node, signer, keyStorage: key.storage, files, ops };
     })();
     runtimes.set(meta.ws, r);
   }

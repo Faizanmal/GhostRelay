@@ -37,6 +37,21 @@ async function tab(page: Page, name: string): Promise<void> {
   await page.getByRole("navigation", { name: "Field node" }).getByRole("button", { name }).click();
 }
 
+async function section(page: Page, name: string): Promise<void> {
+  await tab(page, "Operations");
+  await page
+    .getByRole("navigation", { name: "FieldOps sections" })
+    .getByRole("button", { name, exact: true })
+    .click();
+}
+
+const SECTION = { task: "Tasks", incident: "Incidents", asset: "Assets" } as const;
+const LIST_SECTION = {
+  "task-list": "Tasks",
+  "incident-list": "Incidents",
+  "asset-list": "Assets",
+} as const;
+
 async function admit(admin: Page, pairing: string, role: string): Promise<string> {
   await tab(admin, "Members");
   await admin.getByTestId("admit-code").fill(pairing);
@@ -74,13 +89,14 @@ async function create(
   kind: "task" | "incident" | "asset",
   text: string,
 ): Promise<void> {
-  await tab(page, "Operations");
+  await section(page, SECTION[kind]);
   const testId =
     kind === "task" ? "task-title" : kind === "incident" ? "incident-title" : "asset-name";
   await page.getByTestId(testId).fill(text);
   await page
     .getByRole("button", {
       name: kind === "task" ? "Create task" : kind === "incident" ? "Declare" : "Register",
+      exact: true,
     })
     .click();
 }
@@ -90,7 +106,7 @@ async function sees(
   list: "task-list" | "incident-list" | "asset-list",
   text: string,
 ): Promise<void> {
-  await tab(page, "Operations");
+  await section(page, LIST_SECTION[list]);
   await expect(page.getByTestId(list)).toContainText(text, { timeout: 30_000 });
 }
 
@@ -232,14 +248,14 @@ test("offline sync between three isolated browsers: bundle file, animated QR, We
   await tab(c.page, "Sync status");
   await c.page.getByTestId("session").getByRole("button", { name: "Disconnect" }).click();
   await liveConnections(c.page, 0);
-  await tab(a.page, "Operations");
+  await section(a.page, "Assets");
   await a.page.getByTestId("asset-Pump 7").getByRole("button", { name: "operational" }).click();
-  await tab(c.page, "Operations");
+  await section(c.page, "Assets");
   await c.page.getByTestId("asset-Pump 7").getByRole("button", { name: "out of service" }).click();
   await pairWebRtc(b.page, c.page);
   await liveConnections(c.page, 1);
   for (const p of [a, b, c]) {
-    await tab(p.page, "Operations");
+    await section(p.page, "Assets");
     await expect(p.page.getByTestId("asset-Pump 7")).toContainText("out_of_service", {
       timeout: 30_000,
     });

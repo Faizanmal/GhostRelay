@@ -1,0 +1,10 @@
+$ vitest run
+
+ RUN  v5.1.0 E:/Hackathons/devpost/kiroween/packages/relaynet
+
+
+ Test Files  7 passed (7)
+      Tests  33 passed (33)
+   Start at  02:57:40
+   Duration  65.05s (tests 79%, import 20%, transform 1%, worker 1%)
+
