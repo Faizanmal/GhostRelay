@@ -1,6 +1,6 @@
 # RelayNet Protocol v1 (design)
 
-Status: `UNIMPLEMENTED`. Normative for the `relaynet` spec. ADR 0010.
+Status: ledger sync implemented in `packages/relaynet` with the changes in ADR 0022: SIGMA-style handshake instead of a TLS exporter, sealed frames, `WANT` by event id, and key-code or passphrase bundles (`GRBUNDLE2`). Document sync, blob sync and scope are not implemented. ADR 0010.
 
 ## 1. Framing
 

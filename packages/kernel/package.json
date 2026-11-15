@@ -6,6 +6,7 @@
   "description": "Ghost Kernel: local-first signed event ledger, causal authorization, projections, IndexedDB persistence (ADR 0021)",
   "exports": {
     ".": "./src/index.ts",
+    "./core": "./src/core.ts",
     "./dexie": "./src/persistence/dexie.ts"
   },
   "scripts": {

@@ -4,6 +4,28 @@ Labels: `REAL`, `SIMULATED`, `EXPERIMENTAL`, `UNIMPLEMENTED`. Update with every 
 
 Last updated: 2026-11-14 (identity, tenancy and device trust foundation, ADR 0020). Product modules other than the identity foundation are not implemented yet.
 
+## RelayNet (ADR 0022)
+
+Evidence:
+- `docs/test-reports/2026-11-14-relaynet-tests.txt` (25 vitest tests, Node)
+- `docs/test-reports/2026-11-14-relaynet-e2e.txt` (Playwright, isolated Chromium contexts on one machine)
+
+No physical devices were available, so phones, other laptops and real camera scanning are untested.
+
+| Capability | Requires | Status | Evidence / notes |
+| --- | --- | --- | --- |
+| Authenticated sessions (X25519 + Ed25519 transcript signatures, sealed XChaCha20-Poly1305 frames), membership checks, membership proofs | any live link | REAL | `session.test.ts`: MITM key swap, strangers, removed devices, quarantine |
+| Ledger sync: frontier exchange, batches, ACKs, retries with backoff, WANT-based dependency recovery, dedup, backpressure, resumable after link loss | any live link | REAL | `sync.test.ts`: 4 replicas, partitions, drop/dup/reorder/corrupt, property (20 runs) |
+| Multi-hop store-and-forward through read-only relays | any live link | REAL | `sync.test.ts`, e2e (A→B→C over WebRTC) |
+| Edge node (Node): durable log, WebSocket server, reconnect, `/status` | LAN (or same machine) | REAL | `edge.test.ts` (restart), e2e (browsers through edge node, restart) |
+| Cloud relay | Internet | EXPERIMENTAL | Same program as the edge node with `GR_EDGE_MODE=cloud`. Never deployed. Needs TLS (wss://) in front |
+| LAN discovery (UDP multicast beacons between edge nodes) | LAN | REAL | `edge.test.ts` on this host (loopback multicast). Not tested across two machines |
+| WebRTC data channel with manual offer/answer codes, no STUN/TURN | same machine or LAN, manual pairing | REAL (same machine) | e2e: host candidates only, every non-127.0.0.1 request blocked. Not tested across a LAN |
+| Encrypted portable bundles (key code or passphrase, signed, bounded decompression) | none (file), manual pairing | REAL | `bundle.test.ts` (bit flips, truncation, bombs, forged signature), e2e under browser offline mode |
+| Single and animated multi-frame QR | optical, manual pairing | REAL (rendered pixels) | `qr.test.ts` (qrcode → pixels → jsQR), e2e (screenshots of the animated QR decoded in another context, offline mode). Camera scanning is implemented but untested (no camera) |
+| Transport dashboard (connections, queued and in-flight events, transfers, conflicts, device status) | none | REAL | e2e assertions on the Sync status tab |
+| Automerge document sync, blob sync, light-node scope enforcement | | UNIMPLEMENTED | relaynet tasks RN-07, RN-08, RN-12 |
+
 ## Ghost Kernel browser runtime (ADR 0021)
 
 Evidence: `docs/test-reports/2026-11-14-kernel-tests.txt` (vitest raw output) and `docs/test-reports/2026-11-14-kernel-bench.md`. IndexedDB behavior was tested in Node through fake-indexeddb. Real IndexedDB was exercised only by the Chromium benchmark (headless Chromium 159 via Playwright), not by the test suite.
@@ -51,14 +73,14 @@ Evidence: `docs/test-reports/2026-11-14-identity-pytest.txt`, `2026-11-14-identi
 | Module | Status | Evidence | Notes |
 | --- | --- | --- | --- |
 | Ghost Kernel | EXPERIMENTAL | `docs/test-reports/2026-11-14-kernel-tests.txt`, `2026-11-14-kernel-bench.md` | Browser runtime (`packages/kernel`, ADR 0021) is REAL per the rows below. Not yet wired into the Command Center. No sync transport. The Node/SQLite full node is UNIMPLEMENTED |
-| RelayNet | UNIMPLEMENTED | - | |
+| RelayNet | EXPERIMENTAL | `docs/test-reports/2026-11-14-relaynet-tests.txt`, `2026-11-14-relaynet-e2e.txt` | Ledger sync over WebSocket, WebRTC, QR and bundles is REAL per the rows below. Document (Automerge) sync, blob sync and light-node payload scope are UNIMPLEMENTED |
 | GhostMind | UNIMPLEMENTED | - | |
 | TwinForge | UNIMPLEMENTED | - | |
 | FlowEngine | UNIMPLEMENTED | - | |
 | TrustVault | UNIMPLEMENTED | - | |
 | TimeMachine | UNIMPLEMENTED | - | |
 | Blackout Labs | UNIMPLEMENTED | - | |
-| Command Center | EXPERIMENTAL | e2e | Account, workspace, member, device, session and audit screens. No operational monitoring screens yet |
+| Command Center | EXPERIMENTAL | e2e | Account, workspace, member, device, session and audit screens. Offline field node (`/field`): local ledger, tasks, incidents, assets, transports and the sync dashboard |
 | Knowledge Hub | UNIMPLEMENTED | - | `kb_chunks` table (pgvector) exists. No ingestion or retrieval |
 | FieldOps | UNIMPLEMENTED | - | |
 | Edge Runtime | UNIMPLEMENTED | - | |

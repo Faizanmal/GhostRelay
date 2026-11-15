@@ -1,5 +1,33 @@
 # Verification Report
 
+## RelayNet (ADR 0022), 2026-11-14
+
+Same machine (i5-3320M, Windows 10, Node 26.5.0, headless Chromium 159 through Playwright). Raw output:
+- [`2026-11-14-relaynet-tests.txt`](../test-reports/2026-11-14-relaynet-tests.txt): 25 tests.
+- [`2026-11-14-relaynet-e2e.txt`](../test-reports/2026-11-14-relaynet-e2e.txt): 2 browser journeys.
+- The repository-wide `pnpm verify` run linked from the evidence list.
+
+| Requirement | Result | Evidence |
+| --- | --- | --- |
+| Transport adapter interface with requirement labels (internet, LAN, manual pairing, optical) | PASS | `transport.ts` `TRANSPORTS`; shown as badges on every transport card and session in `/field` |
+| Handshake authentication, capability and limit negotiation, membership and removal checks, MITM key swap detected | PASS | `session.test.ts` |
+| Malformed data: pre-auth junk closes the session (fuzz, 60 runs), post-auth violations quarantine the peer, oversized frames rejected unparsed | PASS | `session.test.ts` |
+| Missing-event discovery (frontier), causal dependency recovery (WANT), dedup of replayed sealed frames, backpressure window, resume after a killed transfer | PASS | `sync.test.ts` |
+| At least three isolated replicas under partitions, duplicated, reordered, dropped and corrupted packets, eventual reconnection | PASS | `sync.test.ts` property: 4 replicas (one viewer relay), 20 runs, each with a fixed hostile phase. Asserts that drops, duplicates, corruptions and retries occurred |
+| Multi-hop store-and-forward without weakening authorization | PASS | relay with the `viewer` role forwards and cannot author (`sync.test.ts`); A→B→C over WebRTC (e2e) |
+| Encrypted bundles: corruption (150 bit flips), truncation, forged signature, wrong key, decompression bombs (size and ratio), idempotent and order-independent import | PASS | `bundle.test.ts`; e2e: corrupted file rejected, valid file imported under browser offline mode |
+| Single and animated multi-frame QR | PASS | `qr.test.ts` (render → jsQR, shuffled with duplicates, resume, digest mismatch, duration limit); e2e: the animated QR on one browser's screen captured as screenshots and decoded and imported by another, offline |
+| Real WebSocket sync with an edge node that restarts (durable log, torn tail repaired, interior damage refused); UDP discovery | PASS | `edge.test.ts`; e2e edge journey |
+| Offline sync between independent browser contexts | PASS with caveat | Bundle and QR ran under Playwright offline emulation (`navigator.onLine === false`). WebRTC cannot run under that emulation in Chromium (C-27), so it ran with every non-127.0.0.1 request aborted and host-only ICE candidates |
+| Transport observability dashboard | PASS | e2e checks the sessions, peers, transfers, conflicts and dependency counters on `/field` Sync status |
+| Physical devices | NOT RUN | No second device or camera was available. WebRTC across a LAN, camera QR scanning, mobile browsers and a cloud deployment are untested |
+
+Defects found and fixed during this work:
+- `Reconnector` lost its close hook, so replicas never redialed after a partition. Found by the property test.
+- A stale invite stayed on screen, Import could run on a file that had not been read yet, and the animated QR was not paused at a known frame. Found by the Playwright tests.
+
+---
+
 ## Ghost Kernel browser runtime (ADR 0021), 2026-11-14
 
 Same machine as below. Raw output:

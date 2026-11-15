@@ -93,7 +93,7 @@ const BADGE: Record<string, string> = {
   accepted: "border-ok text-ok",
 };
 
-export function Badge({ children, tone }: { children: ReactNode; tone?: string }) {
+export function Badge({ children, tone }: { children: ReactNode; tone?: string | undefined }) {
   const key = tone ?? (typeof children === "string" ? children : "");
   return (
     <span

@@ -84,17 +84,22 @@ export class MemoryPersistence implements Persistence {
     }
   }
 
-  private apply(batch: CommitBatch): void {
+  /** Everything that can make a commit fail, without applying it (used by durable wrappers). */
+  check(batch: CommitBatch): void {
     assertOwnership(batch, this.owners);
+    for (const e of batch.events) {
+      if (this.data.events.has(e.id))
+        throw new Error(`ledger is append-only: ${e.id} already stored`);
+    }
+  }
+
+  private apply(batch: CommitBatch): void {
     if (this.failNextCommit > 0) {
       this.failNextCommit--;
       if (this.failNextCommit === 0) throw new Error("simulated crash during commit");
     }
     // Validate everything that can fail first, then apply in place: no partial application is possible.
-    for (const e of batch.events) {
-      if (this.data.events.has(e.id))
-        throw new Error(`ledger is append-only: ${e.id} already stored`);
-    }
+    this.check(batch);
     const b = structuredClone(batch);
     const next = this.data;
     for (const e of b.events) next.events.set(e.id, e);

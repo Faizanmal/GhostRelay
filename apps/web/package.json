@@ -16,9 +16,12 @@
   "dependencies": {
     "@ghostrelay/contracts": "workspace:*",
     "@ghostrelay/domain": "workspace:*",
+    "@ghostrelay/kernel": "workspace:*",
+    "@ghostrelay/relaynet": "workspace:*",
     "@ghostrelay/trust": "workspace:*",
     "next": "16.4.6",
     "pino": "catalog:",
+    "qrcode": "1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "zod": "catalog:"
@@ -28,6 +31,7 @@
     "@playwright/test": "catalog:",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "catalog:",
+    "@types/qrcode": "1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "catalog:",

@@ -10,6 +10,10 @@ export default defineConfig({
   forbidOnly: Boolean(process.env["CI"]),
   retries: process.env["CI"] ? 1 : 0,
   reporter: process.env["CI"] ? [["github"], ["html", { open: "never" }]] : [["list"]],
+  // The RelayNet journey runs three browsers plus QR decoding in parallel with the identity journeys; on the
+  // 4-thread dev machine hub signups (Argon2 + single-connection PGlite) then exceed the 5 s default.
+  expect: { timeout: 15_000 },
+  timeout: 120_000,
   use: {
     baseURL: `http://127.0.0.1:${String(WEB_PORT)}`,
     trace: "retain-on-failure",

@@ -36,3 +36,11 @@ Dated, factual notes on how Kiro features shaped the build. Source material for 
   - A pending event released in the same batch left a stale pending record, because adapters apply deletes before puts. The event was re-applied on the next open. Batches now carry only the final pending state.
   - The duplicate fast path showed that keying unauthenticated quarantine entries by the claimed id lets a tampered copy block the genuine event. They are now keyed by a hash of the raw bytes.
 - Measuring before optimizing showed noble Ed25519 verify at 8.9 ms per signature on the i5-3320M, versus 0.33 ms for native WebCrypto. The default was kept on a single deterministic verifier (noble strict) to avoid replica divergence (C-24). WebCrypto was added as an opt-in. Both were benchmarked.
+
+## 2026-11-14 (RelayNet)
+
+- Reading the existing relaynet spec and protocol doc first showed two assumptions browsers cannot meet: TLS-exporter channel binding, and recipient X25519 keys for bundles while device keys are non-extractable WebCrypto Ed25519. Both were recorded in ADR 0022 and C-25/C-26 before code was written.
+- Property-based testing found a real reconnect bug on its first meaningful run. `Reconnector` installed its close hook before the session attached, and the session replaced it, so replicas never redialed after a partition. The shrunk counterexample was 10 steps.
+- A non-vacuity assertion (faults must actually fire across runs) caught a run where random parameters never corrupted a packet. Every run now includes a fixed hostile phase.
+- A 40-line Playwright probe showed that Chromium's offline emulation blocks WebRTC itself (online `connected`; offline `checking`/`failed`, even with raw host candidates). The offline e2e was split accordingly, and the limitation is recorded as C-27 instead of being hidden.
+- Playwright e2e failures also exposed UI races: a stale invite left on screen, Import enabled before a chosen file was read, and an animated QR advancing before Pause. The UI and the tests were fixed.

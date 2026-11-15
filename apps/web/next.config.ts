@@ -11,7 +11,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   // Workspace packages ship TypeScript sources (just-in-time packages).
-  transpilePackages: ["@ghostrelay/domain", "@ghostrelay/contracts", "@ghostrelay/trust"],
+  transpilePackages: [
+    "@ghostrelay/domain",
+    "@ghostrelay/contracts",
+    "@ghostrelay/trust",
+    "@ghostrelay/kernel",
+    "@ghostrelay/relaynet",
+  ],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

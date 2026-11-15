@@ -1,0 +1,21 @@
+# command (repo root): pnpm e2e  (full Playwright suite, 2 workers)
+# headless Chromium (Playwright) on one Windows machine; isolated browser contexts; no physical devices
+$ pnpm --filter @ghostrelay/web e2e
+$ playwright test
+
+Running 12 tests using 2 workers
+
+  ok  1 [chromium] › e2e\health.spec.ts:12:3 › health endpoints › api liveness (842ms)
+  ok  3 [chromium] › e2e\health.spec.ts:18:3 › health endpoints › api readiness with no dependencies enabled reports all disabled (106ms)
+  ok  2 [chromium] › e2e\health.spec.ts:6:3 › health endpoints › web liveness (788ms)
+  ok  5 [chromium] › e2e\health.spec.ts:25:3 › health endpoints › web readiness sees the API end to end (729ms)
+  ok  4 [chromium] › e2e\health.spec.ts:33:1 › command center page renders live status from the readiness endpoint (6.5s)
+  ok  6 [chromium] › e2e\identity.spec.ts:36:1 › signup, workspace onboarding, device enrollment, offline grant and revocation (43.6s)
+  ok  7 [chromium] › e2e\identity.spec.ts:94:1 › invitation link is accepted by the invited user in another browser (39.7s)
+  ok  9 [chromium] › e2e\identity.spec.ts:160:1 › unauthenticated visitors are sent to sign in (3.0s)
+  ok  8 [chromium] › e2e\identity.spec.ts:133:1 › a user cannot reach another tenant's workspace through the UI or the API (24.8s)
+  ok 10 [chromium] › e2e\identity.spec.ts:170:3 › mobile viewport › onboarding and device pages fit without horizontal scrolling (19.0s)
+  ok 12 [chromium] › e2e\relaynet.spec.ts:261:1 › edge node over WebSocket: two browsers sync through a LAN node that survives a restart (40.8s)
+  ok 11 [chromium] › e2e\relaynet.spec.ts:121:1 › offline sync between three isolated browsers: bundle file, animated QR, WebRTC multi-hop, conflict (56.0s)
+
+  12 passed (3.9m)

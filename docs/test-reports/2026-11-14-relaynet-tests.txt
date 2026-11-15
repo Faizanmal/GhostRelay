@@ -1,0 +1,36 @@
+# command (packages/relaynet): pnpm exec vitest run --reporter=verbose
+# Node v26.5.0; loopback network with seeded faults; real ws sockets on 127.0.0.1; UDP multicast on this host
+
+ RUN  v5.1.0 E:/Hackathons/devpost/kiroween/packages/relaynet
+
+ ✓ src/edge.test.ts > edge node over real WebSockets > three replicas sync through the edge node, survive an edge restart and converge 4349ms
+ ✓ src/edge.test.ts > edge node over real WebSockets > the durable log survives a torn final write and refuses interior damage 337ms
+ ✓ src/bundle.test.ts > encrypted workspace bundles > round-trips with a key code and with a passphrase; import is idempotent 6957ms
+ ✓ src/bundle.test.ts > encrypted workspace bundles > incremental bundles carry only what the recipient lacks; any import order converges 778ms
+ ✓ src/bundle.test.ts > encrypted workspace bundles > rejects any corruption: bit flips, truncation, wrong workspace, forged signature (property) 384ms
+ ✓ src/bundle.test.ts > encrypted workspace bundles > stops decompression bombs at the size and ratio limits 632ms
+ ✓ src/bundle.test.ts > encrypted workspace bundles > validates key codes 9ms
+ ✓ src/edge.test.ts > edge node over real WebSockets > edge nodes discover each other on the LAN by UDP beacon and sync 5571ms
+ ✓ src/session.test.ts > handshake > authenticates members and syncs both ways 534ms
+ ✓ src/session.test.ts > handshake > lets a newly admitted device prove membership to a replica that has not seen the admission 441ms
+ ✓ src/session.test.ts > handshake > refuses strangers, other workspaces and removed devices 418ms
+ ✓ src/session.test.ts > handshake > detects a man in the middle that swaps the ephemeral key, and handshake replay 112ms
+ ✓ src/qr.test.ts > QR transfer > a single frame round-trips through pixels 374ms
+ ✓ src/session.test.ts > frame validation and quarantine > closes before authentication on any malformed frame (fuzz, property) 2073ms
+ ✓ src/session.test.ts > frame validation and quarantine > counts violations after authentication and quarantines the peer past the limit 299ms
+ ✓ src/session.test.ts > frame validation and quarantine > rejects oversized frames without parsing them 56ms
+ ✓ src/qr.test.ts > QR transfer > an animated multi-frame bundle assembles in any order with duplicates and imports (property) 2885ms
+ ✓ src/qr.test.ts > QR transfer > resumes an interrupted scan, ignores other transfers and counts malformed frames 16ms
+ ✓ src/qr.test.ts > QR transfer > detects frames whose content does not match the transfer digest 8ms
+ ✓ src/qr.test.ts > QR transfer > abandons transfers that exceed the duration limit 5ms
+ ✓ src/sync.test.ts > convergence of isolated replicas under faults > 4 replicas (one a read-only relay) converge after partitions, dup/reorder/drop/corrupt and link kills (property) 30640ms
+ ✓ src/sync.test.ts > store-and-forward and recovery > relays events between replicas that never meet, through a viewer-only relay 339ms
+ ✓ src/sync.test.ts > store-and-forward and recovery > recovers missing causal dependencies by WANT from a peer that has them 232ms
+ ✓ src/sync.test.ts > store-and-forward and recovery > never exceeds the in-flight window (backpressure) and resumes after a failed transfer 703ms
+ ✓ src/sync.test.ts > store-and-forward and recovery > ignores injected duplicate and replayed sealed frames 429ms
+
+ Test Files  5 passed (5)
+      Tests  25 passed (25)
+   Start at  20:59:02
+   Duration  37.77s (tests 78%, import 18%, transform 3%)
+

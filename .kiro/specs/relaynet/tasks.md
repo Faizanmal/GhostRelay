@@ -15,3 +15,22 @@
 - [ ] RN-13 [C] mDNS discovery after S-06. needs RN-09. _Requirements: R1_
 - [ ] RN-14 [M] Multi-process rig (3 `ghostd`) partition/heal script with saved output (G2-5). needs RN-09, K-11. _Requirements: R2_
 - [ ] RN-15 [S] Peer status API and metrics. needs RN-04, K-14. _Requirements: R8_
+
+## Implementation status (2026-11-14, ADR 0022, `packages/relaynet`)
+
+- [x] RN-01 Frames, codec, size limits, fuzz test (pre-auth junk closes the session; 60 runs).
+- [x] RN-02 Loopback network with seeded drop, duplicate, reorder and corrupt faults, plus partitions.
+- [x] RN-03 Handshake: MITM key swap, strangers, other workspace, removed device, quarantine.
+- [x] RN-04 Session state machine. It is driven by an async message queue, not the pure `step()` function from the design; the property tests drive it through the loopback network instead of SIM.
+- [x] RN-05 Ledger sync: frontier exchange instead of per-chain ranges, batches, ACK, retries, WANT by id. Equivocation evidence comes from the kernel.
+- [x] RN-06 Convergence property: 4 replicas, 20 runs per test execution (not the 500 seeds of the plan), idempotent redelivery.
+- [ ] RN-07 Document (Automerge) sync over RelayNet. Not implemented.
+- [ ] RN-08 Blob sync. Not implemented.
+- [x] RN-09 WebSocket transport (browser and Node), edge node with ws server. TLS is left to a terminating proxy.
+- [x] RN-10 Encrypted bundles (key code or passphrase), double import, corruption and bomb tests.
+- [x] RN-11 Limits: frame, batch, WANT, proof, in-flight, handshake and idle timeouts, violation quarantine, decompression caps.
+- [ ] RN-12 Scope enforcement for light nodes. Not implemented (all members receive all events).
+- [x] RN-13 LAN discovery by UDP multicast beacon instead of mDNS (S-06 not run). Node only.
+- [~] RN-14 Multi-process rig: edge node restart with browsers (e2e) and with Node clients (vitest). Three separate `ghostd` processes were not run.
+- [x] RN-15 Peer status: `SyncNode.status()`, edge `/status`, Command Center field dashboard.
+- [x] RN-16 WebRTC data channel with manual offer/answer codes (no STUN/TURN); QR single and animated transfer.

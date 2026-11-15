@@ -363,6 +363,31 @@ export class Kernel {
     return this.linearized().filter((e) => (peer[e.header.dev] ?? 0) < e.header.seq);
   }
 
+  /** Accepted events by id (unknown ids are skipped). Used to answer WANT requests (store-and-forward). */
+  getEvents(ids: readonly string[]): SignedEvent[] {
+    const out: SignedEvent[] = [];
+    for (const id of ids) {
+      const a = this.events.get(id);
+      if (a) out.push(a.event);
+    }
+    return out.sort((x, y) => compareLin(ref(x), ref(y)));
+  }
+
+  /** Ids that pending events are waiting for (causal dependency recovery asks peers for these). */
+  missingDependencies(limit = 256): string[] {
+    const out = new Set<string>();
+    for (const p of this.pending.values()) {
+      for (const m of p.missing) if (!this.events.has(m)) out.add(m);
+      if (out.size >= limit) break;
+    }
+    return [...out].sort().slice(0, limit);
+  }
+
+  /** Roles of a device acting as an actor in the current local view (empty: not a member, or removed). */
+  memberRoles(dev: string, actor: string): ReadonlySet<Role> {
+    return this.rolesAt(this.headIds(), dev, actor) ?? new Set();
+  }
+
   /** Current DAG heads (ids), e.g. as `authDeps` for document change envelopes. */
   headIds(): string[] {
     return [...this.heads].sort();
