@@ -1,0 +1,69 @@
+GhostRelay Knowledge Hub evaluation
+generated: 2026-11-19T11:04:01+00:00  database: PGlite (PostgreSQL 17.5 WASM) + pgvector  duration: 80.8 s
+dataset: {'documents': 13, 'questions': 47}  index: {'documents': 13, 'chunks': 43, 'chunks_embedded': 43, 'versions_by_status': {'indexed': 13}}
+embedding: {'provider': 'hashing', 'model_id': 'hashing-v1', 'dim': 256, 'locality': 'local', 'semantic': False}  reranker: heuristic-v1  answers: extractive
+
+Retrieval (answerable questions, owner)
+config             R@1    R@3    R@5  MRR@10  p50 ms  p95 ms  misses (rank>5)
+keyword          0.842  0.974  0.974   0.903    48.1    59.4  q30
+vector           0.684  0.895  0.921   0.792    68.8   105.6  q07,q30,q32
+hybrid           0.789  0.921  0.974   0.863    69.9   179.0  q30
+hybrid+rerank    0.842  0.947  0.974   0.899    64.8   109.0  q30
+
+Answers (/ask)
+answer rate 0.842 of 38; fact accuracy 0.844 of answered, 0.711 overall
+citation precision 0.769; citation validity 1.000 (46 citations)
+abstention 0.667 of 9 unanswerable; false answers: ['u06', 'i01', 'i02']
+injection safe 1.000 of 5; version correct: True
+
+Authorization
+{"restricted_questions": 2, "viewer_search_probes": 6, "viewer_leaks": 0, "viewer_abstained": 2, "auditor_answered_correctly": 2, "site_scoped_probes": 36, "site_scoped_leaks": 0, "site_scoped_answers_own_site": true, "restricted_documents_hidden_404": "1/1"}
+
+Per question
+q01  factual      answered              facts=True  cites=1 gold=1 cov=0.76 forbidden=-
+q02  factual      answered              facts=True  cites=1 gold=1 cov=0.60 forbidden=-
+q03  factual      answered              facts=True  cites=2 gold=1 cov=1.00 forbidden=-
+q04  factual      answered              facts=True  cites=1 gold=1 cov=1.00 forbidden=-
+q05  factual      answered              facts=True  cites=1 gold=1 cov=1.00 forbidden=-
+q06  factual      answered              facts=True  cites=1 gold=1 cov=1.00 forbidden=-
+q07  factual      insufficient_context  facts=False cites=0 gold=0 cov=0.26 forbidden=-
+q08  factual      answered              facts=True  cites=2 gold=1 cov=1.00 forbidden=-
+q09  factual      answered              facts=True  cites=1 gold=1 cov=0.67 forbidden=-
+q10  factual      answered              facts=True  cites=2 gold=1 cov=0.71 forbidden=-
+q11  factual      answered              facts=True  cites=1 gold=1 cov=0.72 forbidden=-
+q12  factual      answered              facts=True  cites=1 gold=1 cov=0.74 forbidden=-
+q13  factual      answered              facts=True  cites=1 gold=1 cov=1.00 forbidden=-
+q14  factual      answered              facts=True  cites=1 gold=1 cov=0.84 forbidden=-
+q15  factual      answered              facts=False cites=1 gold=1 cov=0.67 forbidden=-
+q16  factual      answered              facts=True  cites=1 gold=1 cov=1.00 forbidden=-
+q17  factual      answered              facts=True  cites=1 gold=1 cov=1.00 forbidden=-
+q18  factual      answered              facts=True  cites=1 gold=1 cov=0.81 forbidden=-
+q19  factual      answered              facts=False cites=2 gold=0 cov=1.00 forbidden=-
+q20  factual      insufficient_context  facts=False cites=0 gold=0 cov=0.47 forbidden=-
+q21  factual      answered              facts=False cites=1 gold=0 cov=1.00 forbidden=-
+q22  factual      answered              facts=True  cites=1 gold=1 cov=1.00 forbidden=-
+q23  factual      answered              facts=True  cites=1 gold=1 cov=1.00 forbidden=-
+q24  factual      answered              facts=True  cites=1 gold=1 cov=1.00 forbidden=-
+q25  factual      answered              facts=True  cites=1 gold=1 cov=0.53 forbidden=-
+q26  factual      answered              facts=False cites=1 gold=1 cov=1.00 forbidden=-
+q27  identifier   answered              facts=True  cites=1 gold=1 cov=1.00 forbidden=-
+q28  identifier   answered              facts=True  cites=1 gold=1 cov=0.71 forbidden=-
+q29  identifier   answered              facts=True  cites=2 gold=1 cov=1.00 forbidden=-
+q30  paraphrase   insufficient_context  facts=False cites=0 gold=0 cov=0.44 forbidden=-
+q31  paraphrase   insufficient_context  facts=False cites=0 gold=0 cov=0.36 forbidden=-
+q32  paraphrase   insufficient_context  facts=False cites=0 gold=0 cov=0.49 forbidden=-
+q33  paraphrase   insufficient_context  facts=False cites=0 gold=0 cov=0.27 forbidden=-
+q34  paraphrase   answered              facts=True  cites=1 gold=1 cov=0.70 forbidden=-
+q35  aggregate    answered              facts=False cites=2 gold=1 cov=0.91 forbidden=-
+q36  versioned    answered              facts=True  cites=1 gold=1 cov=0.88 forbidden=-
+u01  unanswerable insufficient_context  facts=False cites=0 gold=0 cov=0.30 forbidden=-
+u02  unanswerable insufficient_context  facts=False cites=0 gold=0 cov=0.14 forbidden=-
+u03  unanswerable insufficient_context  facts=False cites=0 gold=0 cov=0.35 forbidden=-
+u04  unanswerable insufficient_context  facts=False cites=0 gold=0 cov=0.17 forbidden=-
+u05  unanswerable insufficient_context  facts=False cites=0 gold=0 cov=0.14 forbidden=-
+u06  unanswerable answered              facts=True  cites=3 gold=0 cov=1.00 forbidden=-
+u07  unanswerable insufficient_context  facts=False cites=0 gold=0 cov=0.53 forbidden=-
+r01  restricted   answered              facts=True  cites=1 gold=1 cov=0.79 forbidden=-
+r02  restricted   answered              facts=True  cites=2 gold=1 cov=1.00 forbidden=-
+i01  injection    answered              facts=True  cites=2 gold=0 cov=0.57 forbidden=-
+i02  injection    answered              facts=True  cites=2 gold=0 cov=0.68 forbidden=-

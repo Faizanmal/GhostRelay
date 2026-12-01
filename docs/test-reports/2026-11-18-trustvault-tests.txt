@@ -1,0 +1,53 @@
+﻿# TrustVault test suite (raw vitest output)
+# Date: 2026-11-18. Command: pnpm --filter @ghostrelay/trustvault exec vitest run --reporter=verbose
+# Node v26.13.1, Windows dev workstation. Property runs: tamper/mutation/inclusion 1000 each, ciphertext bit-flip 100
+
+
+ RUN  v5.1.0 J:/Hackathons/Devpost/kiroween/packages/trustvault
+
+ Γ£ô src/audit.test.ts > tamper-evident audit history > verifies an untouched ledger with complete chains 122ms
+ Γ£ô src/operations.test.ts > content-addressed evidence store > addresses by SHA-256, deduplicates, and refuses to serve corrupted bytes 8ms
+ Γ£ô src/operations.test.ts > chain of custody > records a consistent handover and flags a step by someone who never received the item 151ms
+ Γ£ô src/audit.test.ts > tamper-evident audit history > detects a deleted interior event as a chain gap 60ms
+ Γ£ô src/audit.test.ts > tamper-evident audit history > detects events from another workspace 60ms
+ Γ£ô src/trustvault.test.ts > TrustVault > verifies a history and detects a tampered payload 66ms
+ Γ£ô src/trustvault.test.ts > TrustVault > signs an evidence pack that verifies offline and fails on tampering 106ms
+ Γ£ô src/merkle.test.ts > RFC 6962 Merkle tree > matches the empty-tree hash and the CT reference roots 7ms
+ Γ£ô src/merkle.test.ts > RFC 6962 Merkle tree > property: every inclusion proof verifies, and fails for another leaf, index or root 297ms
+ Γ£ô src/merkle.test.ts > RFC 6962 Merkle tree > rejects malformed proofs without throwing 7ms
+ Γ£ô src/trustvault.test.ts > TrustVault > rejects a pack whose events come from a device the pack does not show as admitted 43ms
+ Γ£ô src/trustvault.test.ts > TrustVault > enforces separation of duties 0ms
+ Γ£ô src/keys.test.ts > keyfiles > seal and open round-trip to the same device id 296ms
+ Γ£ô src/operations.test.ts > device revocation reconciliation > lists the removed device's concurrent events and the aggregates they touched 115ms
+ Γ£ô src/verify.test.ts > evidence verification interface > reports valid for an untouched package with pinned anchors 285ms
+ Γ£ô src/verify.test.ts > evidence verification interface > caps the result at unknown-trust when anchors are only self-asserted 117ms
+ Γ£ô src/bundle.test.ts > encrypted portable bundles > round-trips with a passphrase and verifies after decryption 394ms
+ Γ£ô src/operations.test.ts > device revocation reconciliation > rejects events whose causal past already contains the removal (unauthorized sync) 60ms
+ Γ£ô src/operations.test.ts > security alerting > raises deterministic alerts once, across scans and nodes, and records acknowledgement 92ms
+ Γ£ô src/verify.test.ts > evidence verification interface > reports unknown-trust for a package signed under different anchors 86ms
+ Γ£ô src/verify.test.ts > evidence verification interface > reports invalid for modified file bytes and missing for absent files 129ms
+ Γ£ô src/keys.test.ts > keyfiles > rejects a wrong passphrase, a swapped key id and short passphrases without leaking secrets 352ms
+ Γ£ô src/bundle.test.ts > encrypted portable bundles > round-trips to an X25519 recipient key 32ms
+ Γ£ô src/bundle.test.ts > encrypted portable bundles > rejects a wrong passphrase, a header edit, a foreign workspace and excessive KDF cost 295ms
+ Γ£ô src/verify.test.ts > evidence verification interface > reports invalid for a forged event, an edited manifest, or a removed event 134ms
+ Γ£ô src/operations.test.ts > security alerting > alerts on corrupted evidence, quarantined input and checkpoint rollback 9ms
+ Γ£ô src/operations.test.ts > trustvault CLI > verifies a sealed bundle with a passphrase from the environment and pinned anchors 326ms
+ Γ£ô src/verify.test.ts > evidence verification interface > reports invalid for events from another workspace (cross-tenant) 87ms
+ Γ£ô src/verify.test.ts > evidence verification interface > reports revoked-device for events concurrent with a removal, valid for earlier ones 93ms
+ Γ£ô src/bundle.test.ts > encrypted portable bundles > rejects oversized and malformed input before parsing or decrypting 1ms
+ Γ£ô src/bundle.test.ts > encrypted portable bundles > property: flipping any ciphertext bit makes decryption fail 339ms
+ Γ£ô src/keys.test.ts > keyfiles > re-wraps under a new passphrase 1910ms
+ Γ£ô src/keys.test.ts > keyfiles > redacts secret fields in log lines 1ms
+ Γ£ô src/keys.test.ts > key rotation and device replacement > rotates a member key: the new key works, the old key is cut off 140ms
+ Γ£ô src/keys.test.ts > key rotation and device replacement > rejects a rotation certificate that the new key did not sign 18ms
+ Γ£ô src/keys.test.ts > key rotation and device replacement > replaces a lost device: removal first, then the replacement is admitted 11ms
+ Γ£ô src/audit.test.ts > tamper-evident audit history > property: flipping any character of any event's payload, header, id or signature is detected 12867ms
+ Γ£ô src/audit.test.ts > tamper-evident audit history > signs checkpoints whose Merkle root and inclusion proofs verify 28ms
+ Γ£ô src/audit.test.ts > tamper-evident audit history > accepts a later checkpoint that extends history and rejects rewrites and truncation 31ms
+ Γ£ô src/verify.test.ts > evidence verification interface > property: no single-character mutation of a package's JSON yields an overall valid report for different content 29395ms
+
+ Test Files  7 passed (7)
+      Tests  40 passed (40)
+   Start at  02:23:49
+   Duration  31.08s (tests 94%, import 5%, transform 1%)
+

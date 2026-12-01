@@ -1,0 +1,38 @@
+$ pnpm --filter @ghostrelay/flowengine lint && typecheck && vitest run --reporter=verbose --testTimeout=120000  (started 2026-11-18T23:14:29.0537638+05:30)
+$ eslint .
+$ tsc -p tsconfig.json
+
+ RUN  v5.1.0 J:/Hackathons/Devpost/kiroween/packages/flowengine
+
+ ✓ src/compile.test.ts > expressions > evaluates comparisons, logic, arithmetic and strings with integer semantics 5ms
+ ✓ src/compile.test.ts > expressions > rejects floats, unknown operators, overflow and division by zero 2ms
+ ✓ src/compile.test.ts > expressions > variable lookup cannot reach prototypes 1ms
+ ✓ src/compile.test.ts > expressions > always terminates within its budget on arbitrary input (P-WF-8) 72ms
+ ✓ src/compile.test.ts > expressions > an exponential expression tree hits the budget instead of running away 2ms
+ ✓ src/compile.test.ts > expressions > sanitizes untrusted JSON into canonical values 1ms
+ ✓ src/compile.test.ts > validator and compiler > every template compiles and the IR hash is stable 24ms
+ ✓ src/compile.test.ts > validator and compiler > classifies locality and binds approvals to off-node actions in the anomaly workflow 1ms
+ ✓ src/compile.test.ts > validator and compiler > reports cycles, unreachable nodes, missing triggers, bad ports and bad references per node 4ms
+ ✓ src/compile.test.ts > validator and compiler > requires an approval on every path to HTTP and AI nodes, and allowlisted origins 1ms
+ ✓ src/compile.test.ts > validator and compiler > rejects unknown node types and fields (schema v1 is strict) 1ms
+ ✓ src/compile.test.ts > validator and compiler > cycle detection agrees with a reference transitive-closure check on random graphs 50ms
+ ✓ src/runtime.test.ts > equipment anomaly workflow > creates task and incident offline, queues the approved AI step until connectivity returns, then completes 183ms
+ ✓ src/schedule.test.ts > schedule trigger > fires once per slot while running, on the publisher only, without backfill 359ms
+ ✓ src/runtime.test.ts > equipment anomaly workflow > a test run executes the template with simulated connectors and appends nothing to the real ledger 1421ms
+ ✓ src/runtime.test.ts > execution guarantees > HTTP sends an Idempotency-Key, sanitizes the response, and never runs without approval 34ms
+ ✓ src/runtime.test.ts > execution guarantees > a rejection concurrent with an approval prevails before the guarded step starts (deny-overrides) 70ms
+ ✓ src/runtime.test.ts > execution guarantees > non-idempotent requests with an ambiguous outcome go to the dead-letter queue and can be resolved 61ms
+ ✓ src/runtime.test.ts > execution guarantees > retries with backoff, then dead-letters after the last attempt; a human retry starts a new key generation 117ms
+ ✓ src/determinism.test.ts > determinism > replicas and rebuilds agree for any delivery order (P-WF-1) 2783ms
+ ✓ src/schedule.test.ts > schedule trigger > for any sequence of active and stopped periods, each slot fires at most once and only while active 3898ms
+ ✓ src/determinism.test.ts > determinism > an off-node action never runs without an approval of its exact inputs (P-WF-3) 3378ms
+ ✓ src/runtime.test.ts > execution guarantees > crash consistency: after a crash at any boundary, a restart completes with each local record created once (P-WF-6) 14401ms
+ ✓ src/runtime.test.ts > execution guarantees > terminal states absorb later events and stale-epoch results never change state (P-WF-4, P-WF-7) 121ms
+ ✓ src/runtime.test.ts > execution guarantees > field devices cannot decide approvals; disabled workflows do not trigger 81ms
+
+ Test Files  4 passed (4)
+      Tests  25 passed (25)
+   Start at  23:14:44
+   Duration  17.53s (tests 93%, import 6%, transform 1%)
+
+[exit 0] [33s] [done]

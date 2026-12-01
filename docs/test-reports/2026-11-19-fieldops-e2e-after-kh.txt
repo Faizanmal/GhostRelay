@@ -1,0 +1,7 @@
+﻿
+Running 2 tests using 2 workers
+
+  ok 2 [chromium] ΓÇ║ e2e\fieldops.spec.ts:193:3 ΓÇ║ phone viewport ΓÇ║ every FieldOps section fits a phone screen without horizontal scrolling (3.3s)
+  ok 1 [chromium] ΓÇ║ e2e\fieldops.spec.ts:22:1 ΓÇ║ FieldOps: asset to approved work order with offline field work and deferred evidence (14.0s)
+
+  2 passed (50.8s)

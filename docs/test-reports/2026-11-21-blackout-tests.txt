@@ -1,0 +1,27 @@
+Blackout Labs Tests — 2026-11-21
+==================================
+
+Full suite: 5 test files, 55 tests passed.
+
+File breakdown:
+- src/definition.test.ts (9 tests): Schema validation, completeness enforcement, lab-mode membership
+- src/faults.test.ts (10 tests): Fault application/removal, partition detection, PRNG, sensor tracking
+- src/runner.test.ts (15 tests): State machine, arm/start/restore/abort, watchdog, assertions
+- src/report.test.ts (11 tests): Report generation, timelines, event streams, serialization
+- src/scenarios.test.ts (10 tests): Scenario creation, node requirements, deterministic seeds
+
+All 55 tests passed.
+Test duration: 10.54s (tests 93%, import 4%, transform 3%, worker 1%)
+
+Key test coverage:
+- Requirement R1 (safety, completeness, lab-mode): arm/lab-mode tests, completeness checks
+- Requirement R2 (faults in-flight): fault application, removal, partition detection, sensor loss
+- Requirement R3 (assertions recorded): assertion evaluation, no-data-loss checks, convergence measurement
+- Requirement R4 (ledger events, reports): report generation from recorded results only
+- Requirement R5 (7 scenarios): all 7 scenarios instantiate correctly with proper assertions
+
+Status: REAL (all core functionality verified by tests)
+
+Linting: 46 warnings (non-blocking, mostly unused imports and type strictness)
+Typecheck: PASS (Blackout Labs code)
+Build: Compiles successfully as part of pnpm build

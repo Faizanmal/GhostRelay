@@ -102,6 +102,29 @@ class Settings(BaseSettings):
     oidc_redirect_uri: str | None = None  # e.g. http://127.0.0.1:3000/hub/v1/auth/oidc/callback
     oidc_scopes: str = "openid email profile"
 
+    # Knowledge Hub (ADR 0028)
+    kb_max_upload_bytes: int = Field(default=5_000_000, ge=1_024, le=25_000_000)
+    kb_max_chunks_per_version: int = Field(default=2_000, ge=10, le=20_000)
+    kb_max_uploads_per_minute: int = Field(default=30, ge=1, le=1_000)
+    kb_chunk_target_chars: int = Field(default=900, ge=200, le=4_000)
+    kb_chunk_overlap_chars: int = Field(default=120, ge=0, le=1_000)
+    kb_auto_process: bool = True  # run ingestion in a FastAPI background task after upload
+    kb_worker_lease_seconds: int = Field(default=300, ge=10, le=3_600)
+    kb_retry_backoff_seconds: int = Field(default=15, ge=1, le=3_600)
+    kb_embedding_provider: Literal["hashing", "openai_compatible"] = "hashing"
+    kb_embedding_model: str | None = None  # required for openai_compatible
+    kb_embedding_dim: int = Field(default=256, ge=8, le=3_072)
+    kb_embedding_base_url: str | None = None
+    kb_embedding_api_key: SecretStr | None = None
+    kb_embedding_locality: Literal["local", "edge", "cloud"] = "local"
+    kb_answer_provider: Literal["extractive", "openai_compatible"] = "extractive"
+    kb_answer_model: str | None = None
+    kb_answer_base_url: str | None = None
+    kb_answer_api_key: SecretStr | None = None
+    kb_answer_locality: Literal["local", "edge", "cloud"] = "local"
+    # Cloud providers receive document text. Off by default; an operator must opt in.
+    kb_allow_off_node: bool = False
+
     @property
     def secure_cookies(self) -> bool:
         if self.cookie_secure is not None:
@@ -132,6 +155,7 @@ class Settings(BaseSettings):
             *self._missing_dependency_settings(),
             *self._hardened_problems(),
             *self._kek_problems(),
+            *self._kb_problems(),
         ]
         if problems:
             raise ConfigError("Invalid configuration: " + "; ".join(problems))
@@ -155,6 +179,39 @@ class Settings(BaseSettings):
             if missing:
                 problems.append(
                     f"dependency '{dependency}' is enabled but {', '.join(missing)} unset"
+                )
+        return problems
+
+    def _kb_problems(self) -> list[str]:
+        problems: list[str] = []
+        if self.kb_chunk_overlap_chars >= self.kb_chunk_target_chars:
+            problems.append("GR_KB_CHUNK_OVERLAP_CHARS must be smaller than the chunk target")
+        for label, provider, base_url, model, locality in (
+            (
+                "EMBEDDING",
+                self.kb_embedding_provider == "openai_compatible",
+                self.kb_embedding_base_url,
+                self.kb_embedding_model,
+                self.kb_embedding_locality,
+            ),
+            (
+                "ANSWER",
+                self.kb_answer_provider == "openai_compatible",
+                self.kb_answer_base_url,
+                self.kb_answer_model,
+                self.kb_answer_locality,
+            ),
+        ):
+            if not provider:
+                continue
+            if not base_url or not model:
+                problems.append(f"GR_KB_{label}_BASE_URL and GR_KB_{label}_MODEL are required")
+            elif not base_url.startswith(("http://", "https://")):
+                problems.append(f"GR_KB_{label}_BASE_URL must be http(s)")
+            if locality == "cloud" and not self.kb_allow_off_node:
+                problems.append(
+                    f"GR_KB_{label}_LOCALITY=cloud sends document text off-node; "
+                    "set GR_KB_ALLOW_OFF_NODE=true to allow it"
                 )
         return problems
 

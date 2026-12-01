@@ -49,6 +49,11 @@ SYSTEM_ROLES: dict[str, tuple[str, str, tuple[str, ...]]] = {
             "blobs:write",
             "sync:replicate",
             "approvals:grant",
+            "kb:read",
+            "kb:read_restricted",
+            "kb:write",
+            "kb:manage",
+            "kb:download",
         ),
     ),
     "admin": (
@@ -74,6 +79,11 @@ SYSTEM_ROLES: dict[str, tuple[str, str, tuple[str, ...]]] = {
             "blobs:read",
             "blobs:write",
             "sync:replicate",
+            "kb:read",
+            "kb:read_restricted",
+            "kb:write",
+            "kb:manage",
+            "kb:download",
         ),
     ),
     "operator": (
@@ -95,6 +105,10 @@ SYSTEM_ROLES: dict[str, tuple[str, str, tuple[str, ...]]] = {
             "blobs:write",
             "sync:replicate",
             "approvals:grant",
+            "kb:read",
+            "kb:read_restricted",
+            "kb:write",
+            "kb:download",
         ),
     ),
     "field": (
@@ -111,6 +125,8 @@ SYSTEM_ROLES: dict[str, tuple[str, str, tuple[str, ...]]] = {
             "blobs:read",
             "blobs:write",
             "sync:replicate",
+            "kb:read",
+            "kb:download",
         ),
     ),
     "viewer": (
@@ -124,6 +140,7 @@ SYSTEM_ROLES: dict[str, tuple[str, str, tuple[str, ...]]] = {
             "tasks:read",
             "twin:read",
             "blobs:read",
+            "kb:read",
         ),
     ),
     "auditor": (
@@ -139,6 +156,8 @@ SYSTEM_ROLES: dict[str, tuple[str, str, tuple[str, ...]]] = {
             "tasks:read",
             "twin:read",
             "blobs:read",
+            "kb:read",
+            "kb:read_restricted",
         ),
     ),
 }

@@ -31,6 +31,6 @@
 - [x] RN-11 Limits: frame, batch, WANT, proof, in-flight, handshake and idle timeouts, violation quarantine, decompression caps.
 - [ ] RN-12 Scope enforcement for light nodes. Not implemented (all members receive all events).
 - [x] RN-13 LAN discovery by UDP multicast beacon instead of mDNS (S-06 not run). Node only.
-- [~] RN-14 Multi-process rig: edge node restart with browsers (e2e) and with Node clients (vitest). Three separate `ghostd` processes were not run.
+- [ ] RN-14 Multi-process rig: edge node restart with browsers (e2e) and with Node clients (vitest). Three separate `ghostd` processes were not run.
 - [x] RN-15 Peer status: `SyncNode.status()`, edge `/status`, Command Center field dashboard.
 - [x] RN-16 WebRTC data channel with manual offer/answer codes (no STUN/TURN); QR single and animated transfer.

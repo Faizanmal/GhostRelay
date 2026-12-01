@@ -1,0 +1,37 @@
+$ pnpm --filter @ghostrelay/flowengine lint && pnpm --filter @ghostrelay/flowengine typecheck && pnpm --filter @ghostrelay/flowengine exec vitest run --reporter=verbose --testTimeout=120000
+
+ RUN  v5.1.0 E:/Hackathons/devpost/kiroween/packages/flowengine
+
+ ✓ src/compile.test.ts > expressions > evaluates comparisons, logic, arithmetic and strings with integer semantics 29ms
+ ✓ src/compile.test.ts > expressions > rejects floats, unknown operators, overflow and division by zero 11ms
+ ✓ src/compile.test.ts > expressions > variable lookup cannot reach prototypes 9ms
+ ✓ src/compile.test.ts > expressions > always terminates within its budget on arbitrary input (P-WF-8) 1143ms
+ ✓ src/compile.test.ts > expressions > an exponential expression tree hits the budget instead of running away 37ms
+ ✓ src/compile.test.ts > expressions > sanitizes untrusted JSON into canonical values 11ms
+ ✓ src/compile.test.ts > validator and compiler > every template compiles and the IR hash is stable 203ms
+ ✓ src/compile.test.ts > validator and compiler > classifies locality and binds approvals to off-node actions in the anomaly workflow 16ms
+ ✓ src/compile.test.ts > validator and compiler > reports cycles, unreachable nodes, missing triggers, bad ports and bad references per node 27ms
+ ✓ src/compile.test.ts > validator and compiler > requires an approval on every path to HTTP and AI nodes, and allowlisted origins 3ms
+ ✓ src/compile.test.ts > validator and compiler > rejects unknown node types and fields (schema v1 is strict) 5ms
+ ✓ src/compile.test.ts > validator and compiler > cycle detection agrees with a reference transitive-closure check on random graphs 669ms
+ ✓ src/runtime.test.ts > equipment anomaly workflow > creates task and incident offline, queues the approved AI step until connectivity returns, then completes 1695ms
+ ✓ src/runtime.test.ts > equipment anomaly workflow > a test run executes the template with simulated connectors and appends nothing to the real ledger 2316ms
+ ✓ src/runtime.test.ts > execution guarantees > HTTP sends an Idempotency-Key, sanitizes the response, and never runs without approval 156ms
+ ✓ src/runtime.test.ts > execution guarantees > a rejection concurrent with an approval prevails before the guarded step starts (deny-overrides) 502ms
+ ✓ src/runtime.test.ts > execution guarantees > non-idempotent requests with an ambiguous outcome go to the dead-letter queue and can be resolved 142ms
+ ✓ src/runtime.test.ts > execution guarantees > retries with backoff, then dead-letters after the last attempt; a human retry starts a new key generation 397ms
+ ✓ src/determinism.test.ts > determinism > replicas and rebuilds agree for any delivery order (P-WF-1) 12549ms
+ ✓ src/determinism.test.ts > determinism > an off-node action never runs without an approval of its exact inputs (P-WF-3) 5108ms
+ ✓ src/runtime.test.ts > execution guarantees > crash consistency: after a crash at any boundary, a restart completes with each local record created once (P-WF-6) 19578ms
+ ✓ src/runtime.test.ts > execution guarantees > terminal states absorb later events and stale-epoch results never change state (P-WF-4, P-WF-7) 175ms
+ ✓ src/runtime.test.ts > execution guarantees > field devices cannot decide approvals; disabled workflows do not trigger 202ms
+
+ Test Files  3 passed (3)
+      Tests  23 passed (23)
+   Start at  00:50:04
+   Duration  31.56s (tests 77%, import 15%, transform 8%)
+
+$ eslint .
+$ tsc -p tsconfig.json
+
+[exit 0] [131.7s] [done]

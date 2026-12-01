@@ -101,8 +101,8 @@ function FileRow({ rt, row }: { rt: Runtime; row: Row }) {
         )}
       </div>
       {txt(row["note"]) && <p className="text-xs text-muted">{txt(row["note"])}</p>}
-      {/* eslint-disable-next-line @next/next/no-img-element -- local blob: URL of a verified evidence file; next/image cannot optimize it */}
       {url && (
+        // eslint-disable-next-line @next/next/no-img-element -- local blob: URL of a verified evidence file; next/image cannot optimize it
         <img src={url} alt={txt(row["name"])} className="max-h-48 w-fit rounded object-contain" />
       )}
       <p className="font-mono text-[10px] text-muted">sha256 {hash.slice(0, 24)}…</p>

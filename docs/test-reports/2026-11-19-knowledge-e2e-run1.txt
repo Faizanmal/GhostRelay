@@ -1,0 +1,40 @@
+
+Running 2 tests using 2 workers
+
+  ok 2 [chromium] › e2e\knowledge.spec.ts:120:1 › the knowledge screens fit a phone (5.5s)
+  x  1 [chromium] › e2e\knowledge.spec.ts:53:1 › upload, grounded answers, versions, hostile documents, offline collections and deletion (5.5s)
+
+
+  1) [chromium] › e2e\knowledge.spec.ts:53:1 › upload, grounded answers, versions, hostile documents, offline collections and deletion 
+
+    Error: locator.fill: Error: strict mode violation: getByLabel('Title') resolved to 2 elements:
+        1) <input maxlength="300" value="pump-guide" class="min-h-10 rounded-md border border-border bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-accent"/> aka getByRole('textbox', { name: 'Title', exact: true })
+        2) <input value="" class="min-h-10 rounded-md border border-border bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-accent"/> aka getByRole('textbox', { name: 'Search titles' })
+
+    Call log:
+      - waiting for getByLabel('Title')
+
+
+      35 |   await page.getByTestId("tab-library").click();
+      36 |   await page.getByTestId("kb-file").setInputFiles({ name, mimeType: "text/markdown", buffer: Buffer.from(body) });
+    > 37 |   await page.getByLabel("Title").fill(title);
+         |                                  ^
+      38 |   await page.getByLabel("Collection", { exact: true }).fill(collection);
+      39 |   await page.getByRole("button", { name: "Upload and index" }).click();
+      40 | }
+        at upload (J:\Hackathons\Devpost\kiroween\apps\web\e2e\knowledge.spec.ts:37:34)
+        at J:\Hackathons\Devpost\kiroween\apps\web\e2e\knowledge.spec.ts:60:3
+
+    Error Context: test-results\knowledge-upload-grounded--0327b-ne-collections-and-deletion-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\knowledge-upload-grounded--0327b-ne-collections-and-deletion-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\knowledge-upload-grounded--0327b-ne-collections-and-deletion-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\knowledge.spec.ts:53:1 › upload, grounded answers, versions, hostile documents, offline collections and deletion 
+  1 passed (39.3s)

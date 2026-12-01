@@ -8,14 +8,19 @@ Non-goals: autonomous mutation of production state, cloud-dependent reasoning, c
 
 ## 2. Agent roles
 
-| Agent | Purpose | Tool tier (max) |
-| --- | --- | --- |
-| Triage | Classify and deduplicate incoming alerts and field reports | T1 |
-| Investigator | Root-cause hypotheses using twin graph, TimeMachine queries, Knowledge Hub | T0 |
-| Planner | Propose runbook-based response plans as workflow drafts | T1 (draft). Publishing is T2 |
-| Scribe | Draft incident timelines and after-action reports from ledger events | T1 |
-| Comms | Draft stakeholder messages (never sends) | T1 |
-| Sentinel | Rule-based and statistical anomaly detection (does not require an LLM) | T1 |
+Implemented roster (ADR 0027, 2026-11-19). It replaces the initial Triage, Investigator, Planner, Scribe, Comms, Sentinel roster (design review C-45). All tools are read-only (T0); every action is a proposal that a person approves (T2).
+
+| Agent | Purpose | Model | Tools |
+| --- | --- | --- | --- |
+| Sentinel | Anomaly and risk analysis: open alerts, thresholds, z-scores over SIMULATED telemetry | no | assets, alerts, telemetry |
+| Archivist | Evidence and knowledge retrieval: records, evidence verification state, signature-checked events | no | assets, incidents, tasks, evidence, events, workflows |
+| Investigator | Incident reconstruction: timeline and hypotheses | yes (degrades) | assets, incidents, tasks, alerts, telemetry, events, evidence |
+| Forecaster | Risk estimation: heuristic score and time to the critical threshold from the trend | no | assets, alerts, telemetry |
+| Strategist | Recovery planning | yes (rule-based fallback) | assets, policies, workflows, tasks, evidence |
+| Coordinator | Operational task proposals (closed set of action kinds) | yes (rule-based fallback) | assets, policies, tasks, incidents |
+| Guardian | Policy and permission validation of proposals | no | policies |
+
+Triage is covered by Sentinel, Planner by Strategist and Coordinator, Scribe in part by the Investigator timeline. Comms is not implemented.
 
 ## 3. Runtime architecture
 

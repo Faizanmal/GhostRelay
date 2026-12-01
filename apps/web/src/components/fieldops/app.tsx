@@ -11,6 +11,7 @@ import { SyncMark, txt, type ViewProps } from "./common";
 import { HandoverDetail, HandoversView } from "./handovers";
 import { IncidentDetail, IncidentsView } from "./incidents";
 import { InspectionDetail, InspectionsView } from "./inspections";
+import { RelatedKnowledge } from "@/components/knowledge/related";
 import { RecordExtras } from "./record";
 import { TaskDetail, TasksView } from "./tasks";
 import { TeamsView } from "./teams";
@@ -98,6 +99,11 @@ function RecordPanel({
       <div className="mt-4">
         <RecordExtras rt={v.rt} target={target} />
       </div>
+      {target.type !== "handover" && (
+        <div className="mt-4">
+          <RelatedKnowledge rt={v.rt} target={target} />
+        </div>
+      )}
     </section>
   );
 }

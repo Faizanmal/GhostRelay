@@ -18,6 +18,7 @@ from ghostrelay_api.identity.context import Clock, system_clock
 from ghostrelay_api.identity.db import make_engine
 from ghostrelay_api.identity.errors import ApiError
 from ghostrelay_api.identity.routes import router as identity_router
+from ghostrelay_api.knowledge.routes import router as knowledge_router
 from ghostrelay_api.logs import configure_logging, get_logger
 from ghostrelay_api.probes import Probe, check_dependencies
 from ghostrelay_api.schemas import (
@@ -102,6 +103,7 @@ def create_app(
         return _problem(exc.status, exc.title, exc.code, exc.detail)
 
     app.include_router(identity_router)
+    app.include_router(knowledge_router)
 
     @app.middleware("http")
     async def request_context(

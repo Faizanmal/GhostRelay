@@ -12,6 +12,7 @@ dependencies = [
     "argon2-cffi>=25.1",
     "boto3>=1.44.3",
     "cryptography>=46",
+    "defusedxml>=0.7.1",
     "fastapi>=0.162.7",
     "httpx>=0.28",
     "nats-py>=2.16.0",
@@ -22,6 +23,7 @@ dependencies = [
     "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.3",
     "pyjwt[crypto]>=2.10",
+    "pypdf>=7.1.1",
     "redis>=8.1.0",
     "sqlalchemy>=2",
     "structlog>=26.1.0",
@@ -38,6 +40,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "httpx>=0.28.1",
+    "hypothesis>=6.170.15",
     "moto[s3]>=5.1",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
@@ -46,6 +49,7 @@ dev = [
     "pytest-pglite>=0.4.1",
     "ruff>=0.17.5",
     "types-boto3[s3]>=1.44.3",
+    "types-defusedxml>=0.7.0.20260504",
 ]
 
 [tool.ruff]

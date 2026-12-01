@@ -1,0 +1,46 @@
+﻿# GhostMind test suite (raw vitest output)
+# Date: 2026-11-19 (UTC). Command: pnpm --filter @ghostrelay/mind exec vitest run --reporter=verbose
+# Node v26.13.1, Windows. Models are scripted test doubles; telemetry is SIMULATED. Property runs: claim grounding 1000, output parsing 1000, data blocks 1000, tool permissions 300, budgets 60.
+
+
+ RUN  v5.1.0 J:/Hackathons/Devpost/kiroween/packages/mind
+
+ Γ£ô src/providers.test.ts > OpenAI-compatible provider (Ollama, vLLM, hosted) > sends a JSON-mode chat completion and reads content and usage 61ms
+ Γ£ô src/providers.test.ts > OpenAI-compatible provider (Ollama, vLLM, hosted) > sends the API key only as a bearer header and estimates missing usage 2ms
+ Γ£ô src/providers.test.ts > OpenAI-compatible provider (Ollama, vLLM, hosted) > classifies failures 7ms
+ Γ£ô src/providers.test.ts > OpenAI-compatible provider (Ollama, vLLM, hosted) > times out 1008ms
+ Γ£ô src/providers.test.ts > OpenAI-compatible provider (Ollama, vLLM, hosted) > propagates the run's abort signal as an abort, not a provider failure 1ms
+ Γ£ô src/providers.test.ts > Anthropic provider > uses the Messages API with the documented version header 1ms
+ Γ£ô src/providers.test.ts > provider locality and policy > enforces URLs per locality 1ms
+ Γ£ô src/providers.test.ts > provider locality and policy > cloud and edge use follow the signed policy 0ms
+ Γ£ô src/properties.test.ts > claim grounding (property) > a claim is accepted iff it is well-formed, all its refs are known sources, and its kind rules hold 129ms
+ Γ£ô src/properties.test.ts > model output parsing (property) > never throws, and returns an object or a reason 54ms
+ Γ£ô src/properties.test.ts > data blocks (property) > no record content can close its block or open another 160ms
+ Γ£ô src/failures.test.ts > provider failures and fallbacks > falls back to the next provider when the first is unreachable 331ms
+ Γ£ô src/workflow.test.ts > equipment incident investigation and recovery plan > runs all seven agents, pauses for approval, executes only what a person approved, and records the outcome 392ms
+ Γ£ô src/workflow.test.ts > equipment incident investigation and recovery plan > is a bounded, acyclic pipeline 0ms
+ Γ£ô src/properties.test.ts > tool permissions (property) > an agent can call exactly the tools in its table, whatever it asks for 90ms
+ Γ£ô src/properties.test.ts > tool permissions (property) > guardian can only read the policy; no agent has a write tool 1ms
+ Γ£ô src/failures.test.ts > provider failures and fallbacks > degrades without fabricating when no provider works: rule-based plan and proposals, labeled 143ms
+ Γ£ô src/failures.test.ts > provider failures and fallbacks > never sends data to a cloud provider unless a manager enabled it in the signed policy 295ms
+ Γ£ô src/failures.test.ts > malformed model output > repairs once, then falls back, and records every invalid attempt 160ms
+ Γ£ô src/failures.test.ts > malformed model output > rejects oversized and non-object output 167ms
+ Γ£ô src/failures.test.ts > hallucinated references > rejects claims, timeline entries, plan steps and proposals that cite records the run never retrieved 197ms
+ Γ£ô src/failures.test.ts > unauthorized actions and permission escalation > refuses forbidden tools and actions, and Guardian denies out-of-policy proposals 165ms
+ Γ£ô src/failures.test.ts > unauthorized actions and permission escalation > the kernel rejects agent-signed decisions, policy changes, run requests and self-escalation 196ms
+ Γ£ô src/failures.test.ts > unauthorized actions and permission escalation > does nothing on a device that is not exactly an agent principal 33ms
+ Γ£ô src/failures.test.ts > prompt injection > treats injected record text as data: flagged, escaped, and unable to cause an unapproved action 209ms
+ Γ£ô src/failures.test.ts > budget exhaustion > stops cleanly on maxModelCalls and keeps partial results 157ms
+ Γ£ô src/failures.test.ts > budget exhaustion > stops cleanly on maxToolCalls and keeps partial results 104ms
+ Γ£ô src/failures.test.ts > budget exhaustion > stops cleanly on maxSteps and keeps partial results 177ms
+ Γ£ô src/failures.test.ts > budget exhaustion > stops cleanly on maxTokens and keeps partial results 189ms
+ Γ£ô src/failures.test.ts > budget exhaustion > stops on wall time measured with the monotonic clock 78ms
+ Γ£ô src/failures.test.ts > budget exhaustion > property: usage never exceeds any budget limit and every run is finished and recorded 8224ms
+ Γ£ô src/failures.test.ts > interrupted execution > resumes from the last checkpoint in a new process without repeating completed agents or duplicating records 197ms
+ Γ£ô src/failures.test.ts > no hidden egress > a full run makes no network request other than through configured providers 144ms
+
+ Test Files  4 passed (4)
+      Tests  33 passed (33)
+   Start at  11:42:00
+   Duration  12.71s (tests 76%, import 23%, transform 1%)
+

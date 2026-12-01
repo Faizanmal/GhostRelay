@@ -1,0 +1,32 @@
+{
+  "name": "@ghostrelay/timemachine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TimeMachine: historical reconstruction, causal analysis, snapshots, isolated scenario forks and investigation workspaces over the Ghost Kernel ledger (ADR 0029)",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./dexie": "./src/dexie.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "bench": "vitest run --config bench/vitest.config.ts"
+  },
+  "dependencies": {
+    "@ghostrelay/kernel": "workspace:*",
+    "dexie": "4.4.7",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ghostrelay/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "fake-indexeddb": "6.2.8",
+    "fast-check": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

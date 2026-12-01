@@ -1,0 +1,40 @@
+{
+  "name": "@ghostrelay/blackout",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Blackout Labs: controlled resilience and chaos testing for GhostRelay (ADR 0030)",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./definition": "./src/definition/index.ts",
+    "./runner": "./src/runner/index.ts",
+    "./faults": "./src/faults/index.ts",
+    "./assertions": "./src/assertions/index.ts",
+    "./report": "./src/report/index.ts",
+    "./scenarios": "./src/scenarios/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "bench": "vitest run --config bench/vitest.config.ts"
+  },
+  "dependencies": {
+    "@ghostrelay/kernel": "workspace:*",
+    "@ghostrelay/relaynet": "workspace:*",
+    "@ghostrelay/twinforge": "workspace:*",
+    "@ghostrelay/flowengine": "workspace:*",
+    "@ghostrelay/mind": "workspace:*",
+    "@ghostrelay/timemachine": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ghostrelay/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

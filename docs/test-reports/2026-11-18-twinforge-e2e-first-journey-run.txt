@@ -1,0 +1,8 @@
+$ pnpm exec playwright test --config playwright.twin.config.ts --grep "simulated warehouse"  (started 2026-11-18T18:14:33.7736689+05:30)
+
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › e2e\twin.spec.ts:10:1 › TwinForge: simulated warehouse from 3D selection to approved work order, history, editor and offline (15.6s)
+
+  1 passed (19.9s)
+[exit 0] [22s] [done]

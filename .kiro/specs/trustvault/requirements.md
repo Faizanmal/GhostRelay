@@ -42,3 +42,29 @@ Cryptographic trust layer: key custody, device identity, signed immutable event 
 
 ### R7 Data lifecycle
 1. WHEN a shred event is processed, THE system SHALL remove the local payload bytes and keys, mark `payload_state = 'shredded'`, and keep header validity intact.
+
+### R8 Evidence verification interface (added 2026-11-18, ADR 0026)
+1. WHEN an evidence package or bundle is verified, THE verifier SHALL independently re-check every hash and signature without a ledger or network and SHALL report each event, file, manifest and checkpoint as `valid`, `invalid`, `unknown-trust` or `revoked-device`.
+2. IF no trust anchors are pinned by the verifier, THEN THE overall result SHALL NOT be `valid`.
+3. IF a signing device was removed and the event is not provably in the removal's causal past, THEN THE verifier SHALL report `revoked-device`.
+4. THE verifier SHALL state that a valid signature does not prove the recorded facts are accurate.
+
+### R9 Content-addressed evidence and manifests
+1. THE evidence store SHALL address files by SHA-256 and SHALL refuse to return bytes that do not match their address.
+2. WHEN a package is built, THE system SHALL sign a manifest committing to the subject, every file hash and size, every event id and the checkpoint root.
+
+### R10 Encrypted portable bundles
+1. THE system SHALL encrypt bundles with authenticated encryption, authenticate the header as associated data, and reject any modified bundle or wrong key with one indistinguishable error.
+2. THE system SHALL apply size and KDF-cost limits before parsing or decrypting untrusted bundles, and SHALL refuse bundles for another workspace when the caller names one.
+
+### R11 Chain of custody
+1. WHEN custody of a file changes, THE system SHALL record a signed custody step, and THE custody history SHALL flag steps by someone other than the named recipient or after sealing.
+
+### R12 Key lifecycle and revocation
+1. WHEN a key is rotated, THE system SHALL require signatures by both keys over a statement bound to workspace, actor and nonce, admit the new key with the same roles, and remove the old key.
+2. AFTER a sync, THE system SHALL list events of removed devices that were concurrent with their removal and the aggregates they affected.
+3. Keyfiles SHALL be encrypted with authenticated encryption under a passphrase-derived key, and errors SHALL NOT contain key material or passphrases.
+
+### R13 Security alerting
+1. THE system SHALL detect revoked-device activity, equivocation, quarantined input, evidence mismatch or loss, custody breaks and checkpoint rollback, and SHALL record each as a signed alert with a deterministic id so independent nodes converge on one alert.
+2. Alerts SHALL NOT trigger automatic revocation, deletion or blocking.

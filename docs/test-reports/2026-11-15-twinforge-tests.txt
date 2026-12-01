@@ -1,0 +1,62 @@
+$ pnpm --filter @ghostrelay/twinforge lint && pnpm --filter @ghostrelay/twinforge typecheck && pnpm --filter @ghostrelay/twinforge exec vitest run --reporter=verbose && pnpm --filter @ghostrelay/twin-assets check:assets
+
+ RUN  v5.1.0 E:/Hackathons/devpost/kiroween/packages/twinforge
+
+ ✓ src/mqtt.test.ts > MQTT simulator transport > delivers bit-identical simulated readings over TCP and WebSocket 7305ms
+ ✓ src/mqtt.test.ts > MQTT simulator transport > rejects spoofed topics, non-simulated payloads, oversize and malformed messages 12ms
+ ✓ src/mqtt.test.ts > MQTT simulator transport > the publisher follows the scenario schedule published on the control topic 1896ms
+ ✓ src/mqtt.test.ts > MQTT simulator transport > the subscriber reconnects after the broker restarts (transport-level disconnection) 1416ms
+ ✓ src/replication.test.ts > replication > replicas converge on identical twin tables for any interleaving and delivery order 13677ms
+ ✓ src/replication.test.ts > replication > concurrent edits of one property keep the overridden value in history and flag the conflict 312ms
+ ✓ src/replication.test.ts > replication > retiring a referenced entity warns and hides its relationships without deleting them 203ms
+ ✓ src/telemetry.test.ts > ingest validation > requires the simulated flag, integer values and known streams 49ms
+ ✓ src/telemetry.test.ts > ingest validation > bounds batch size 49ms
+ ✓ src/telemetry.test.ts > telemetry store contract: memory > deduplicates, answers ranges and latest, prunes 10ms
+ ✓ src/telemetry.test.ts > telemetry store contract: memory > range equals a sorted filter of everything stored (property) 36ms
+ ✓ src/telemetry.test.ts > telemetry store contract: dexie (fake-indexeddb) > deduplicates, answers ranges and latest, prunes 131ms
+ ✓ src/telemetry.test.ts > telemetry store contract: dexie (fake-indexeddb) > range equals a sorted filter of everything stored (property) 304ms
+ ✓ src/telemetry.test.ts > deterministic simulator > is bit-identical across instances and equal between tick and range sampling 1208ms
+ ✓ src/telemetry.test.ts > deterministic simulator > different seeds give different noise; every reading is simulated and integer 57ms
+ ✓ src/telemetry.test.ts > deterministic simulator > a cancelled scenario stops at the cancellation tick 10ms
+ ✓ src/commands.test.ts > twin commands > validates against the kind schema 173ms
+ ✓ src/commands.test.ts > twin commands > rejects self-loops, unknown endpoints, duplicates and edits of retired entities 123ms
+ ✓ src/commands.test.ts > twin commands > state assertions need a reason and a future expiry 73ms
+ ✓ src/commands.test.ts > twin commands > field devices may record alerts and proposals but only operators decide triggers (approval gate) 273ms
+ ✓ src/graph.test.ts > impact analysis > matches the reference fixpoint on generated graphs (cycles and backups included) 364ms
+ ✓ src/replication.test.ts > replication > a rejection concurrent with an approval prevails (deny-overrides) 8473ms
+ ✓ src/graph.test.ts > impact analysis > every explanation path starts at a failed root and follows dependency edges 171ms
+ ✓ src/graph.test.ts > impact analysis > a working backup protects dependents; a failed backup does not 3ms
+ ✓ src/graph.test.ts > demo twin analytics > a transformer failure takes down both MCCs and the whole line; the UPS keeps the network board's loads up 2ms
+ ✓ src/graph.test.ts > demo twin analytics > upstream of a conveyor includes its drive, MCC and the power chain 3ms
+ ✓ src/graph.test.ts > demo twin analytics > finds the single points of failure: feed, switchgear, transformer, MCCs, sorter 8ms
+ ✓ src/rules.test.ts > threshold rule with hysteresis > never transitions while the signal stays inside the band (no flapping) 97ms
+ ✓ src/rules.test.ts > threshold rule with hysteresis > transitions alternate raise/clear, respect the hold time and are justified by the window average 64ms
+ ✓ src/rules.test.ts > threshold rule with hysteresis > an oscillating boundary signal produces at most one raise per sustained excursion 3ms
+ ✓ src/rules.test.ts > threshold rule with hysteresis > is deterministic and produces the same alert keys for the same input 34ms
+ ✓ src/rules.test.ts > threshold rule with hysteresis > supports below-direction rules (loss of power) 2ms
+ ✓ src/rules.test.ts > anomaly detectors > EWMA flags a spike after warm-up and settles; quiet noise does not trigger it 6ms
+ ✓ src/rules.test.ts > anomaly detectors > CUSUM detects a slow drift that never crosses a fixed threshold 4ms
+ ✓ src/rules.test.ts > anomaly detectors > CUSUM does not learn a stopped machine as its baseline (regression: outage during learning) 3ms
+ ✓ src/rules.test.ts > anomaly detectors > CUSUM is deterministic in integer arithmetic 93ms
+ ✓ src/replication.test.ts > alert deduplication across nodes > two nodes observing the same simulated streams record each alert once 23017ms
+ ✓ src/scenarios.test.ts > demo twin > defines the warehouse: zones, racks, conveyors, equipment, electrical, sensors, access points 34ms
+ ✓ src/scenarios.test.ts > demo twin > normal operation for 30 simulated minutes raises no alerts 53196ms
+ ✓ src/replication.test.ts > historical reconstruction > alerts are open at T exactly when raisedAt ≤ T < clearedAt, and positions follow placements 24006ms
+ ✓ src/scenarios.test.ts > fault scenarios > abnormal temperature: HVAC-01 stops, storage zone sensors raise warnings then criticals, then clear 37705ms
+ ✓ src/scenarios.test.ts > fault scenarios > equipment degradation: CUSUM detects drift before thresholds, then vibration critical, then the drive trips 27417ms
+ ✓ src/scenarios.test.ts > fault scenarios > device disconnection: GW-02 goes silent, delivered streams go stale, states become unknown, then recover 7135ms
+ ✓ src/scenarios.test.ts > fault scenarios > recoverable failure: MCC-A trips, dependents are impacted, one root-cause proposal, everything clears 10259ms
+
+ Test Files  7 passed (7)
+      Tests  44 passed (44)
+   Start at  00:59:50
+   Duration  141.20s (tests 94%, import 6%)
+
+prune: Removed types... Accessor (291)
+prune: Removed types... Accessor (194)
+asset check passed: 26 models, 5548 triangles, 123436 bytes (unoptimized 403976), sha256 6dfd7abf7d2e0242ae1ce9caefdfac51a3c850ddedeaef4a524af9e943e9a370
+$ eslint .
+$ tsc -p tsconfig.json
+$ node src/build.ts --check
+
+[exit 0] [200.3s] [done]

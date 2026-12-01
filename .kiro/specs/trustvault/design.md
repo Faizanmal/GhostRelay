@@ -27,6 +27,9 @@ Tables in `docs/architecture/05` §1–2. Migrations under `packages/trustvault/
 ## Testing
 Property tests P-TAMP-1..4, P-AUTHZ-1,3,7,8,9, P-IDEM-1, P-REPL-1, P-SYS-2 (crash). Security tests ST-ID-*, ST-LED-*, ST-CLK-*, ST-EVI-1. Perf benchmark for append and verify.
 
+## Evidence and key lifecycle (2026-11-18, ADR 0026)
+Implemented in `packages/trustvault` on top of the kernel (no `packages/crypto`; the kernel codec wraps @noble). Modules: `merkle` (RFC 6962), `audit` (chain audit, checkpoints, consistency), `store` (content-addressed), `manifest`/`package` (signed manifests, witness paths), `trust`/`verify` (offline verifier, four states), `bundle` (XChaCha20-Poly1305, scrypt or X25519), `keys`/`rotation-cert` (keyfiles, rotation, replacement), `custody`, `devices` (inspection, reconciliation), `alerts`, `cli-core`. Normative formats: `docs/security/trustvault-crypto-spec.md`. Lifecycle and recovery: `docs/security/key-lifecycle.md`.
+
 ## Status labels
 All `UNIMPLEMENTED` until tests pass. Key custody via OS keystore starts `EXPERIMENTAL` or stays `UNIMPLEMENTED`.
 

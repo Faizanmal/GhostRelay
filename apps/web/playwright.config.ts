@@ -6,6 +6,8 @@ const reuse = !process.env["CI"];
 
 export default defineConfig({
   testDir: "./e2e",
+  // TwinForge journeys are slow and need no API: they run through playwright.twin.config.ts (`pnpm e2e:twin`).
+  testIgnore: /(twin|flows|verify|mind).*\.spec\.ts$/,
   fullyParallel: true,
   forbidOnly: Boolean(process.env["CI"]),
   retries: process.env["CI"] ? 1 : 0,

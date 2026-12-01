@@ -1,0 +1,25 @@
+{
+  "name": "@ghostrelay/twin-assets",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TwinForge 3D asset pipeline: original procedural warehouse models, optimized to GLB with glTF-Transform and meshoptimizer (ADR 0024)",
+  "license": "MIT",
+  "scripts": {
+    "build:assets": "node src/build.ts",
+    "check:assets": "node src/build.ts --check",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node src/build.ts --check"
+  },
+  "devDependencies": {
+    "@ghostrelay/config": "workspace:*",
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "meshoptimizer": "1.3.0",
+    "typescript": "catalog:"
+  }
+}

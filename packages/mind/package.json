@@ -1,0 +1,33 @@
+{
+  "name": "@ghostrelay/mind",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GhostMind: bounded LangGraph multi-agent investigation and recovery planning over the Ghost Kernel ledger, with deterministic authorization and human approval (ADR 0027)",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./dexie": "./src/dexie.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ghostrelay/kernel": "workspace:*",
+    "@langchain/core": "1.4.2",
+    "@langchain/langgraph": "1.7.5",
+    "@noble/hashes": "2.4.0",
+    "dexie": "4.4.7",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ghostrelay/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

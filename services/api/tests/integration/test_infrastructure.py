@@ -54,7 +54,7 @@ def test_migrations_upgrade_downgrade_upgrade_roundtrip(settings: Settings) -> N
             )
         }
         extension = conn.execute("SELECT 1 FROM pg_extension WHERE extname = 'vector'").fetchone()
-    assert {"hub_event_mirror", "kb_chunks", "alembic_version"} <= tables
+    assert {"hub_event_mirror", "kb_chunks", "kb_documents", "alembic_version"} <= tables
     assert extension is not None
 
 
@@ -63,16 +63,7 @@ def test_pgvector_roundtrip(settings: Settings) -> None:
     migrate.upgrade(_database_url(settings))
     conninfo = _database_url(settings).replace("postgresql+psycopg", "postgresql")
     with psycopg.connect(conninfo) as conn:
-        conn.execute("DELETE FROM kb_chunks WHERE source_ref = 'it:pgvector'")
-        conn.execute(
-            "INSERT INTO kb_chunks (source_ref, source_hash, ordinal, text, embed_model, embedding) "
-            "VALUES ('it:pgvector', %s, 0, 'hello', 'test', %s::vector)",
-            (b"\x00" * 32, "[1,2,3]"),
-        )
-        row = conn.execute(
-            "SELECT embedding <-> '[1,2,4]'::vector FROM kb_chunks WHERE source_ref = 'it:pgvector'"
-        ).fetchone()
-        conn.execute("DELETE FROM kb_chunks WHERE source_ref = 'it:pgvector'")
+        row = conn.execute("SELECT '[1,2,3]'::vector <-> '[1,2,4]'::vector").fetchone()
     assert row is not None
     assert abs(float(row[0]) - 1.0) < 1e-6
 

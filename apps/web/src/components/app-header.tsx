@@ -30,6 +30,9 @@ export function AppHeader() {
             <Link href="/workspaces" className="hover:underline">
               Workspaces
             </Link>
+            <Link href="/knowledge" className="hover:underline">
+              Knowledge
+            </Link>
             <Link href="/account/sessions" className="hover:underline">
               Sessions
             </Link>

@@ -24,6 +24,9 @@ def _build_parser() -> argparse.ArgumentParser:
     sub.add_parser("init-infra", help="create S3 bucket and NATS stream if missing")
     openapi = sub.add_parser("openapi", help="write the OpenAPI document")
     openapi.add_argument("output", type=Path)
+    worker = sub.add_parser("kb-worker", help="run the Knowledge Hub ingestion worker")
+    worker.add_argument("--once", action="store_true", help="process the queue once and exit")
+    worker.add_argument("--interval", type=float, default=5.0, help="seconds between idle polls")
     sub.add_parser("check-config", help="validate configuration and print a non-secret summary")
     return parser
 
@@ -71,6 +74,12 @@ def main(argv: list[str] | None = None) -> int:
             json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
         return 0
+    if args.command == "kb-worker":
+        from ghostrelay_api.identity.db import make_engine
+        from ghostrelay_api.knowledge.worker import run_worker
+
+        url = _require_database(settings.database_url)
+        return run_worker(settings, make_engine(url), once=args.once, interval=args.interval)
     if args.command == "init-infra":
         from ghostrelay_api.infra_init import init_infrastructure
 

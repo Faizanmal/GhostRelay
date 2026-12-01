@@ -1,0 +1,42 @@
+{
+  "name": "@ghostrelay/twinforge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TwinForge: digital twin entity graph, deterministic telemetry simulator, rules, anomaly detection, impact analysis and history on the Ghost Kernel (ADR 0024)",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./mqtt": "./src/mqtt.ts",
+    "./dexie": "./src/dexie-store.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "build": "vite build --config vite.cli.config.ts",
+    "sim": "node dist/twin-sim.mjs",
+    "broker": "node dist/twin-broker.mjs",
+    "bench": "vitest run --config bench/vitest.config.ts"
+  },
+  "dependencies": {
+    "@ghostrelay/kernel": "workspace:*",
+    "@noble/hashes": "2.4.0",
+    "dexie": "4.4.7",
+    "mqtt": "5.16.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ghostrelay/config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/ws": "8.18.2",
+    "aedes": "1.2.0",
+    "eslint": "catalog:",
+    "fake-indexeddb": "6.2.8",
+    "fast-check": "catalog:",
+    "typescript": "catalog:",
+    "vite": "8.3.8",
+    "vitest": "catalog:",
+    "ws": "8.23.0"
+  }
+}

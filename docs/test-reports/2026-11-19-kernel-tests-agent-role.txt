@@ -1,0 +1,54 @@
+﻿# Ghost Kernel test suite after the agent role (raw vitest output)
+# Date: 2026-11-19 (UTC). Command: pnpm --filter @ghostrelay/kernel exec vitest run --reporter=verbose
+
+
+ RUN  v5.1.0 J:/Hackathons/Devpost/kiroween/packages/kernel
+
+ Γ£ô src/agent-role.test.ts > agent role > cannot be combined with another role at admission 30ms
+ Γ£ô src/agent-role.test.ts > agent role > cannot emit operational, identity or approval-bearing built-in events 52ms
+ Γ£ô src/kernel.test.ts > authorization in the causal past > accepts admitted members and quarantines strangers, wrong actors and insufficient roles 157ms
+ Γ£ô src/persistence.test.ts > persistence contract: memory > survives reopen with identical ledger and projections, and serves indexed queries 147ms
+ Γ£ô src/envelope.test.ts > canonical serialization > sorts keys by UTF-16 code units like RFC 8785 ┬º3.2.3 3ms
+ Γ£ô src/envelope.test.ts > canonical serialization > rejects floats and non-safe integers in signed data 2ms
+ Γ£ô src/envelope.test.ts > canonical serialization > is independent of key insertion order (property) 17ms
+ Γ£ô src/envelope.test.ts > event envelope > derives the id from the canonical header and verifies 41ms
+ Γ£ô src/envelope.test.ts > event envelope > rejects unknown header fields, unsorted deps and prev/seq mismatch 4ms
+ Γ£ô src/envelope.test.ts > event envelope > rejects a float hidden in the payload 6ms
+ Γ£ô src/envelope.test.ts > event envelope > detects any modification of header, signature or payload (P-TAMP-1, property) 147ms
+ Γ£ô src/persistence.test.ts > persistence contract: memory > refuses writes to stores through a non-owner 22ms
+ Γ£ô src/persistence.test.ts > persistence contract: memory > commits atomically: a batch that violates append-only leaves nothing behind 23ms
+ Γ£ô src/kernel.test.ts > authorization in the causal past > lets field staff lock an asset out but only operators restore it 65ms
+ Γ£ô src/kernel.test.ts > authorization in the causal past > only owners admit owners 20ms
+ Γ£ô src/kernel.test.ts > chain, dependencies and lamport > buffers out-of-order events and releases them when dependencies arrive 57ms
+ Γ£ô src/persistence.test.ts > persistence contract: dexie > survives reopen with identical ledger and projections, and serves indexed queries 125ms
+ Γ£ô src/persistence.test.ts > persistence contract: dexie > refuses writes to stores through a non-owner 23ms
+ Γ£ô src/persistence.test.ts > persistence contract: dexie > commits atomically: a batch that violates append-only leaves nothing behind 28ms
+ Γ£ô src/kernel.test.ts > chain, dependencies and lamport > rejects an inflated lamport timestamp (no sorting last by fiat) 84ms
+ Γ£ô src/kernel.test.ts > chain, dependencies and lamport > detects equivocation and marks the device's later events suspect (P-TAMP-3) 66ms
+ Γ£ô src/persistence.test.ts > recovery after interrupted writes > completes a local write interrupted between reservation and commit, exactly once, with the same id 55ms
+ Γ£ô src/persistence.test.ts > recovery after interrupted writes > keeps the reservation when the device key is unavailable, and refuses new local writes 34ms
+ Γ£ô src/persistence.test.ts > recovery after interrupted writes > rolls memory back to storage when an ingest commit fails 34ms
+ Γ£ô src/envelope.test.ts > verifiers > noble strict and WebCrypto agree on honest and tampered signatures (property) 359ms
+ Γ£ô src/kernel.test.ts > chain, dependencies and lamport > treats duplicates and foreign-workspace events correctly 69ms
+ Γ£ô src/kernel.test.ts > revocation: deny-overrides and suspicion > events concurrent with a removal become SUSPECT; events after it are INVALID 68ms
+ Γ£ô src/persistence.test.ts > recovery after interrupted writes > refuses to open when a stored event was modified (IntegrityError) 32ms
+ Γ£ô src/persistence.test.ts > recovery after interrupted writes > rebuilds read models when the snapshot or read-model cursor does not match the ledger 62ms
+ Γ£ô src/persistence.test.ts > recovery after interrupted writes > an aborted Dexie transaction persists nothing (IndexedDB transaction semantics, via fake-indexeddb) 26ms
+ Γ£ô src/kernel.test.ts > revocation: deny-overrides and suspicion > a removal that arrives late rewinds projections that already used the device's events 58ms
+ Γ£ô src/kernel.test.ts > schema validation and event migrations > upcasts task.created v1 payloads to v2 at read time without rewriting the event (P-REPL-5) 54ms
+ Γ£ô src/kernel.test.ts > schema validation and event migrations > quarantines invalid payloads and stores unknown future types without projecting them 42ms
+ Γ£ô src/kernel.test.ts > no last-write-wins for operational decisions > concurrent asset status decisions resolve to the most restrictive and flag a conflict 52ms
+ Γ£ô src/kernel.test.ts > no last-write-wins for operational decisions > concurrent inspection results become disputed and block close-out 100ms
+ Γ£ô src/kernel.test.ts > no last-write-wins for operational decisions > concurrent assignments are kept as a conflict, and stale transitions are rejected, not applied 83ms
+ Γ£ô src/kernel.test.ts > helpers > event ids are content addresses 2ms
+ Γ£ô src/docs.test.ts > collaborative documents (Automerge behind signed envelopes) > three editors converge for any delivery order with duplicates (P-CONV-2, property) 1181ms
+ Γ£ô src/docs.test.ts > collaborative documents (Automerge behind signed envelopes) > rejects tampered envelopes, unbound actors and non-editors before Automerge sees them (P-AUTHZ-5, P-TAMP-5) 151ms
+ Γ£ô src/docs.test.ts > collaborative documents (Automerge behind signed envelopes) > holds changes whose ledger authority has not arrived, then applies them 121ms
+ Γ£ô src/properties.test.ts > kernel properties > replicas converge after partitions; any delivery order with duplicates gives the same state; replay is deterministic 7072ms
+ Γ£ô src/properties.test.ts > kernel properties > a device removed during a partition: its concurrent events are SUSPECT everywhere and never projected (P-AUTHZ-2/3) 1949ms
+
+ Test Files  6 passed (6)
+      Tests  42 passed (42)
+   Start at  11:42:14
+   Duration  9.95s (tests 77%, import 17%, transform 5%)
+

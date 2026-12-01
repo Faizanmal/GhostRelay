@@ -1,0 +1,39 @@
+
+Running 2 tests using 2 workers
+
+  ok 2 [chromium] › e2e\knowledge.spec.ts:120:1 › the knowledge screens fit a phone (2.5s)
+  x  1 [chromium] › e2e\knowledge.spec.ts:53:1 › upload, grounded answers, versions, hostile documents, offline collections and deletion (2.0m)
+
+
+  1) [chromium] › e2e\knowledge.spec.ts:53:1 › upload, grounded answers, versions, hostile documents, offline collections and deletion 
+
+    Test timeout of 120000ms exceeded.
+
+    Error: locator.fill: Test timeout of 120000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Collection', { exact: true })
+
+
+      36 |   await page.getByTestId("kb-file").setInputFiles({ name, mimeType: "text/markdown", buffer: Buffer.from(body) });
+      37 |   await page.getByLabel("Title", { exact: true }).fill(title);
+    > 38 |   await page.getByLabel("Collection", { exact: true }).fill(collection);
+         |                                                        ^
+      39 |   await page.getByRole("button", { name: "Upload and index" }).click();
+      40 | }
+      41 |
+        at upload (J:\Hackathons\Devpost\kiroween\apps\web\e2e\knowledge.spec.ts:38:56)
+        at J:\Hackathons\Devpost\kiroween\apps\web\e2e\knowledge.spec.ts:60:3
+
+    Error Context: test-results\knowledge-upload-grounded--0327b-ne-collections-and-deletion-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\knowledge-upload-grounded--0327b-ne-collections-and-deletion-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\knowledge-upload-grounded--0327b-ne-collections-and-deletion-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\knowledge.spec.ts:53:1 › upload, grounded answers, versions, hostile documents, offline collections and deletion 
+  1 passed (2.6m)

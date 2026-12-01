@@ -1,5 +1,69 @@
 # Verification Report
 
+## GhostMind (ADR 0027), 2026-11-19
+
+Same machine (Xeon W-2133, Windows, Node 26.13.1, pnpm 11.18.0, Playwright Chromium). **All models are scripted test doubles; no real LLM was run.** Raw output:
+
+- [`2026-11-19-ghostmind-tests.txt`](../test-reports/2026-11-19-ghostmind-tests.txt): vitest 33/33 (workflow, failure modes, providers, properties).
+- [`2026-11-19-kernel-tests-agent-role.txt`](../test-reports/2026-11-19-kernel-tests-agent-role.txt): kernel 42/42 including the exclusive `agent` role.
+- [`2026-11-19-ghostmind-e2e.txt`](../test-reports/2026-11-19-ghostmind-e2e.txt): browser journey, passed on run 3. Run 1 found that LangGraph's `interrupt()` does not work in browsers (fixed with a static breakpoint, C-49); run 2 failed on a test selector.
+- [`2026-11-19-local-first-e2e.txt`](../test-reports/2026-11-19-local-first-e2e.txt): all local-first journeys 10/10 after the change.
+- [`2026-11-19-ghostmind-security-scans.txt`](../test-reports/2026-11-19-ghostmind-security-scans.txt): audit (pre-existing moderate minimatch advisory in lint tooling), licenses, gitleaks clean.
+
+Repository check: [`2026-11-19T06-21-04-verify.md`](../test-reports/2026-11-19T06-21-04-verify.md) (`pnpm verify`): **all steps PASS**. The run before it, [`2026-11-19T06-17-04-verify.md`](../test-reports/2026-11-19T06-17-04-verify.md), failed the format check on four files (three test files and `pnpm-workspace.yaml`, which pnpm edited to add the release-age exclusion); they were formatted and the full check re-run. As before, `uv` was put on PATH for the process (`%USERPROFILE%\.local\bin`).
+
+Evidence lost: re-running the local-first suite overwrote `2026-11-18-twinforge-perf.json`, `2026-11-18-twinforge-perf-view.png` and `2026-11-18-twinforge-3d-overview.png` (fixed file names in the specs). They now hold 2026-11-19 data and were renamed `2026-11-19-*`; the specs write dated names. The 2026-11-18 values quoted below (13–15 fps) have no raw file anymore; the 2026-11-19 re-run measured 12.9–15.6 fps with the same 563 instances and 63,674 triangles.
+
+Gate: `docs/phase-gates/ghostmind-gate.md`. Not verified: any real model (local or cloud), browsers other than Chromium, a Node host.
+
+---
+
+## TrustVault evidence and key lifecycle (ADR 0026), 2026-11-18
+
+Same machine (Xeon W-2133, Windows, Node 26.13.1, pnpm 11.18.0, Playwright Chromium). Raw output:
+
+- [`2026-11-18-trustvault-tests.txt`](../test-reports/2026-11-18-trustvault-tests.txt): vitest 40/40 in 7 files. Properties at 1000 runs (event tamper, package mutation, Merkle inclusion), 100 runs (ciphertext bit flip).
+- [`2026-11-18-trustvault-verify-e2e.txt`](../test-reports/2026-11-18-trustvault-verify-e2e.txt): `/verify` journey, 3/3 on run 2. Run 1 failed on a test selector that also matched Next's route announcer; kept in the file.
+- [`2026-11-18-trustvault-cli-smoke.txt`](../test-reports/2026-11-18-trustvault-cli-smoke.txt): bundled CLI on real files.
+- [`2026-11-18-trustvault-security-scans.txt`](../test-reports/2026-11-18-trustvault-security-scans.txt): `pnpm audit` (1 moderate, dev tooling under `apps/web`, not in TrustVault's tree), gitleaks 8.30.1 (history clean; 2 false positives on a comment fixed by rewording), production licenses (MIT).
+
+Repository check: [`2026-11-18T20-58-07-verify.md`](../test-reports/2026-11-18T20-58-07-verify.md) (`pnpm verify`): **all steps PASS**, including the hub e2e suite (14/14). Its lint, typecheck, unit-test and build steps replayed the Turborepo cache from the run before. That earlier run, [`2026-11-18T20-56-22-verify.md`](../test-reports/2026-11-18T20-56-22-verify.md), executed them for real and they passed, but it failed `contracts:check` and e2e because `uv` (installed in `%USERPROFILE%\.local\bin`) was not on the tool shell's PATH. The passing run prepended that directory for the process only.
+
+Gate and limits: `docs/phase-gates/trustvault-security-gate.md`. Not verified: browsers other than Chromium, hardware-backed keys (none implemented), checkpoint exchange between peers (not implemented), Command Center screens for devices and alerts (not implemented).
+
+---
+
+## TwinForge (ADR 0024) and FlowEngine (ADR 0025) in the browser, 2026-11-18
+
+Machine: Intel Xeon W-2133 (12 threads), 31.7 GB RAM, Windows, Node 26.13.1, pnpm 11.18.0, Playwright Chromium 159 headless (WebGL through SwiftShader, a CPU rasterizer). Raw output:
+
+- [`2026-11-18-local-first-e2e.txt`](../test-reports/2026-11-18-local-first-e2e.txt): Playwright, 5/5 passed on a fresh `next build` (`pnpm --filter @ghostrelay/web e2e:twin`).
+- [`2026-11-18-flowengine-tests.txt`](../test-reports/2026-11-18-flowengine-tests.txt): FlowEngine lint, typecheck, vitest 25/25 (adds `schedule.test.ts`).
+- [`2026-11-18-twinforge-e2e.txt`](../test-reports/2026-11-18-twinforge-e2e.txt), [`2026-11-19-twinforge-perf.json`](../test-reports/2026-11-19-twinforge-perf.json) and the screenshot [`2026-11-19-twinforge-3d-overview.png`](../test-reports/2026-11-19-twinforge-3d-overview.png) (re-run on 2026-11-19; the 2026-11-18 perf JSON and screenshots were overwritten by that re-run because the specs used fixed file names, and are lost; the 2026-11-18 run measured 13–15 fps), and two earlier failing runs kept as found (`*-before-removechild-fix.txt`, `*-first-journey-run.txt`).
+
+| Requirement | Result | Evidence |
+| --- | --- | --- |
+| TwinForge: demo warehouse, real canvas click selects equipment, inspector with SIMULATED badge, live readings and chart, heatmap and dependency layers | PASS | `twin.spec.ts` |
+| TwinForge: SIMULATED fault → alerts → trigger proposal → human approval → exactly one FieldOps work order, still one after reload | PASS | `twin.spec.ts` |
+| TwinForge: historical reconstruction is read-only (editor disabled, banner), returns to live | PASS | `twin.spec.ts` |
+| TwinForge: 2D plan selection, 2D drag edit recorded in history, relationship added, switch back to 3D keeps selection; WebGL-unavailable fallback (`?nowebgl`) | PASS | `twin.spec.ts` |
+| TwinForge: keeps simulating and recording with no internet path; ledger and telemetry persist across reload | PASS | `twin.spec.ts` (all non-loopback hosts aborted) |
+| TwinForge rendering performance | Measured, no target asserted | `twin-perf.spec.ts`: 563 instances, 63,674 triangles, ~113 draw calls, 13–15 fps on SwiftShader. Asserts only structure (instances > 100, triangles > the kit, draw calls < 300) |
+| FlowEngine: equipment anomaly template validated, locality shown, TEST run with simulated connectors, published (v1) and enabled | PASS | `flows.spec.ts` |
+| FlowEngine: started by a SIMULATED TwinForge alert; inspection task and incident created through FieldOps with the browser offline; approval previews the AI inputs; cloud AI step durably deferred (`cloud-unavailable`), no call while offline; one call with a 64-hex idempotency key on reconnect; run completes; reload repeats no effect | PASS | `flows.spec.ts`. The AI endpoint is a TEST DOUBLE (Playwright route); no model was called |
+| FlowEngine editor: live validation (unreachable, allowlist), handle-drag connect, approval dominance refuses an unguarded HTTP node, publish disabled | PASS | `flows.spec.ts` |
+| FlowEngine schedule trigger: once per slot, publisher only, no backfill after a stopped period | PASS | `schedule.test.ts` (30-run property) |
+
+Defects found by these runs and fixed: GLB dequantization transform dropped in the 3D scene (every model drawn as a unit box); React DOM `removeChild` error when switching 3D→2D; interrupted demo seeding left a configured but incomplete twin; Playwright reused a stale server after a rebuild (`ChunkLoadError`).
+
+Repository check: [`2026-11-18T18-19-11-verify.md`](../test-reports/2026-11-18T18-19-11-verify.md) (`pnpm verify`, full): **all steps PASS** — format, lint, typecheck, unit tests, build, contracts up to date, compose config, and the hub e2e suite (Playwright 14/14 with the FastAPI server on PGlite: health, identity, FieldOps, RelayNet). The API in that e2e run was started fresh on CPython 3.14.10. Lint/typecheck/unit-test steps were Turborepo cache replays for packages whose inputs did not change, including the Python API's ruff, mypy and pytest.
+
+Earlier runs on this machine, kept as found: [`2026-11-18T17-48-32-verify.md`](../test-reports/2026-11-18T17-48-32-verify.md) (contracts FAIL: `uv` not installed) and [`2026-11-18T18-11-01-verify.md`](../test-reports/2026-11-18T18-11-01-verify.md) (format FAIL: the copied venv had been renamed inside the repo). Fix: uv 0.13.9, CPython 3.14.10, fresh `services/api/.venv`, copied venv moved out of the repo (`docs/blockers.md`).
+
+Not verified: 3D gizmo drag, the FlowEngine dead-letter panel in the browser (engine tests only), a real AI model or HTTP service, GPU rendering, browsers other than Chromium, multi-device sync of twin and workflow events in the browser.
+
+---
+
 ## FieldOps (ADR 0023), TrustVault services, RelayNet file sync, 2026-11-14
 
 Same machine. Raw output:

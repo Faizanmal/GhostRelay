@@ -5,7 +5,12 @@
 import type { z } from "zod";
 import type { Payload } from "./envelope";
 
-export const ROLES = ["owner", "admin", "operator", "field", "viewer", "auditor"] as const;
+/**
+ * `agent` is the role of AI agent principals (GhostMind, ADR 0027). It is exclusive (an admission that grants it
+ * grants nothing else) and no built-in event lists it, so an agent device can only emit event types that name
+ * `agent` explicitly. It can never approve, admit or remove devices, or write operational records.
+ */
+export const ROLES = ["owner", "admin", "operator", "field", "viewer", "auditor", "agent"] as const;
 export type Role = (typeof ROLES)[number];
 
 export interface EventDefinition {

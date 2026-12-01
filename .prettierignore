@@ -16,3 +16,6 @@ docs/test-reports
 docs/**/*.md
 .kiro/**/*.md
 *.md
+
+# Generated asset manifest (byte-compared by twin-assets check:assets)
+apps/web/public/twin/models/

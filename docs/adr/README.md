@@ -27,5 +27,10 @@ Format: Context, Decision, Alternatives considered, Consequences, Validation. St
 | [0021](0021-ghost-kernel-browser-runtime.md) | Ghost Kernel browser runtime: IndexedDB/Dexie, Lamport order, no-LWW conflict policy | Accepted. Amends 0003, 0008, 0009 |
 | [0020](0020-identity-tenancy-and-device-trust.md) | Identity, tenancy and device trust on the hub (RLS, cookie sessions, Ed25519 devices, offline grants) | Accepted. Amends 0007 |
 | [0023](0023-fieldops-daily-operations.md) | FieldOps daily operations on the Ghost Kernel (registry v3/v2, single projector, no-LWW decisions, deferred evidence files) | Accepted |
+| [0024](0024-twinforge-3d-twin-and-simulated-telemetry.md) | TwinForge 3D twin, entity schema, deterministic simulated telemetry over MQTT | Accepted. Refines 0013 |
+| [0025](0025-flowengine-local-first-workflows.md) | FlowEngine graph schema v1, IR, connector idempotency, durable queues | Accepted. Refines 0011 |
+| [0026](0026-trustvault-evidence-and-key-lifecycle.md) | TrustVault evidence verification, Merkle audit checkpoints, encrypted bundles, key lifecycle, alerts | Accepted. Extends 0006, 0007, 0017, 0021. Resolves S-04 |
+| [0027](0027-ghostmind-langgraph-agents.md) | GhostMind on LangGraph.js: seven agents, deterministic authorization (agent role), approval breakpoint, gated cloud and local providers | Accepted. Amends 0012 |
+| [0028](0028-knowledge-hub.md) | Knowledge Hub: PostgreSQL full-text + pgvector hybrid retrieval, grounded answers, signed offline collections | Accepted. Amends the knowledge-hub spec, refines 0002, 0019, 0020, 0027 |
 
 Template: copy any ADR and edit.

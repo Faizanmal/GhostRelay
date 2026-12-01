@@ -1,0 +1,30 @@
+# ADR 0026 — TrustVault: evidence verification, audit checkpoints, encrypted bundles, key lifecycle
+
+Status: Accepted (2026-11-18). Extends ADR 0006 (crypto and canonical encoding), ADR 0007 (identity and revocation), ADR 0017 (key custody) and ADR 0021 (kernel envelope). Resolves spike S-04 (Merkle library choice).
+
+## Context
+
+The kernel already signs and verifies every ledger event (ADR 0021) and TrustVault had verified histories and signed evidence packs. Missing: tamper-evident checkpoints, content-addressed evidence storage, encrypted portable bundles, a verifier that a third party can run offline and that distinguishes *intact but untrusted* from *forged*, chain of custody, key rotation, revocation reconciliation after a partition, and security alerts.
+
+## Decision
+
+1. **Canonical encoding and identifiers.** Unchanged from ADR 0006/0021: RFC 8785 for the safe-integer subset, SHA-256 hex ids, Ed25519 strict verification (`zip215: false`). Key id (`kid`) = base64url raw Ed25519 public key (identical to the kernel device id). Display fingerprint = first 16 bytes of SHA-256(public key) in hex groups. Every signature is domain separated with a NUL-terminated tag (`docs/security/trustvault-crypto-spec.md` §3).
+2. **Audit checkpoints.** A checkpoint signs `{ws, size, root, frontier, createdBy, createdAt}` where `root` is an RFC 6962 Merkle tree hash over the sorted raw ids of every event in the cut defined by the per-device frontier. Sorting by id (not linearization) keeps the root stable under late arrivals (design review C-03). Inclusion proofs follow RFC 9162 §2.1.3. Consistency between two checkpoints is checked by walking each device chain from the newer head to the older head (`prev` links), which detects truncation and rewrites. **S-04 outcome:** the RFC 6962 tree hash and audit path (about 90 lines) are implemented over `@noble/hashes` SHA-256 instead of adding a Merkle dependency. No npm Merkle library was evaluated in this change. Conformance is pinned by the Certificate Transparency reference vectors (8 leaves, roots for sizes 1..8) and a 1000-run property test. This is a hash-tree construction specified by an RFC, not a new primitive (AGENTS.md rule 4). Revisit if an audited library with RFC 6962 domain separation becomes available.
+3. **Content-addressed evidence.** Files are stored under SHA-256 of their bytes. Reads re-hash and refuse to serve mismatching bytes; `audit()` re-hashes everything. Backends: memory, file (atomic temp + rename, owner-only modes). The ledger records hashes; bytes travel separately (ADR 0023 deferred files).
+4. **Manifests and packages.** A manifest lists subject, items (hash, size, MIME, name), sorted event ids with their Merkle root, the checkpoint root, and the creator's claimed anchors; `manifestId` = SHA-256 of the canonical body, signed by the creator. A package carries the manifest, the events (selected, trust chain, custody records, witness paths for removed authors), the checkpoint and inclusion proofs.
+5. **Verifier states.** `valid`, `invalid`, `unknown-trust`, `revoked-device` per event, file, manifest and checkpoint signer; overall = worst. Trust anchors are pinned by the verifier; without them the result is capped at `unknown-trust`. An event of a removed device is `revoked-device` unless it is provably in the removal's causal past within the package (witness path). Missing file bytes count as `unknown-trust`. Role permissions are not re-evaluated offline (the ledger enforces AuthCausal on ingest).
+6. **Encrypted bundles.** XChaCha20-Poly1305 (`@noble/ciphers`), header authenticated as AAD. Keys: scrypt (N = 2^17, r = 8, p = 1 default; header values bounded to logN 14..20, r ≤ 8, p = 1) or X25519 ephemeral-static + HKDF-SHA256. Considered: age (no maintained pure-JS implementation we could pin and audit in time), libsodium.js (a second crypto stack beside noble), WebCrypto AES-GCM (no XChaCha, 96-bit random nonces). Argon2id is used on the hub (ADR 0020) but has no audited pure-JS implementation in our stack for browsers; scrypt is in `@noble/hashes`.
+7. **Key lifecycle.** Keyfiles: seed sealed with XChaCha20-Poly1305 under scrypt, header (kid, ws, actor, KDF, nonce) as AAD. Rotation: both keys sign a statement binding workspace, actor and nonce; the admin appends `workspace.device.admitted` (new), `trust.key.rotated` (certificate, checked by every replica's `allow` hook) and `workspace.device.removed` (old). Lost or compromised device: remove, then admit a replacement. Trust anchors cannot be rotated or removed (ADR 0021); re-anchoring is a new workspace.
+8. **Custody and alerts.** Custody steps are `evidence.custody.recorded` events per file; breaks are computed on read. Alerts are `security.alert.raised` with a deterministic id (hash of kind and subject) so independent scans converge; acknowledgements are `security.alert.acknowledged`. Alerts never act automatically.
+9. **Verification interface.** Library (`verifyEvidencePackage`), CLI (`trustvault verify`, secrets from named environment variables only) and a browser page (`/verify`) that runs entirely client-side.
+
+## Versions (npm registry, 2026-11-14; installed and exercised 2026-11-18)
+
+`@noble/ciphers` 2.4.0, `@noble/curves` 2.4.0, `@noble/hashes` 2.4.0 (MIT, already in the stack via kernel and RelayNet), `zod` catalog 4.6.x, `vite` 8.3.8 (dev, CLI bundle). Sources: https://www.npmjs.com/package/@noble/ciphers, https://www.npmjs.com/package/@noble/hashes. RFC 6962 https://www.rfc-editor.org/rfc/rfc6962, RFC 9162 https://www.rfc-editor.org/rfc/rfc9162 (§2.1.3 inclusion verification).
+
+## Consequences
+
+- Packages grow with the trust chain and witness paths; a package can hold at most 20,000 events.
+- The offline verifier proves attribution and integrity, not authorization and not factual accuracy.
+- Software keys (keyfiles, browser fallback keys) are not hardware-backed. Hardware-backed custody is recorded as a recommendation in `docs/blockers.md`.
+- Limitations are listed in `docs/architecture/12-limitations.md` §6 and the gate file `docs/phase-gates/trustvault-security-gate.md`.

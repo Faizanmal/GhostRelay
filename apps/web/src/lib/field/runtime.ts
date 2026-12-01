@@ -13,6 +13,10 @@ import {
   type Signer,
 } from "@ghostrelay/kernel/core";
 import { fieldOpsProjectors, fieldOpsRegistry, type FieldOpsContext } from "@ghostrelay/fieldops";
+import { TWIN_EVENTS, twinProjector } from "@ghostrelay/twinforge";
+import { FLOW_EVENTS, flowProjector } from "@ghostrelay/flowengine";
+import { MIND_EVENTS } from "@ghostrelay/mind";
+import { liveProjectors, replayRegistry } from "@/lib/timemachine/composition";
 import {
   DexieBlobStore,
   LocalStorageCursorStore,
@@ -98,9 +102,11 @@ export function openRuntime(meta: LocalWorkspace): Promise<Runtime> {
         anchors: meta.anchors,
         signer,
         actor: meta.actor,
-        // FieldOps events and projections (ADR 0023). A changed projector set rebuilds read models on open.
-        registry: fieldOpsRegistry(),
-        projectors: fieldOpsProjectors(),
+        // FieldOps (ADR 0023) and TwinForge (ADR 0024) events and projections on one ledger. A changed
+        // projector set rebuilds read models on open.
+        registry: replayRegistry(),
+        // Includes the session read model (tm_sessions); replays do not fold it (composition.ts).
+        projectors: liveProjectors(),
       });
       const files = new DexieBlobStore(`gr-blobs-${meta.ws}`);
       const node = await SyncNode.create({

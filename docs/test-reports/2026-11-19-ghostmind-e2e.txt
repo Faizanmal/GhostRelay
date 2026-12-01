@@ -1,0 +1,99 @@
+# GhostMind browser journey (raw Playwright output)
+# Date: 2026-11-19 (UTC). Command (apps/web, after pnpm build): pnpm exec playwright test --config playwright.twin.config.ts mind.spec.ts --reporter=list
+# Chromium (Playwright 1.65.1), production Next build, Node v26.13.1, Windows. Model = TEST DOUBLE (Playwright route on 127.0.0.1:11434). Telemetry SIMULATED.
+
+## Run 1 (failed: real defect. LangGraph interrupt() needs AsyncLocalStorage, absent in browsers: 'Called interrupt() outside the context of a graph'. Fixed by a static interruptBefore breakpoint)
+
+Running 1 test using 1 worker
+
+  x  1 [chromium] ΓÇ║ e2e\mind.spec.ts:111:1 ΓÇ║ GhostMind: equipment incident investigation, degraded and model-assisted, with human approval (1.3m)
+
+
+  1) [chromium] ΓÇ║ e2e\mind.spec.ts:111:1 ΓÇ║ GhostMind: equipment incident investigation, degraded and model-assisted, with human approval ΓÇ║ without a model: deterministic agents run, model agents degrade, a rule-based proposal is offered 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('mind-outcome')
+    Expected substring: "completed, 0 approved, 1 rejected"
+    Timeout: 60000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByTestId('mind-outcome') with timeout 60000ms
+      - waiting for getByTestId('mind-outcome')
+
+
+      153 |     await expect(page.getByTestId("mind-proposal").first()).toContainText("rule-based");
+      154 |     await page.getByTestId("mind-reject").first().click();
+    > 155 |     await expect(page.getByTestId("mind-outcome")).toContainText(
+          |                                                    ^
+      156 |       "completed, 0 approved, 1 rejected",
+      157 |       { timeout: 60_000 },
+      158 |     );
+        at J:\Hackathons\Devpost\kiroween\apps\web\e2e\mind.spec.ts:155:52
+        at J:\Hackathons\Devpost\kiroween\apps\web\e2e\mind.spec.ts:143:3
+
+    Error Context: test-results\mind-GhostMind-equipment-i-a4c1b-ssisted-with-human-approval-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mind-GhostMind-equipment-i-a4c1b-ssisted-with-human-approval-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\mind-GhostMind-equipment-i-a4c1b-ssisted-with-human-approval-chromium\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  1 failed
+    [chromium] ΓÇ║ e2e\mind.spec.ts:111:1 ΓÇ║ GhostMind: equipment incident investigation, degraded and model-assisted, with human approval 
+
+## Run 2 (failed: test looked for the work order on the FieldOps landing page; it is under Operations > Work orders)
+
+Running 1 test using 1 worker
+
+  x  1 [chromium] ΓÇ║ e2e\mind.spec.ts:111:1 ΓÇ║ GhostMind: equipment incident investigation, degraded and model-assisted, with human approval (1.3m)
+
+
+  1) [chromium] ΓÇ║ e2e\mind.spec.ts:111:1 ΓÇ║ GhostMind: equipment incident investigation, degraded and model-assisted, with human approval ΓÇ║ a person approves; the work order is created in FieldOps with their key; the run finishes 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Inspect DR-01 bearings').first()
+    Expected: visible
+    Timeout: 60000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Inspect DR-01 bearings').first() with timeout 60000ms
+      - waiting for getByText('Inspect DR-01 bearings').first()
+
+
+      218 |     );
+      219 |     await page.goto(`/field/${ws}`);
+    > 220 |     await expect(page.getByText("Inspect DR-01 bearings").first()).toBeVisible({ timeout: 60_000 });
+          |                                                                    ^
+      221 |   });
+      222 |
+      223 |   expect(pageErrors).toEqual([]);
+        at J:\Hackathons\Devpost\kiroween\apps\web\e2e\mind.spec.ts:220:68
+        at J:\Hackathons\Devpost\kiroween\apps\web\e2e\mind.spec.ts:205:3
+
+    Error Context: test-results\mind-GhostMind-equipment-i-a4c1b-ssisted-with-human-approval-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mind-GhostMind-equipment-i-a4c1b-ssisted-with-human-approval-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\mind-GhostMind-equipment-i-a4c1b-ssisted-with-human-approval-chromium\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  1 failed
+    [chromium] ΓÇ║ e2e\mind.spec.ts:111:1 ΓÇ║ GhostMind: equipment incident investigation, degraded and model-assisted, with human approval 
+
+## Run 3
+
+Running 1 test using 1 worker
+
+  ok 1 [chromium] ΓÇ║ e2e\mind.spec.ts:112:1 ΓÇ║ GhostMind: equipment incident investigation, degraded and model-assisted, with human approval (21.3s)
+
+  1 passed (25.1s)

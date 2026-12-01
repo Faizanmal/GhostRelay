@@ -1,0 +1,169 @@
+﻿# TrustVault security scans (raw output)
+# Date: 2026-11-18. Windows dev workstation, Node v26.13.1, pnpm 11.18.0
+
+## gitleaks binary provenance
+Source: https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip (version pinned in .pre-commit-config.yaml)
+SHA-256 (published checksums.txt): d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e
+SHA-256 (downloaded file):          d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e
+
+## gitleaks version
+8.30.1
+
+## gitleaks git . --config .gitleaks.toml --redact (full history)
+gitleaks.exe : [90m2:07AM[0m [32mINF[0m [1m14 commits scanned.[0m
+At line:1 char:87
++ ... gl-ver.tmp; & $g git . --config .gitleaks.toml --redact --no-banner - ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([90m2:07AM[0m...ts scanned.[0m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[90m2:07AM[0m [32mINF[0m [1mscanned ~2872272 bytes (2.87 MB) in 884ms[0m
+[90m2:07AM[0m [32mINF[0m [1mno leaks found[0m
+git exit=0
+
+## gitleaks dir packages/trustvault (first run: 2 findings, generic-api-key on the comment 'Authenticated encryption: XChaCha20-Poly1305' in src/spec.ts and the built dist bundle; false positive, comment reworded)
+## gitleaks dir packages/trustvault (after rewording)
+gitleaks.exe : [90m2:08AM[0m [32mINF[0m [1mscanned ~757902 bytes (757.90 KB) in 222ms[0m
+At line:1 char:148
++ ... tion ..\..; & $g dir packages\trustvault --config .gitleaks.toml --re ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([90m2:08AM[0m...B) in 222ms[0m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[90m2:08AM[0m [32mINF[0m [1mno leaks found[0m
+exit=0
+
+## gitleaks dir docs
+gitleaks.exe : [90m2:08AM[0m [32mINF[0m [1mscanned ~910300 bytes (910.30 KB) in 182ms[0m
+At line:1 char:289
++ ... gl-dir.tmp; & $g dir docs --config .gitleaks.toml --redact --no-banne ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([90m2:08AM[0m...B) in 182ms[0m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[90m2:08AM[0m [32mINF[0m [1mno leaks found[0m
+exit=0
+
+## pnpm audit (workspace lockfile, all dependencies)
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé moderate            Γöé minimatch has potential denial of service via          Γöé
+Γöé                     Γöé globparts amplification                                Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé Package             Γöé minimatch                                              Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé Vulnerable versions Γöé >=7.0.0 <11.0.1                                        Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé Patched versions    Γöé >=11.0.1                                               Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé Paths               Γöé apps__web>eslint-config-next>eslint-import-resolver-   Γöé
+Γöé                     Γöé typescript>eslint-plugin-import>eslint-module-         Γöé
+Γöé                     Γöé utils>@typescript-eslint/parser>@typescript-eslint/    Γöé
+Γöé                     Γöé typescript-estree>minimatch                            Γöé
+Γöé                     Γöé                                                        Γöé
+Γöé                     Γöé apps__web>eslint-config-next>eslint-import-resolver-   Γöé
+Γöé                     Γöé typescript>eslint-plugin-import>@typescript-eslint/    Γöé
+Γöé                     Γöé parser>@typescript-eslint/typescript-estree>minimatch  Γöé
+Γöé                     Γöé                                                        Γöé
+Γöé                     Γöé apps__web>eslint-config-next>eslint-plugin-            Γöé
+Γöé                     Γöé import>eslint-module-utils>@typescript-eslint/         Γöé
+Γöé                     Γöé parser>@typescript-eslint/typescript-estree>minimatch  Γöé
+Γöé                     Γöé                                                        Γöé
+Γöé                     Γöé ... Found 18 paths, run `pnpm why minimatch` for more  Γöé
+Γöé                     Γöé information                                            Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé More info           Γöé https://github.com/advisories/GHSA-g3hv-75wg-m249      Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+1 vulnerabilities found
+Severity: 1 moderate
+audit exit=1
+
+## pnpm audit --prod
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé moderate            Γöé minimatch has potential denial of service via          Γöé
+Γöé                     Γöé globparts amplification                                Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé Package             Γöé minimatch                                              Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé Vulnerable versions Γöé >=7.0.0 <11.0.1                                        Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé Patched versions    Γöé >=11.0.1                                               Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé Paths               Γöé packages__config>typescript-eslint>@typescript-eslint/ Γöé
+Γöé                     Γöé eslint-plugin>@typescript-eslint/parser>@typescript-   Γöé
+Γöé                     Γöé eslint/typescript-estree>minimatch                     Γöé
+Γöé                     Γöé                                                        Γöé
+Γöé                     Γöé packages__config>typescript-eslint>@typescript-eslint/ Γöé
+Γöé                     Γöé eslint-plugin>@typescript-eslint/type-                 Γöé
+Γöé                     Γöé utils>@typescript-eslint/typescript-estree>minimatch   Γöé
+Γöé                     Γöé                                                        Γöé
+Γöé                     Γöé packages__config>typescript-eslint>@typescript-eslint/ Γöé
+Γöé                     Γöé eslint-plugin>@typescript-eslint/type-                 Γöé
+Γöé                     Γöé utils>@typescript-eslint/utils>@typescript-eslint/     Γöé
+Γöé                     Γöé typescript-estree>minimatch                            Γöé
+Γöé                     Γöé                                                        Γöé
+Γöé                     Γöé ... Found 7 paths, run `pnpm why minimatch` for more   Γöé
+Γöé                     Γöé information                                            Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé More info           Γöé https://github.com/advisories/GHSA-g3hv-75wg-m249      Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+1 vulnerabilities found
+Severity: 1 moderate
+audit --prod exit=1
+
+## pnpm --filter @ghostrelay/trustvault why minimatch (TrustVault tree has minimatch 3.1.5, outside the advisory range >=7.0.0 <11.0.1)
+minimatch@3.1.5
+Γö£ΓöÇΓö¼ @eslint/config-array@0.21.2
+Γöé ΓööΓöÇΓö¼ eslint@9.39.5
+Γöé   Γö£ΓöÇΓö¼ @eslint-community/eslint-utils@4.10.1
+Γöé   Γöé Γö£ΓöÇΓö¼ @typescript-eslint/utils@8.72.2
+Γöé   Γöé Γöé Γö£ΓöÇΓö¼ @typescript-eslint/eslint-plugin@8.72.2
+Γöé   Γöé Γöé Γöé ΓööΓöÇΓö¼ typescript-eslint@8.72.2
+Γöé   Γöé Γöé Γöé   ΓööΓöÇΓöÇ @ghostrelay/config@0.1.0 (dependencies)
+Γöé   Γöé Γöé Γö£ΓöÇΓö¼ @typescript-eslint/type-utils@8.72.2
+Γöé   Γöé Γöé Γöé ΓööΓöÇΓöÇ @typescript-eslint/eslint-plugin@8.72.2 [deduped]
+Γöé   Γöé Γöé ΓööΓöÇΓöÇ typescript-eslint@8.72.2 [deduped]
+Γöé   Γöé ΓööΓöÇΓöÇ eslint@9.39.5 [circular]
+Γöé   Γö£ΓöÇΓöÇ @ghostrelay/config@0.1.0 (devDependencies)
+Γöé   Γö£ΓöÇΓöÇ @ghostrelay/kernel@0.1.0 (devDependencies)
+Γöé   Γö£ΓöÇΓöÇ @ghostrelay/trust@0.1.0 (devDependencies)
+Γöé   Γö£ΓöÇΓöÇ @ghostrelay/trustvault@0.2.0 (devDependencies)
+Γöé   Γö£ΓöÇΓöÇ @typescript-eslint/eslint-plugin@8.72.2 [deduped]
+Γöé   Γö£ΓöÇΓö¼ @typescript-eslint/parser@8.72.2
+Γöé   Γöé Γö£ΓöÇΓöÇ @typescript-eslint/eslint-plugin@8.72.2 [deduped]
+Γöé   Γöé ΓööΓöÇΓöÇ typescript-eslint@8.72.2 [deduped]
+Γöé   Γö£ΓöÇΓöÇ @typescript-eslint/type-utils@8.72.2 [deduped]
+Γöé   Γö£ΓöÇΓöÇ @typescript-eslint/utils@8.72.2 [deduped]
+Γöé   ΓööΓöÇΓöÇ typescript-eslint@8.72.2 [deduped]
+Γö£ΓöÇΓö¼ @eslint/eslintrc@3.3.7
+Γöé ΓööΓöÇΓöÇ eslint@9.39.5 [deduped]
+ΓööΓöÇΓöÇ eslint@9.39.5 [deduped]
+
+minimatch@10.2.6
+ΓööΓöÇΓö¼ @typescript-eslint/typescript-estree@8.72.2
+  Γö£ΓöÇΓö¼ @typescript-eslint/parser@8.72.2
+  Γöé Γö£ΓöÇΓö¼ @typescript-eslint/eslint-plugin@8.72.2
+  Γöé Γöé ΓööΓöÇΓö¼ typescript-eslint@8.72.2
+  Γöé Γöé   ΓööΓöÇΓöÇ @ghostrelay/config@0.1.0 (dependencies)
+  Γöé ΓööΓöÇΓöÇ typescript-eslint@8.72.2 [deduped]
+  Γö£ΓöÇΓö¼ @typescript-eslint/type-utils@8.72.2
+  Γöé ΓööΓöÇΓöÇ @typescript-eslint/eslint-plugin@8.72.2 [deduped]
+  Γö£ΓöÇΓö¼ @typescript-eslint/utils@8.72.2
+  Γöé Γö£ΓöÇΓöÇ @typescript-eslint/eslint-plugin@8.72.2 [deduped]
+  Γöé Γö£ΓöÇΓöÇ @typescript-eslint/type-utils@8.72.2 [deduped]
+  Γöé ΓööΓöÇΓöÇ typescript-eslint@8.72.2 [deduped]
+  ΓööΓöÇΓöÇ typescript-eslint@8.72.2 [deduped]
+
+Found 2 versions of minimatch
+
+## pnpm --filter @ghostrelay/trustvault licenses list --prod
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé Package        Γöé License Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé @noble/ciphers Γöé MIT     Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé @noble/curves  Γöé MIT     Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé @noble/hashes  Γöé MIT     Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé zod            Γöé MIT     Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ

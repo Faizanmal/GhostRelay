@@ -1,0 +1,107 @@
+$ pnpm exec playwright test --config playwright.twin.config.ts  (started 2026-11-18T19:13:02.7728372+05:30)
+
+Running 3 tests using 1 worker
+
+{
+  "date": "2026-11-18T13:43:58.539Z",
+  "command": "pnpm --filter @ghostrelay/web e2e:twin --grep performance",
+  "dataset": {
+    "entities": "demo warehouse (see docs/assets), 26 models, instanced",
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    }
+  },
+  "simulated": true,
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) W-2133 CPU @ 3.60GHz",
+    "logicalCores": 12,
+    "ramGiB": 31.7,
+    "os": "win32 10.0.19045",
+    "browser": "Playwright Chromium (headless)",
+    "gl": {
+      "vendor": "Google Inc. (Google)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+  },
+  "results": [
+    {
+      "phase": "idle with live telemetry (20x)",
+      "seconds": 8,
+      "frames": 121,
+      "fps": 15,
+      "frameMsP50": 66.7,
+      "frameMsP95": 119.3,
+      "frameMsMax": 143.2,
+      "drawCalls": 113,
+      "triangles": 63674,
+      "sceneTriangles": 63674,
+      "sceneInstances": 563,
+      "sceneMeshes": 106,
+      "geometries": 107,
+      "textures": 1,
+      "simTicks": 137,
+      "simLoopMaxMs": 454
+    },
+    {
+      "phase": "orbit drag",
+      "seconds": 16.3,
+      "frames": 239,
+      "fps": 14.6,
+      "frameMsP50": 68.7,
+      "frameMsP95": 121.5,
+      "frameMsMax": 207.4,
+      "drawCalls": 115,
+      "triangles": 63674,
+      "sceneTriangles": 63674,
+      "sceneInstances": 563,
+      "sceneMeshes": 106,
+      "geometries": 115,
+      "textures": 1,
+      "simTicks": 284,
+      "simLoopMaxMs": 454
+    },
+    {
+      "phase": "zoom wheel",
+      "seconds": 7.6,
+      "frames": 97,
+      "fps": 12.8,
+      "frameMsP50": 78,
+      "frameMsP95": 130.5,
+      "frameMsMax": 196.9,
+      "drawCalls": 115,
+      "triangles": 63674,
+      "sceneTriangles": 63674,
+      "sceneInstances": 563,
+      "sceneMeshes": 106,
+      "geometries": 115,
+      "textures": 1,
+      "simTicks": 126,
+      "simLoopMaxMs": 454
+    },
+    {
+      "phase": "heatmap on, live telemetry (20x)",
+      "seconds": 8.2,
+      "frames": 110,
+      "fps": 13.5,
+      "frameMsP50": 71.9,
+      "frameMsP95": 131.2,
+      "frameMsMax": 196.4,
+      "drawCalls": 116,
+      "triangles": 63676,
+      "sceneTriangles": 63676,
+      "sceneInstances": 564,
+      "sceneMeshes": 107,
+      "geometries": 116,
+      "textures": 2,
+      "simTicks": 120,
+      "simLoopMaxMs": 505.8
+    }
+  ]
+}
+  ok 1 [chromium] › e2e\twin-perf.spec.ts:39:1 › TwinForge performance: frames, draw calls and telemetry loop on the demo warehouse (49.9s)
+  ok 2 [chromium] › e2e\twin.spec.ts:10:1 › TwinForge: simulated warehouse from 3D selection to approved work order, history, editor and offline (14.3s)
+  ok 3 [chromium] › e2e\twin.spec.ts:175:1 › TwinForge: 2D plan is used when WebGL is unavailable (3.4s)
+
+  3 passed (1.2m)
+[exit 0] [74s] [done]

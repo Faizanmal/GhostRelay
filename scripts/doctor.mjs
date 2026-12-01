@@ -20,6 +20,35 @@ const rows = [
   ["docker compose", check("docker", ["compose", "version", "--short"], 30_000), false],
   ["pre-commit", check("pre-commit"), false],
 ];
+// The API needs a final CPython 3.14 release. uv versions older than the stable 3.14 metadata (e.g. 0.8.3)
+// resolve ">=3.14" to 3.14.0rc1, on which pydantic fails at import (`prefer_fwd_module`). Seen 2026-11-18.
+const apiPython = () => {
+  const found = spawnSync("uv", ["python", "find"], {
+    encoding: "utf8",
+    shell,
+    timeout: 60_000,
+    cwd: new URL("../services/api/", import.meta.url),
+  });
+  const exe = found.status === 0 ? found.stdout.trim().split(/\r?\n/)[0] : "";
+  if (!exe) return { ok: false, text: "no Python 3.14 found (run `uv python install 3.14`)" };
+  const r = spawnSync(
+    exe,
+    [
+      "-c",
+      "import sys; print(sys.version.split()[0]); sys.exit(sys.version_info.releaselevel != 'final')",
+    ],
+    { encoding: "utf8", timeout: 30_000 },
+  );
+  const version = (r.stdout || "").trim();
+  return r.status === 0
+    ? { ok: true, text: version }
+    : {
+        ok: false,
+        text: `${version || exe} is a pre-release: run \`uv self update\`, \`uv python install 3.14\`, then recreate services/api/.venv`,
+      };
+};
+rows.splice(3, 0, ["api python", apiPython(), true]);
+
 let failed = false;
 for (const [name, result, required] of rows) {
   const mark = result.ok ? "ok  " : required ? "FAIL" : "warn";

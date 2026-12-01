@@ -38,3 +38,28 @@ Local-first multi-agent runtime that investigates, summarizes and proposes. Huma
 
 ### R8 MCP interoperability
 1. THE system SHALL expose selected T0/T1 tools as an MCP server (SDK `@modelcontextprotocol/sdk`) for Kiro and external agents, authenticated by device identity, and SHALL wrap external MCP tools as T2+ unless allowlisted by an admin event.
+
+### R9 Orchestration (added 2026-11-19, ADR 0027)
+1. THE system SHALL orchestrate the Sentinel, Archivist, Investigator, Forecaster, Strategist, Coordinator and Guardian agents in a LangGraph graph with typed state, a fixed acyclic topology and a recursion limit.
+2. WHEN a run is interrupted (crash, tab close, abort), THE system SHALL resume it from its last checkpoint without re-running completed agents or duplicating ledger records.
+3. WHEN any budget (steps, model calls, tokens, tool calls, elapsed time) would be exceeded, THE system SHALL stop the run, record `budget-exhausted` with the reason, and keep the partial results.
+
+### R10 Providers
+1. THE system SHALL support OpenAI-compatible endpoints (Ollama, vLLM, hosted) and the Anthropic Messages API, tried in configured order with fallback on unavailability, timeout, HTTP error, malformed bodies and invalid output.
+2. IF a provider is a cloud provider AND the signed workspace policy does not allow cloud providers, THEN THE system SHALL NOT send it any data.
+3. THE system SHALL NOT write provider API keys to the ledger, logs or checkpoints.
+
+### R11 Grounded structured output
+1. THE system SHALL classify every finding as observation, hypothesis (with confidence), recommendation or uncertainty.
+2. IF a claim, timeline entry, plan step or proposal cites a record that no tool returned in the run, THEN THE system SHALL reject it and record the rejection.
+
+### R12 Deterministic authorization
+1. THE kernel SHALL reject decision, execution, policy and run-request events signed by an agent device, and admissions that combine `agent` with another role.
+2. THE tool executor SHALL refuse tools not permitted for the calling agent, unknown tools and arguments outside the schema, regardless of model output.
+3. WHEN a proposal is executed, THE system SHALL re-check that it was recorded by an agent device, its parameters match the approved hash, Guardian allowed it, the policy allows its kind and it has not been executed.
+
+### R13 Monitoring
+1. THE monitoring interface SHALL show the execution graph, per-node latency, token usage, provider attempts, tool calls (including refusals), findings with their source records, rejected output, proposals, approvals and outcomes.
+
+### R14 Equipment incident workflow
+1. WHEN a person requests an investigation of an asset, THE system SHALL produce a cited report, a risk estimate, a recovery plan and action proposals, wait for human decisions, and execute only approved actions through FieldOps on the approver's device.

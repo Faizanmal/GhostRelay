@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
     "@ghostrelay/relaynet",
     "@ghostrelay/trustvault",
     "@ghostrelay/fieldops",
+    "@ghostrelay/twinforge",
+    "@ghostrelay/flowengine",
+    "@ghostrelay/mind",
+    "@ghostrelay/timemachine",
+    "@ghostrelay/knowledge",
   ],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

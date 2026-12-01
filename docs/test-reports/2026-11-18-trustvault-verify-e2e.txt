@@ -1,0 +1,60 @@
+﻿# TrustVault /verify browser journey (raw Playwright output)
+# Date: 2026-11-18. Command (apps/web, after pnpm build): pnpm exec playwright test --config playwright.twin.config.ts verify.spec.ts --reporter=list
+# Chromium (Playwright 1.65.1), production Next build, Node v26.13.1, Windows dev workstation
+
+## Run 1 (failed: test selector getByRole('alert') also matched Next's route announcer; app output was correct)
+
+Running 3 tests using 1 worker
+
+  ok 1 [chromium] ΓÇ║ e2e\verify.spec.ts:127:3 ΓÇ║ TrustVault evidence verifier ΓÇ║ verifies a clean bundle offline and reports each state (1.3s)
+  x  2 [chromium] ΓÇ║ e2e\verify.spec.ts:150:3 ΓÇ║ TrustVault evidence verifier ΓÇ║ reports unknown-trust without pinned anchors, invalid for a forgery, and errors on a wrong passphrase (1.5s)
+  ok 3 [chromium] ΓÇ║ e2e\verify.spec.ts:166:3 ΓÇ║ TrustVault evidence verifier ΓÇ║ reports revoked-device for activity concurrent with a removal (704ms)
+
+
+  1) [chromium] ΓÇ║ e2e\verify.spec.ts:150:3 ΓÇ║ TrustVault evidence verifier ΓÇ║ reports unknown-trust without pinned anchors, invalid for a forgery, and errors on a wrong passphrase 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected substring: "cannot be decrypted"
+    Error: strict mode violation: getByRole('alert') resolved to 2 elements:
+        1) <p role="alert" class="text-sm text-bad">bundle cannot be decrypted (wrong key, or the bunΓÇª</p> aka getByText('bundle cannot be decrypted (')
+        2) <div role="alert" aria-live="assertive" id="__next-route-announcer__"></div> aka locator('[id="__next-route-announcer__"]')
+
+    Call log:
+      - Expect "toContainText" getByRole('alert') with timeout 20000ms
+      - waiting for getByRole('alert')
+
+
+      161 |     );
+      162 |     await verify(page, join(dir, "clean.json"), { pass: "not the passphrase", pin: true });
+    > 163 |     await expect(page.getByRole("alert")).toContainText("cannot be decrypted");
+          |                                           ^
+      164 |   });
+      165 |
+      166 |   test("reports revoked-device for activity concurrent with a removal", async ({ page }) => {
+        at J:\Hackathons\Devpost\kiroween\apps\web\e2e\verify.spec.ts:163:43
+
+    Error Context: test-results\verify-TrustVault-evidence-cad13-rrors-on-a-wrong-passphrase-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\verify-TrustVault-evidence-cad13-rrors-on-a-wrong-passphrase-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\verify-TrustVault-evidence-cad13-rrors-on-a-wrong-passphrase-chromium\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  1 failed
+    [chromium] ΓÇ║ e2e\verify.spec.ts:150:3 ΓÇ║ TrustVault evidence verifier ΓÇ║ reports unknown-trust without pinned anchors, invalid for a forgery, and errors on a wrong passphrase 
+  2 passed (10.7s)
+
+## Run 2 (selector narrowed to p[role=alert])
+
+Running 3 tests using 1 worker
+
+  ok 1 [chromium] ΓÇ║ e2e\verify.spec.ts:127:3 ΓÇ║ TrustVault evidence verifier ΓÇ║ verifies a clean bundle offline and reports each state (978ms)
+  ok 2 [chromium] ΓÇ║ e2e\verify.spec.ts:150:3 ΓÇ║ TrustVault evidence verifier ΓÇ║ reports unknown-trust without pinned anchors, invalid for a forgery, and errors on a wrong passphrase (1.5s)
+  ok 3 [chromium] ΓÇ║ e2e\verify.spec.ts:168:3 ΓÇ║ TrustVault evidence verifier ΓÇ║ reports revoked-device for activity concurrent with a removal (711ms)
+
+  3 passed (7.4s)

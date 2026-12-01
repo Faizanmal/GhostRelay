@@ -1,11 +1,17 @@
 # Implementation Plan: TimeMachine
-
-- [ ] TM-01 [M] Causal cut computation + PBT (P-REPL-4). needs TV-06. _Requirements: R1_
-- [ ] TM-02 [M] Read-only fork with write-rejecting storage and effect tripwire. needs K-05. _Requirements: R2, R3_
-- [ ] TM-03 [M] Stepper with checkpoint use; determinism and snapshot equivalence PBT. needs TM-02. _Requirements: R2_
-- [ ] TM-04 [S] Overrides and what-if scenarios (twin focus). needs TM-02, TF-06. _Requirements: R3_
-- [ ] TM-05 [S] Diff engine + evidence export. needs TM-03, TV-13. _Requirements: R4_
-- [ ] TM-06 [S] Authority-aware view and SUSPECT highlighting. needs TM-03, TV-07. _Requirements: R5_
-- [ ] TM-07 [M] Session record event + API. needs TM-02, K-11. _Requirements: R6_
-- [ ] TM-08 [S] Timeline UI (scrubber, incident replay). needs TM-07, CC-02. _Requirements: R1, R2_
-- [ ] TM-09 [C] Counterfactual agent run sandbox (EXPERIMENTAL). needs GM-07. _Requirements: R3_
+- [ ] TM-01 [M] Prepared ledger, time model, receipt log, anomaly flags. _Requirements: R2_
+- [ ] TM-02 [M] Cuts (causal, position, occurred, received) + reference-model PBT (P-TM-1). needs TM-01. _Requirements: R1_
+- [ ] TM-03 [M] Checkpoint builder and store, Replayer, Cursor; PBT P-TM-2, P-TM-3. needs TM-02. _Requirements: R1, R3, R4_
+- [ ] TM-04 [S] Playback state machine; PBT P-TM-4. needs TM-03. _Requirements: R3_
+- [ ] TM-05 [S] Authority view and SUSPECT highlighting. needs TM-02. _Requirements: R1.4_
+- [ ] TM-06 [M] Causal graph, concurrency, conflicts, deterministic layout; PBT P-TM-7. needs TM-01. _Requirements: R5_
+- [ ] TM-07 [S] Diff engine and evidence artifact; PBT P-TM-8. needs TM-03. _Requirements: R7_
+- [ ] TM-08 [S] Snapshot management with verification. needs TM-03. _Requirements: R8_
+- [ ] TM-09 [L] Fork, synthetic events, overrides, outcome hash, alternatives; PBT P-TM-5, P-TM-6. needs TM-03. _Requirements: R10, R11_
+- [ ] TM-10 [S] Tripwire guard; P-REPL-2 tests on every non-read kernel method. needs TM-03, TM-09. _Requirements: R3.3, R14_
+- [ ] TM-11 [S] Session record event, `Appender` port, session list. needs TM-03. _Requirements: R9.3_
+- [ ] TM-12 [S] Investigation workspace model, export, persistence (memory + Dexie). needs TM-08. _Requirements: R9_
+- [ ] TM-13 [M] Twin lens and recovery alternatives in the web composition root. needs TM-09, TF-06. _Requirements: R6, R11_
+- [ ] TM-14 [M] GhostMind investigation assistant, scenario interpreter, historical data port. needs TM-03, GM-07. _Requirements: R12_
+- [ ] TM-15 [L] Timeline UI: scrubber, playback, filters, asset selection, evidence links, causal view, diff, snapshots, scenarios, workspace. needs TM-04..TM-14. _Requirements: R13_
+- [ ] TM-16 [M] Performance measurements, security tests, Playwright E2E, docs, capability matrix, phase gate. needs TM-15. _Requirements: R14_

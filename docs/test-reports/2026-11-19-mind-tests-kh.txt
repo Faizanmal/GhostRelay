@@ -1,0 +1,9 @@
+﻿
+ RUN  v5.1.0 J:/Hackathons/Devpost/kiroween/packages/mind
+
+
+ Test Files  5 passed (5)
+      Tests  37 passed (37)
+   Start at  22:35:30
+   Duration  13.06s (tests 70%, import 26%, transform 4%)
+

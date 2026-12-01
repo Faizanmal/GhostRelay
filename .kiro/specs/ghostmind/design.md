@@ -49,3 +49,6 @@ PBT: agent principal can't approve (P-AUTHZ-4/9); tier enforcement independent o
 
 ## Dependencies
 needs ER-03, TF-06, KH-04, FE-11, K-07. Feeds CC.
+
+## As built (2026-11-19, ADR 0027)
+`packages/mind` (not `packages/mind/orchestrator/...`): `schema`, `events`, `providers`, `data` (read-only port), `tools` (static per-agent permissions), `claims` (grounding), `untrusted` (data blocks, flags), `budget`, `agents` (seven agents), `graph` (LangGraph pipeline with an approval breakpoint), `checkpoint` (`DurableSaver` over `MemorySaver`), `orchestrator` (agent device), `human` (request, decide, execute), `monitor` (ledger fold), `dexie` (browser checkpoints). Browser host and UI: `apps/web/src/lib/mind`, `components/mind`, `/mind/[ws]`. Approval uses a static breakpoint, not `interrupt()`, because browsers lack `AsyncLocalStorage` (C-49).

@@ -10,14 +10,14 @@ catalog:
   zod: ^4.6.7
   vitest: ^5.1.0
   fast-check: ^4.10.2
-  prettier: ^3.9.6
+  prettier: ^3.10.1
   turbo: ^2.11.11
-  eslint: ^9.39.0
-  "@eslint/js": ^9.39.0
+  eslint: ^9.39.5
+  "@eslint/js": ^9.39.5
   typescript-eslint: ^8.72.2
-  "@types/node": ^24.0.0
+  "@types/node": ^24.19.2
   "@playwright/test": ^1.65.1
-  pino: ^10.1.0
+  pino: ^10.4.0
 
 # pnpm 11 blocks dependency build scripts unless explicitly allowed.
 allowBuilds:
@@ -28,3 +28,5 @@ minimumReleaseAgeExclude:
   - "@playwright/test@1.65.1"
   - playwright-core@1.65.1
   - playwright@1.65.1
+  - "@langchain/core@1.4.2"
+  - minimatch@11.0.1

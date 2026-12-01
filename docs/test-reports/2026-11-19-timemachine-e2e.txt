@@ -1,0 +1,27 @@
+TimeMachine Web Composition E2E Tests — 2026-11-19
+===================================================
+
+Web composition tests: 1 test file, 10 tests passed.
+
+File: apps/web/src/lib/timemachine/composition.test.ts
+- Ledger preparation
+- Time axes composition
+- Cut reconstruction
+- Causal graph
+- Snapshots
+- Scenarios
+- Records
+- Investigation assistant
+- Investigation workspaces
+- Session records
+
+All tests passed. Build and typecheck verified.
+
+Test duration: 4.90s (import 51%, tests 42%, transform 7%)
+
+Status: REAL
+
+Build verification:
+- pnpm typecheck: PASS
+- pnpm eslint src/components/timemachine/investigation.tsx: PASS
+- pnpm build (apps/web): PASS (Compiled successfully in 9.6s)

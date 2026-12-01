@@ -13,7 +13,10 @@ Status: Accepted (2026-11-14). Engine behavior subject to spike S-09.
 - Evaluation harness with recorded raw outputs only.
 
 ## Alternatives
-Cloud LLM APIs (violates local-first; allowed only as an approval-gated optional adapter, `UNIMPLEMENTED`), embedding inference in-process via native bindings (crash/GPU coupling).
+Cloud LLM APIs (violates local-first; allowed only as an approval-gated optional adapter), embedding inference in-process via native bindings (crash/GPU coupling).
+
+## Amendment (2026-11-19, ADR 0027)
+The approval-gated cloud adapter is implemented: cloud providers are off by default and usable only after an owner or admin enables them in the signed `mind.policy.set` event (the recorded approval for sending run context off the node). "No egress" now means no egress except to providers the policy allows. Agents run on LangGraph.js in `packages/mind` (not `packages/mind/orchestrator` as sketched in the spec), with the seven agents of ADR 0027 replacing the initial roster in docs/architecture/06 §2.
 
 ## Consequences
 Quality depends on user hardware/models. Honest labeling `EXPERIMENTAL` until evaluation evidence exists.

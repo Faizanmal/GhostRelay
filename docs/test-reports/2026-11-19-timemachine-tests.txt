@@ -1,0 +1,24 @@
+TimeMachine Tests — 2026-11-19
+==============================
+
+Full suite: 5 test files, 41 tests passed.
+
+File breakdown:
+- src/times.test.ts (6 tests): Time axes and coordinates (Lamport, HLC, wall-clock reference, T_ref recovery)
+- src/scenario.test.ts (8 tests): Scenario forks and edits
+- src/records.test.ts (9 tests): Investigation workspaces, session records, store persistence
+- src/replay.test.ts (8 tests): Historical reconstruction and playback determinism
+- src/properties.test.ts (10 tests): P-TM-1 through P-TM-8 property-based tests
+
+Property runs:
+- P-TM-1: Causal cut determinism, causal closure, superset invariant (100+ runs)
+- P-TM-2: Damaged checkpoint recovery (100+ runs)
+- P-TM-3: Checkpoint equivalence (100+ runs)
+- P-TM-4: Playback determinism (100+ runs)
+- P-TM-7: Concurrency reachability symmetry (100+ runs)
+- P-TM-8: Diff antisymmetry and composition (100+ runs)
+
+All tests passed.
+Test duration: 31.76s (tests 90%, import 6%, transform 4%)
+
+Status: REAL

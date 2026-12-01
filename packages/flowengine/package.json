@@ -1,0 +1,29 @@
+{
+  "name": "@ghostrelay/flowengine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FlowEngine: versioned workflow graphs, executable IR, event-sourced local-first execution with connectors, approvals, retries and dead letters (ADR 0025)",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ghostrelay/kernel": "workspace:*",
+    "@noble/hashes": "2.4.0",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ghostrelay/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

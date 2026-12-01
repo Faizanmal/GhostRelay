@@ -73,8 +73,13 @@ export const WORKSPACE_EVENTS = [
         .strict(),
     },
     roles: MANAGERS,
-    // Only owners can admit owners (mirrors hub RBAC, ADR 0020).
-    allow: (p, roles) => !(p["roles"] as string[]).includes("owner") || roles.has("owner"),
+    // Only owners can admit owners (mirrors hub RBAC, ADR 0020). The agent role is exclusive (ADR 0027): an AI
+    // principal never also holds a human role, so it cannot gain approval or management rights.
+    allow: (p, roles) => {
+      const granted = p["roles"] as string[];
+      if (granted.includes("agent") && granted.length !== 1) return false;
+      return !granted.includes("owner") || roles.has("owner");
+    },
   }),
   def({
     type: "workspace.device.removed",

@@ -1,0 +1,9 @@
+﻿
+Running 4 tests using 1 worker
+
+  ok 1 [chromium] ΓÇ║ e2e\flows.spec.ts:53:1 ΓÇ║ FlowEngine: equipment anomaly from a simulated twin alert to a completed run, offline and back (26.3s)
+  ok 2 [chromium] ΓÇ║ e2e\flows.spec.ts:188:1 ΓÇ║ FlowEngine: a permanent AI error goes to the dead-letter queue and a human retry completes the run (13.9s)
+  ok 3 [chromium] ΓÇ║ e2e\flows.spec.ts:271:1 ΓÇ║ FlowEngine: the editor validates live and refuses to publish unsafe graphs (3.6s)
+  ok 4 [chromium] ΓÇ║ e2e\mind.spec.ts:112:1 ΓÇ║ GhostMind: equipment incident investigation, degraded and model-assisted, with human approval (17.5s)
+
+  4 passed (1.1m)

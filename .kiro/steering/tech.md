@@ -15,7 +15,7 @@ Stack amendment: ADR 0019 adds a hub tier (Next.js, FastAPI, Postgres/pgvector, 
 | Format | Prettier | 3.9.x | Ruff format for Python |
 | Unit/property tests | Vitest 5.1, fast-check 4.10 | | |
 | E2E | @playwright/test | 1.65.1 | |
-| Python | 3.14 via uv 0.8.3 (changed 2026-11-14 from 3.13: pytest-pglite 0.4.1 requires >=3.14) | | `uv init --package` scaffold. `.python-version` = 3.14, Dockerfile `python:3.14-slim` |
+| Python | CPython 3.14 (final release; verified 3.14.10) via uv 0.13.9 (changed 2026-11-14 from 3.13: pytest-pglite 0.4.1 requires >=3.14) | | `uv init --package` scaffold. `.python-version` = 3.14, Dockerfile `python:3.14-slim`. **uv ≥ 0.13 required (2026-11-18):** uv 0.8.3 resolves 3.14 to 3.14.0rc1, on which pydantic 2.14 fails at import. `pnpm doctor` checks that the API's interpreter is a final release. Source: `uv self update` from https://github.com/astral-sh/uv/releases/tag/0.13.9, 2026-11-18. The build backend stays `uv_build>=0.8.3,<0.9.0` (unchanged, resolved by uv) |
 | Python lint/type | ruff 0.17.5, mypy 2.4 (strict, pydantic plugin) | | |
 | Python tests | pytest 9.2, pytest-asyncio 1.5, httpx 0.28 | | |
 | Git hooks | pre-commit 4.6 with pre-commit-hooks v6.0.0, gitleaks v8.30.1, ruff-pre-commit v0.17.5 | | |
@@ -42,6 +42,9 @@ Stack amendment: ADR 0019 adds a hub tier (Next.js, FastAPI, Postgres/pgvector, 
 | Kernel crypto | @noble/curves 2.4.0 Ed25519 in strict mode (`zip215: false`) as the default verifier; WebCrypto Ed25519 opt-in (EXPERIMENTAL, C-24) | |
 | RelayNet (ADR 0022) | ws 8.23.0 (MIT, edge node server), @noble/ciphers 2.4.0 (XChaCha20-Poly1305), @noble/curves x25519, @noble/hashes hkdf/scrypt, qrcode 1.5.4 (MIT), jsqr 1.4.0 (Apache-2.0) | npm registry 2026-11-14 |
 | Kernel tests / bench | fake-indexeddb 6.2.8 (dev, Node IndexedDB), vite 8.3.8 (dev, browser bench bundle), @playwright/test (Chromium bench) | |
+| GhostMind (ADR 0027) | @langchain/langgraph 1.7.5 (MIT), @langchain/core 1.4.2 (MIT, peer; brings langsmith 0.13.0, which traces only if LANGSMITH_TRACING is set), @langchain/langgraph-checkpoint 1.2.3 (via LangGraph), dexie 4.4.7, @noble/hashes 2.4.0, Zod (catalog). @langchain/core 1.4.2 is in `minimumReleaseAgeExclude` (newer than the workspace release-age policy at install). Providers are thin HTTP clients: OpenAI-compatible (Ollama, vLLM) and Anthropic `anthropic-version: 2026-10-21` | npm registry and official docs 2026-11-18; installed 2026-11-19 |
+| Knowledge Hub (ADR 0028) | Python: pypdf 7.1.1 (BSD-3-Clause, PDF text), defusedxml 0.7.1 (PSF, DOCX XML), hypothesis 6.170.15 (dev, property tests), types-defusedxml (dev). TypeScript: no new third-party packages (@noble/curves 2.4.0, @noble/hashes 2.4.0, dexie 4.4.7, zod, fake-indexeddb 6.2.8 dev). pgvector 0.8.x on the hub (already in the stack) | resolved by `uv add` 2026-11-19 (PyPI) |
+| TrustVault evidence and key lifecycle (ADR 0026) | @noble/ciphers 2.4.0 (XChaCha20-Poly1305), @noble/hashes 2.4.0 (SHA-256, scrypt, HKDF), @noble/curves 2.4.0 (Ed25519, X25519), Zod (catalog); vite 8.3.8 dev-only for the CLI bundle. RFC 6962 Merkle tree implemented over @noble SHA-256 (S-04) | already in the stack; installed in `packages/trustvault` 2026-11-18 |
 | FieldOps (ADR 0023), TrustVault services | No new third-party dependencies: Zod (catalog), kernel, TrustVault; RelayNet only as a dev dependency for tests. RelayNet added dexie 4.4.7 for the browser blob store | 2026-11-14 |
 
 ## Infrastructure images (Docker Hub tags checked 2026-11-14)

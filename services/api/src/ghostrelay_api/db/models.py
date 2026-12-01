@@ -10,7 +10,6 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     BigInteger,
     DateTime,
@@ -19,7 +18,6 @@ from sqlalchemy import (
     LargeBinary,
     MetaData,
     String,
-    Text,
     UniqueConstraint,
     func,
 )
@@ -64,28 +62,6 @@ class HubEventMirror(Base):
     )
 
 
-class KbChunk(Base):
-    """Knowledge Hub chunk with optional embedding. DERIVED index (ADR 0002, INV-3)."""
-
-    __tablename__ = "kb_chunks"
-    __table_args__ = (
-        UniqueConstraint(
-            "source_ref", "ordinal", "embed_model", name="uq_kb_chunks_source_ordinal_model"
-        ),
-        {
-            "comment": "DERIVED retrieval index. Rebuild from documents and blobs. Not a source of truth."
-        },
-    )
-
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    source_ref: Mapped[str] = mapped_column(Text, nullable=False)
-    source_hash: Mapped[bytes] = mapped_column(LargeBinary(32), nullable=False)
-    ordinal: Mapped[int] = mapped_column(Integer, nullable=False)
-    text: Mapped[str] = mapped_column(Text, nullable=False)
-    embed_model: Mapped[str] = mapped_column(String(200), nullable=False, server_default="")
-    # Dimension is model-specific, so the column is unconstrained. Add per-model partial HNSW
-    # indexes (with a cast to a fixed dimension) when the first embedding model is chosen.
-    embedding: Mapped[list[float] | None] = mapped_column(Vector(), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
+# Knowledge Hub tables (kb_documents, kb_document_versions, kb_chunks) and the identity tables are
+# defined in raw-SQL migrations (0002, 0003) because they rely on RLS, generated columns and
+# composite foreign keys. They are intentionally not mirrored here.

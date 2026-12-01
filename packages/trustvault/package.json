@@ -1,25 +1,34 @@
 {
   "name": "@ghostrelay/trustvault",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "TrustVault verification services over the Ghost Kernel ledger (partial, EXPERIMENTAL)",
+  "description": "TrustVault: signed-event verification, tamper-evident audit, content-addressed evidence, encrypted bundles, custody, key lifecycle and security alerts over the Ghost Kernel ledger (ADR 0026)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
   },
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "build": "vite build --config vite.cli.config.ts",
+    "cli": "node dist/trustvault-cli.mjs"
   },
   "dependencies": {
-    "@ghostrelay/kernel": "workspace:*"
+    "@ghostrelay/kernel": "workspace:*",
+    "@noble/ciphers": "2.4.0",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@ghostrelay/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
+    "fast-check": "catalog:",
     "typescript": "catalog:",
+    "vite": "8.3.8",
     "vitest": "catalog:"
   }
 }

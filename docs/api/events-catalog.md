@@ -115,3 +115,31 @@ Registered by `fieldOpsRegistry()` together with the kernel catalog. Owner of ev
 | `evidence.attached` | evidence | `target`, `sha256`, `size` ≤ 25 MiB, `mime`, `name`, `note` | FIELD | append-only; file synced separately (RelayNet blobs) |
 | `team.defined` | team | `name`, `siteId\|null` | OPERATORS | MVR name |
 | `team.member.added` / `team.member.removed` | team | `member` (actor id) | OPERATORS | observed-remove set |
+
+## TrustVault v1 (implemented, `packages/trustvault/src/events.ts`, ADR 0026)
+
+Registered with `trustVaultEvents(workspaceId)` (a factory, because `trust.key.rotated` verifies a certificate bound to the workspace). No projector: custody histories and alert lists are folded on read from the linearized ledger. MANAGERS = owner, admin. CUSTODIANS = owner, admin, operator, field, auditor. RESPONDERS = owner, admin, operator, auditor.
+
+| Type | Aggregate | Payload (v1) | Roles | Conflict rule |
+| --- | --- | --- | --- | --- |
+| `trust.key.rotated` | workspace | `oldDevice`, `newDevice` (key ids), `actor`, `nonce` (32 hex), `oldSig`, `newSig` (both keys over `ghostrelay/key-rotation/v1\0` ‖ canonical statement) | MANAGERS; `allow` rejects certificates that do not verify for this workspace | informational; authority changes come from the accompanying `workspace.device.admitted` / `removed` |
+| `evidence.custody.recorded` | evidence_item (id = SHA-256 of the file) | `sha256`, `action` (collected, stored, transferred, received, sealed, exported, verified), `from\|null`, `to\|null`, `location` ≤ 200, `manifestId\|null`, `note` ≤ 500 | CUSTODIANS | all steps kept in linearization order; breaks flagged on read |
+| `evidence.manifest.recorded` | evidence_manifest | `manifestId`, `subject {type, id}`, `items`, `events` (counts), `root` | CUSTODIANS | none (records that a manifest was issued) |
+| `security.alert.raised` | security_alert (deterministic id `al-…`) | `kind`, `severity` (info, warning, critical), `subject` ≤ 200, `summary` ≤ 500, `evidence` ≤ 50 ids | CUSTODIANS | concurrent raises of the same id fold into one alert (`raisedCount`) |
+| `security.alert.acknowledged` | security_alert | `resolution` (investigating, resolved, false-positive), `note` ≤ 500 | RESPONDERS | last in linearization order sets the status; all acknowledgements kept in history |
+
+## GhostMind v1 (implemented, `packages/mind/src/events.ts`, ADR 0027)
+
+Registered with `MIND_EVENTS`. No projector: runs are folded on read (`foldRuns`) from VALID events only. AGENT = `agent` (exclusive role). REQUESTERS = owner, admin, operator, field. DECIDERS = owner, admin, operator. MANAGERS = owner, admin.
+
+| Type | Aggregate | Payload (v1) | Roles | Rule |
+| --- | --- | --- | --- | --- |
+| `mind.policy.set` | mind_policy:policy | `allowCloud`, `allowEdge`, `allowedActions[]`, `maxBudget`, `requireDistinctApprover`, `note` | MANAGERS | last VALID in linearization order applies |
+| `mind.run.requested` | mind_run | `question` ≤ 500, `assetId\|null`, `incidentId\|null`, `budget` | REQUESTERS | first wins; agents start only requested runs |
+| `mind.run.started` | mind_run | `graphVersion`, `promptHash`, `toolRegistryHash`, `providers[]` (id, kind, api, model, host), `budget`, `policyEvent\|null`, `resumed` | AGENT | one per start or resume after interruption |
+| `mind.step.recorded` | mind_run | `node`, `attempt`, `status`, `elapsedMs`, `modelCalls`, `tokensIn`, `tokensOut`, `attempts[]` ≤ 12, `tools[]` ≤ 24 (agent, tool, argsHash, allowed, reason, refs, ms), `findings`, `rejected`, `note` | AGENT | one per node execution |
+| `mind.run.reported` | mind_run | `status`, `reason`, `degraded`, `findings[]` ≤ 40, `rejected[]` ≤ 40, `sources[]` ≤ 80, `timeline[]`, `plan[]`, `risk\|null`, `usage`, `truncated` (≤ 60 KB) | AGENT | first wins |
+| `mind.proposal.created` | mind_proposal | `runId`, `agent`, `origin` (rule\|model), `action` (closed union), `paramsHash`, `rationale`, `refs`, `taint`, `guardian {verdict, reasons}` | AGENT | id = hash(runId, action); first wins |
+| `mind.proposal.decided` | mind_proposal | `runId`, `decision` (approve\|reject), `paramsHash`, `note` | DECIDERS | deny-overrides; must match the proposal's params hash; optional distinct approver |
+| `mind.proposal.executed` | mind_proposal | `runId`, `outcome` (done\|failed\|skipped), `kind`, `resultRef\|null`, `detail` | DECIDERS | a `done` stops further execution |
+| `mind.run.finished` | mind_run | `status`, `approved`, `rejected`, `reason` | AGENT | first wins |

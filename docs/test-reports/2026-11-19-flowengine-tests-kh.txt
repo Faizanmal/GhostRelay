@@ -1,0 +1,9 @@
+﻿
+ RUN  v5.1.0 J:/Hackathons/Devpost/kiroween/packages/flowengine
+
+
+ Test Files  5 passed (5)
+      Tests  31 passed (31)
+   Start at  22:35:44
+   Duration  18.46s (tests 90%, import 6%, transform 4%)
+
