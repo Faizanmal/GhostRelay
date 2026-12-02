@@ -57,13 +57,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "serve":
         import uvicorn
 
-        uvicorn.run(
+        config = uvicorn.Config(
             "ghostrelay_api.main:app",
             host=settings.host,
             port=settings.port,
             log_config=None,
             access_log=False,
         )
+        # psycopg's async connection and aiomqtt need add_reader/add_writer, which the
+        # Windows default ProactorEventLoop does not implement (probes failed with
+        # InterfaceError and TimeoutError). Run the server on a SelectorEventLoop there.
+        loop_factory = asyncio.SelectorEventLoop if sys.platform == "win32" else None
+        asyncio.run(uvicorn.Server(config).serve(), loop_factory=loop_factory)
         return 0
     if args.command == "openapi":
         from ghostrelay_api.app import create_app
