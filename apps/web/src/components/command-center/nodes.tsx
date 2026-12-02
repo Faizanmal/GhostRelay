@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, Button, Badge, Notice, StatusDot } from "@/components/ui";
-import { CommandCenterLayout, type NavItem } from "./layout";
+import { CommandCenterLayout } from "./layout";
 import React, { useState } from "react";
 
 /**
@@ -25,16 +25,6 @@ interface Node {
   memoryUsage: number;
   version: string;
 }
-
-const NAV_ITEMS: NavItem[] = [
-  { id: "workspaces", label: "🏢 Workspaces", href: "/" },
-  { id: "nodes", label: "🖥 Nodes", href: "/nodes", badge: 12 },
-  { id: "events", label: "📋 Events", href: "/events" },
-  { id: "incidents", label: "⚠️ Incidents", href: "/incidents", status: "warn" },
-  { id: "approvals", label: "✅ Approvals", href: "/approvals" },
-  { id: "audit", label: "🔐 Audit Log", href: "/audit" },
-  { id: "settings", label: "⚙️ Settings", href: "/settings" },
-];
 
 export function NodesScreen() {
   const [nodes] = useState<Node[]>([
@@ -143,7 +133,7 @@ export function NodesScreen() {
     <CommandCenterLayout
       title="Nodes"
       subtitle="Monitor operational status across your distributed system"
-      navItems={NAV_ITEMS}
+      simulated
       onSearch={setSearchQuery}
     >
       {/* Status summary */}

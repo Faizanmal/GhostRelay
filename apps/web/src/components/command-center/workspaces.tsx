@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, Button, Badge, Notice, Spinner } from "@/components/ui";
-import { CommandCenterLayout, type NavItem } from "./layout";
+import { CommandCenterLayout } from "./layout";
 import React, { useState } from "react";
 
 /**
@@ -20,16 +20,6 @@ interface Workspace {
   lastSyncedAt: string;
   createdAt: string;
 }
-
-const NAV_ITEMS: NavItem[] = [
-  { id: "workspaces", label: "🏢 Workspaces", href: "/", badge: 3 },
-  { id: "nodes", label: "🖥 Nodes", href: "/nodes" },
-  { id: "events", label: "📋 Events", href: "/events" },
-  { id: "incidents", label: "⚠️ Incidents", href: "/incidents", badge: 2, status: "warn" },
-  { id: "approvals", label: "✅ Approvals", href: "/approvals" },
-  { id: "audit", label: "🔐 Audit Log", href: "/audit" },
-  { id: "settings", label: "⚙️ Settings", href: "/settings" },
-];
 
 export function WorkspacesScreen() {
   const [workspaces, setWorkspaces] = useState<Workspace[]>([
@@ -96,7 +86,7 @@ export function WorkspacesScreen() {
     <CommandCenterLayout
       title="Workspaces"
       subtitle="Manage and monitor your distributed nodes"
-      navItems={NAV_ITEMS}
+      simulated
       onSearch={setSearchQuery}
       actions={
         <Button variant="primary" size="md">

@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, Button, Badge, Notice } from "@/components/ui";
-import { CommandCenterLayout, type NavItem } from "./layout";
+import { CommandCenterLayout } from "./layout";
 import React, { useState } from "react";
 
 /**
@@ -23,16 +23,6 @@ interface Incident {
   rootCause?: string;
   suggestedAction?: string;
 }
-
-const NAV_ITEMS: NavItem[] = [
-  { id: "workspaces", label: "🏢 Workspaces", href: "/" },
-  { id: "nodes", label: "🖥 Nodes", href: "/nodes" },
-  { id: "events", label: "📋 Events", href: "/events" },
-  { id: "incidents", label: "⚠️ Incidents", href: "/incidents", badge: 3, status: "warn" },
-  { id: "approvals", label: "✅ Approvals", href: "/approvals" },
-  { id: "audit", label: "🔐 Audit Log", href: "/audit" },
-  { id: "settings", label: "⚙️ Settings", href: "/settings" },
-];
 
 export function IncidentsScreen() {
   const [incidents, setIncidents] = useState<Incident[]>([
@@ -106,7 +96,7 @@ export function IncidentsScreen() {
     <CommandCenterLayout
       title="Incidents"
       subtitle="Active incidents requiring attention"
-      navItems={NAV_ITEMS}
+      simulated
     >
       {/* Summary */}
       <div className="grid gap-4 sm:grid-cols-4">

@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, Button, Badge, Notice } from "@/components/ui";
-import { CommandCenterLayout, type NavItem } from "./layout";
+import { CommandCenterLayout } from "./layout";
 import React, { useState } from "react";
 
 /**
@@ -27,16 +27,6 @@ interface Approval {
   currentApprovals: number;
   parameters?: Record<string, unknown>;
 }
-
-const NAV_ITEMS: NavItem[] = [
-  { id: "workspaces", label: "🏢 Workspaces", href: "/" },
-  { id: "nodes", label: "🖥 Nodes", href: "/nodes" },
-  { id: "events", label: "📋 Events", href: "/events" },
-  { id: "incidents", label: "⚠️ Incidents", href: "/incidents", status: "warn" },
-  { id: "approvals", label: "✅ Approvals", href: "/approvals", badge: 4 },
-  { id: "audit", label: "🔐 Audit Log", href: "/audit" },
-  { id: "settings", label: "⚙️ Settings", href: "/settings" },
-];
 
 export function ApprovalsScreen() {
   const [approvals, setApprovals] = useState<Approval[]>([
@@ -151,11 +141,7 @@ export function ApprovalsScreen() {
   const pendingApprovals = approvals.filter((a) => a.status === "pending");
 
   return (
-    <CommandCenterLayout
-      title="Approvals"
-      subtitle="Review and approve critical actions"
-      navItems={NAV_ITEMS}
-    >
+    <CommandCenterLayout title="Approvals" subtitle="Review and approve critical actions" simulated>
       {/* Summary */}
       <div className="grid gap-4 sm:grid-cols-3">
         {[

@@ -22,10 +22,30 @@ export interface NavItem {
   status?: "ok" | "warn" | "error";
 }
 
+/**
+ * One navigation list for every Command Center screen. Every href is an existing route.
+ * Audit and settings are per workspace (`/w/<slug>/audit`, `/w/<slug>/settings`), so they are
+ * reached through the workspace list. Nodes, incidents and approvals are sample screens.
+ */
+export const COMMAND_CENTER_NAV: NavItem[] = [
+  { id: "home", label: "🏠 Home", href: "/" },
+  { id: "workspaces", label: "🏢 Workspaces, audit & settings", href: "/workspaces" },
+  { id: "field", label: "🧰 FieldOps", href: "/field" },
+  { id: "twin", label: "🏭 TwinForge", href: "/twin" },
+  { id: "flows", label: "🔀 FlowEngine", href: "/flows" },
+  { id: "mind", label: "🧠 GhostMind", href: "/mind" },
+  { id: "knowledge", label: "📚 Knowledge Hub", href: "/knowledge" },
+  { id: "verify", label: "🔐 Verify evidence", href: "/verify" },
+  { id: "nodes", label: "🖥 Nodes (sample)", href: "/nodes" },
+  { id: "incidents", label: "⚠️ Incidents (sample)", href: "/incidents" },
+  { id: "approvals", label: "✅ Approvals (sample)", href: "/approvals" },
+];
+
 export function CommandCenterLayout({
   title,
   subtitle,
-  navItems,
+  navItems = COMMAND_CENTER_NAV,
+  simulated,
   children,
   contextPanel,
   onSearch,
@@ -33,7 +53,9 @@ export function CommandCenterLayout({
 }: {
   title: string;
   subtitle?: string;
-  navItems: NavItem[];
+  navItems?: NavItem[];
+  /** Required so every screen states whether its data is real (AGENTS.md rule 13). */
+  simulated: boolean;
   children: ReactNode;
   contextPanel?: ReactNode;
   onSearch?: (query: string) => void;
@@ -100,7 +122,26 @@ export function CommandCenterLayout({
 
         {/* Content area */}
         <main className="flex-1 overflow-y-auto">
-          <div className="p-4 sm:p-6 space-y-4">{children}</div>
+          <div className="p-4 sm:p-6 space-y-4">
+            {simulated && (
+              <div
+                role="note"
+                data-testid="simulated-label"
+                className="rounded-md border border-warn/60 bg-warn/10 px-4 py-3 text-sm"
+              >
+                <strong className="mr-2 rounded border border-warn px-1.5 py-0.5 text-xs font-semibold text-warn">
+                  SIMULATED
+                </strong>
+                Sample data for layout preview. Nothing on this screen comes from your workspaces or
+                devices, and its actions do nothing. Real data lives under{" "}
+                <a className="text-accent underline" href="/workspaces">
+                  Workspaces
+                </a>{" "}
+                and the module screens in the sidebar.
+              </div>
+            )}
+            {children}
+          </div>
         </main>
 
         {/* Context panel (right side) */}

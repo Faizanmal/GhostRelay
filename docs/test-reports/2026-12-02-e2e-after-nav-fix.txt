@@ -1,0 +1,63 @@
+﻿$ pnpm --filter @ghostrelay/web e2e
+$ playwright test
+
+Running 16 tests using 6 workers
+
+  ok  2 [chromium] ΓÇ║ e2e\health.spec.ts:12:3 ΓÇ║ health endpoints ΓÇ║ api liveness (55ms)
+  ok  3 [chromium] ΓÇ║ e2e\health.spec.ts:18:3 ΓÇ║ health endpoints ΓÇ║ api readiness with no dependencies enabled reports all disabled (51ms)
+  ok  5 [chromium] ΓÇ║ e2e\health.spec.ts:6:3 ΓÇ║ health endpoints ΓÇ║ web liveness (60ms)
+  ok  6 [chromium] ΓÇ║ e2e\health.spec.ts:25:3 ΓÇ║ health endpoints ΓÇ║ web readiness sees the API end to end (147ms)
+  ok  7 [chromium] ΓÇ║ e2e\health.spec.ts:33:1 ΓÇ║ command center page renders live status from the readiness endpoint (2.4s)
+  ok 11 [chromium] ΓÇ║ e2e\identity.spec.ts:160:1 ΓÇ║ unauthenticated visitors are sent to sign in (927ms)
+  ok  1 [chromium] ΓÇ║ e2e\fieldops.spec.ts:193:3 ΓÇ║ phone viewport ΓÇ║ every FieldOps section fits a phone screen without horizontal scrolling (8.4s)
+  ok 12 [chromium] ΓÇ║ e2e\identity.spec.ts:170:3 ΓÇ║ mobile viewport ΓÇ║ onboarding and device pages fit without horizontal scrolling (12.6s)
+  ok 10 [chromium] ΓÇ║ e2e\identity.spec.ts:133:1 ΓÇ║ a user cannot reach another tenant's workspace through the UI or the API (18.2s)
+  ok  8 [chromium] ΓÇ║ e2e\identity.spec.ts:36:1 ΓÇ║ signup, workspace onboarding, device enrollment, offline grant and revocation (20.5s)
+  ok 14 [chromium] ΓÇ║ e2e\knowledge.spec.ts:143:1 ΓÇ║ the knowledge screens fit a phone (4.9s)
+  ok  9 [chromium] ΓÇ║ e2e\identity.spec.ts:94:1 ΓÇ║ invitation link is accepted by the invited user in another browser (21.4s)
+  ok 13 [chromium] ΓÇ║ e2e\knowledge.spec.ts:62:1 ΓÇ║ upload, grounded answers, versions, hostile documents, offline collections and deletion (20.9s)
+  ok 16 [chromium] ΓÇ║ e2e\relaynet.spec.ts:277:1 ΓÇ║ edge node over WebSocket: two browsers sync through a LAN node that survives a restart (9.4s)
+  x   4 [chromium] ΓÇ║ e2e\fieldops.spec.ts:22:1 ΓÇ║ FieldOps: asset to approved work order with offline field work and deferred evidence (29.9s)
+  ok 15 [chromium] ΓÇ║ e2e\relaynet.spec.ts:137:1 ΓÇ║ offline sync between three isolated browsers: bundle file, animated QR, WebRTC multi-hop, conflict (20.3s)
+
+
+  1) [chromium] ΓÇ║ e2e\fieldops.spec.ts:22:1 ΓÇ║ FieldOps: asset to approved work order with offline field work and deferred evidence 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('record-panel').getByRole('alert')
+    Expected substring: "above maximum 16"
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByTestId('record-panel').getByRole('alert') with timeout 15000ms
+      - waiting for getByTestId('record-panel').getByRole('alert')
+
+
+      107 |   await pb.getByLabel("Pressure (bar) answer").fill("17");
+      108 |   await pb.getByTestId("check-item-2").getByRole("button", { name: "Save" }).click();
+    > 109 |   await expect(pb.getByRole("alert")).toContainText("above maximum 16");
+          |                                       ^
+      110 |   await pb.getByLabel("Pressure (bar) answer").fill("9");
+      111 |   await pb.getByTestId("check-item-2").getByRole("button", { name: "Save" }).click();
+      112 |   await expect(pb.getByTestId("check-item-2").getByTestId("answer-value")).toHaveText("9");
+        at J:\Hackathons\Devpost\kiroween\apps\web\e2e\fieldops.spec.ts:109:39
+
+    Error Context: test-results\fieldops-FieldOps-asset-to-2208b--work-and-deferred-evidence-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\fieldops-FieldOps-asset-to-2208b--work-and-deferred-evidence-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\fieldops-FieldOps-asset-to-2208b--work-and-deferred-evidence-chromium\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  1 failed
+    [chromium] ΓÇ║ e2e\fieldops.spec.ts:22:1 ΓÇ║ FieldOps: asset to approved work order with offline field work and deferred evidence 
+  15 passed (2.0m)
+J:\Hackathons\Devpost\kiroween\apps\web:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @ghostrelay/web@0.1.0 e2e: `playwright test`
+Exit status 1
+[ELIFECYCLE] Command failed with exit code 1.
