@@ -71,7 +71,7 @@ export function WorkspacesScreen() {
   const filteredWorkspaces = workspaces.filter(
     (ws) =>
       ws.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      ws.description.toLowerCase().includes(searchQuery.toLowerCase())
+      ws.description.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const statusIndicator = (status: Workspace["status"]) => {
@@ -143,9 +143,7 @@ export function WorkspacesScreen() {
               </div>
 
               {/* Sync status */}
-              <div className="text-xs text-muted">
-                Synced: {workspace.lastSyncedAt}
-              </div>
+              <div className="text-xs text-muted">Synced: {workspace.lastSyncedAt}</div>
 
               {/* Actions */}
               <div className="flex gap-2 pt-2">
@@ -168,7 +166,14 @@ export function WorkspacesScreen() {
 
       {/* Detail panel */}
       {selectedWorkspace && (
-        <Card title="Workspace Details" actions={<Button variant="ghost" size="sm" onClick={() => setSelectedWorkspace(null)}>×</Button>}>
+        <Card
+          title="Workspace Details"
+          actions={
+            <Button variant="ghost" size="sm" onClick={() => setSelectedWorkspace(null)}>
+              ×
+            </Button>
+          }
+        >
           <p className="text-sm text-muted">
             Workspace: {workspaces.find((ws) => ws.id === selectedWorkspace)?.name}
           </p>

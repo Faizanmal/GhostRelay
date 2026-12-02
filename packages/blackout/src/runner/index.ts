@@ -10,13 +10,16 @@ import type {
   ExperimentDefinition,
   ExperimentRun,
   ExperimentState,
-  Fault,
   AssertionResult,
-} from '../definition/types.js';
-import { isComplete, validateExperiment } from '../definition/schema.js';
-import { createFaultInjector, applyFault, removeFault, clearAllFaults, getActiveFaults } from '../faults/index.js';
-import { evaluateAssertion, allAssertionsPassed, countPassedAssertions } from '../assertions/index.js';
-import type { Cut } from '@ghostrelay/timemachine';
+} from "../definition/types.js";
+import { isComplete, validateExperiment } from "../definition/schema.js";
+import { createFaultInjector, applyFault, removeFault, clearAllFaults } from "../faults/index.js";
+import {
+  evaluateAssertion,
+  allAssertionsPassed,
+  countPassedAssertions,
+} from "../assertions/index.js";
+import type { Cut } from "@ghostrelay/timemachine";
 
 /**
  * ExperimentRunner: manages the full lifecycle of an experiment.
@@ -32,20 +35,22 @@ export class ExperimentRunner {
     validateExperiment(definition);
     const completeness = isComplete(definition);
     if (!completeness.valid) {
-      throw new Error(`Incomplete experiment definition. Missing: ${completeness.missing.join(', ')}`);
+      throw new Error(
+        `Incomplete experiment definition. Missing: ${completeness.missing.join(", ")}`,
+      );
     }
 
     this.run = {
       id: `run-${definition.id}-${Date.now()}`,
       definition,
-      state: 'defined',
+      state: "defined",
       startedAtMs: 0,
       assertionResults: [],
       faultInjectionLog: [],
       observedEvents: [],
       nodeStates: definition.scope.nodeIds.map((nodeId) => ({
         nodeId,
-        stateHashBefore: '',
+        stateHashBefore: "",
       })),
     };
   }
@@ -55,20 +60,18 @@ export class ExperimentRunner {
    * Requirement R1: check that nodes are in lab mode.
    */
   async arm(labNodeIds: string[]): Promise<void> {
-    if (this.run.state !== 'defined') {
+    if (this.run.state !== "defined") {
       throw new Error(`Cannot arm experiment in state ${this.run.state}`);
     }
 
     // Check lab mode
     const nonLabNodes = this.run.definition.scope.nodeIds.filter(
-      (nodeId) => !labNodeIds.includes(nodeId)
+      (nodeId) => !labNodeIds.includes(nodeId),
     );
 
     if (nonLabNodes.length > 0) {
-      if (this.run.definition.approvalRequired === 'lab-only') {
-        throw new Error(
-          `Nodes not in lab mode and approval=lab-only: ${nonLabNodes.join(', ')}`
-        );
+      if (this.run.definition.approvalRequired === "lab-only") {
+        throw new Error(`Nodes not in lab mode and approval=lab-only: ${nonLabNodes.join(", ")}`);
       }
       // T2/T3 approval path would be checked here (R1)
     }
@@ -79,7 +82,7 @@ export class ExperimentRunner {
       this.faultInjectors.set(nodeId, injector);
     }
 
-    this.run.state = 'armed';
+    this.run.state = "armed";
   }
 
   /**
@@ -87,12 +90,12 @@ export class ExperimentRunner {
    * Requirement R1: watchdog timer enforces maxDurationMs.
    */
   async start(): Promise<void> {
-    if (this.run.state !== 'armed') {
+    if (this.run.state !== "armed") {
       throw new Error(`Cannot start experiment in state ${this.run.state}`);
     }
 
     this.run.startedAtMs = Date.now();
-    this.run.state = 'running';
+    this.run.state = "running";
 
     // Inject faults
     for (const fault of this.run.definition.faults) {
@@ -101,7 +104,7 @@ export class ExperimentRunner {
         if (!injector) continue;
 
         // Skip node-specific faults if the fault doesn't apply to this node
-        if ('nodeIds' in fault && !fault.nodeIds.includes(nodeId)) {
+        if ("nodeIds" in fault && !fault.nodeIds.includes(nodeId)) {
           continue;
         }
 
@@ -124,14 +127,14 @@ export class ExperimentRunner {
     // Set watchdog timer (R1)
     const maxDurationMs = this.run.definition.maxDurationMs;
     this.watchdogTimer = setTimeout(() => {
-      this.run.state = 'restoring';
+      this.run.state = "restoring";
     }, maxDurationMs);
   }
 
   /**
    * Record an observed event during the experiment.
    */
-  recordEvent(nodeId: string, eventId: string, status: 'valid' | 'invalid' | 'conflicted'): void {
+  recordEvent(nodeId: string, eventId: string, status: "valid" | "invalid" | "conflicted"): void {
     this.run.observedEvents.push({
       nodeId,
       eventId,
@@ -143,13 +146,16 @@ export class ExperimentRunner {
   /**
    * Evaluate assertions against the current cut.
    */
-  async evaluateAssertions(cut: Cut, metadata: {
-    nodeStates: Map<string, string>;
-    eventSetsByNode: Map<string, Set<string>>;
-    approvalStates: Map<string, 'approved' | 'rejected' | 'pending'>;
-    suspectDevices: Set<string>;
-    uiStatusByNode: Map<string, 'online' | 'offline' | 'degraded'>;
-  }): Promise<AssertionResult[]> {
+  async evaluateAssertions(
+    cut: Cut,
+    metadata: {
+      nodeStates: Map<string, string>;
+      eventSetsByNode: Map<string, Set<string>>;
+      approvalStates: Map<string, "approved" | "rejected" | "pending">;
+      suspectDevices: Set<string>;
+      uiStatusByNode: Map<string, "online" | "offline" | "degraded">;
+    },
+  ): Promise<AssertionResult[]> {
     const results: AssertionResult[] = [];
 
     for (const assertion of this.run.definition.assertions) {
@@ -166,12 +172,12 @@ export class ExperimentRunner {
    * Requirement R1: verification step (optional rollback).
    */
   async restore(): Promise<void> {
-    if (this.run.state !== 'running') {
+    if (this.run.state !== "running") {
       throw new Error(`Cannot restore from state ${this.run.state}`);
     }
 
     this.run.restoreStartedAtMs = Date.now();
-    this.run.state = 'restoring';
+    this.run.state = "restoring";
 
     // Clear all faults
     for (const injector of this.faultInjectors.values()) {
@@ -194,7 +200,7 @@ export class ExperimentRunner {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
 
-    this.run.state = 'verified';
+    this.run.state = "verified";
     this.run.restoreCompletedAtMs = Date.now();
   }
 
@@ -217,7 +223,7 @@ export class ExperimentRunner {
     }
 
     this.run.abortedAtMs = Date.now();
-    this.run.state = 'aborted';
+    this.run.state = "aborted";
   }
 
   /**

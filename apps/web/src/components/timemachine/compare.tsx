@@ -1,6 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { compareCuts, type Comparison, type Cut, type SnapshotRecord, type SuspectPolicy } from "@ghostrelay/timemachine";
+import {
+  compareCuts,
+  type Comparison,
+  type Cut,
+  type SnapshotRecord,
+  type SuspectPolicy,
+} from "@ghostrelay/timemachine";
 import { Button, Card, ErrorText, Notice, Select } from "@/components/ui";
 import type { TimeMachineApp } from "@/lib/timemachine/runtime";
 import { twinLens } from "@/lib/timemachine/twin-lens";
@@ -27,7 +33,10 @@ export function Compare({
   const [snaps, setSnaps] = useState<SnapshotRecord[]>([]);
   const [a, setA] = useState("start");
   const [b, setB] = useState("current");
-  const [result, setResult] = useState<{ cmp: Comparison; metrics: [string, number, number][] } | null>(null);
+  const [result, setResult] = useState<{
+    cmp: Comparison;
+    metrics: [string, number, number][];
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     app.store.listSnapshots().then(setSnaps, () => undefined);
@@ -36,11 +45,26 @@ export function Compare({
   const choices: Choice[] = [
     { key: "start", label: "Start (no events)", cut: { kind: "position", k: 0 } },
     { key: "current", label: "Current view", cut: current },
-    { key: "head", label: "Latest (all events)", cut: { kind: "position", k: app.ledger.events.length } },
+    {
+      key: "head",
+      label: "Latest (all events)",
+      cut: { kind: "position", k: app.ledger.events.length },
+    },
     ...(selectedEventId
-      ? [{ key: "event", label: `Causal past of ${short(selectedEventId)}`, cut: { kind: "causal", ids: [selectedEventId] } as Cut }]
+      ? [
+          {
+            key: "event",
+            label: `Causal past of ${short(selectedEventId)}`,
+            cut: { kind: "causal", ids: [selectedEventId] } as Cut,
+          },
+        ]
       : []),
-    ...snaps.map((s) => ({ key: `snap:${s.id}`, label: `Snapshot: ${s.name}`, cut: s.cut, suspect: s.suspect })),
+    ...snaps.map((s) => ({
+      key: `snap:${s.id}`,
+      label: `Snapshot: ${s.name}`,
+      cut: s.cut,
+      suspect: s.suspect,
+    })),
   ];
   const pick = (k: string) => choices.find((c) => c.key === k) ?? choices[0];
 
@@ -58,7 +82,12 @@ export function Compare({
       const lens = twinLens(0);
       const ma = lens.metrics(la);
       const mb = lens.metrics(lb);
-      setResult({ cmp, metrics: Object.keys(ma).map((k) => [k, ma[k] ?? 0, mb[k] ?? 0] as [string, number, number]) });
+      setResult({
+        cmp,
+        metrics: Object.keys(ma).map(
+          (k) => [k, ma[k] ?? 0, mb[k] ?? 0] as [string, number, number],
+        ),
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -69,14 +98,24 @@ export function Compare({
     <Card title="Before and after">
       <div className="flex flex-col gap-3 text-sm">
         <div className="flex flex-wrap items-end gap-2">
-          <Select label="Before" value={a} onChange={(e) => setA(e.target.value)} data-testid="tm-cmp-a">
+          <Select
+            label="Before"
+            value={a}
+            onChange={(e) => setA(e.target.value)}
+            data-testid="tm-cmp-a"
+          >
             {choices.map((c) => (
               <option key={c.key} value={c.key}>
                 {c.label}
               </option>
             ))}
           </Select>
-          <Select label="After" value={b} onChange={(e) => setB(e.target.value)} data-testid="tm-cmp-b">
+          <Select
+            label="After"
+            value={b}
+            onChange={(e) => setB(e.target.value)}
+            data-testid="tm-cmp-b"
+          >
             {choices.map((c) => (
               <option key={c.key} value={c.key}>
                 {c.label}
@@ -88,13 +127,17 @@ export function Compare({
           </Button>
         </div>
         <ErrorText message={error} />
-        {!result && <Notice>Pick two points in history. Both states are recomputed from the signed ledger.</Notice>}
+        {!result && (
+          <Notice>
+            Pick two points in history. Both states are recomputed from the signed ledger.
+          </Notice>
+        )}
         {result && d && (
           <div className="flex flex-col gap-3" data-testid="tm-diff">
             <p>
-              {d.summary.added} added, {d.summary.removed} removed, {d.summary.changed} changed across{" "}
-              {d.summary.tablesTouched} stores. {d.eventsAdded.length} events only in After, {d.eventsRemoved.length} only in
-              Before.
+              {d.summary.added} added, {d.summary.removed} removed, {d.summary.changed} changed
+              across {d.summary.tablesTouched} stores. {d.eventsAdded.length} events only in After,{" "}
+              {d.eventsRemoved.length} only in Before.
             </p>
             <table className="text-xs" aria-label="Twin metrics before and after">
               <thead>
@@ -134,9 +177,17 @@ export function Compare({
                     <li key={`c${c.id}`}>
                       ~ {c.id}:{" "}
                       {c.fields
-                        .filter((f) => !["lastEvent", "history", "rejected", "rejectedCount"].includes(f.field))
+                        .filter(
+                          (f) =>
+                            !["lastEvent", "history", "rejected", "rejectedCount"].includes(
+                              f.field,
+                            ),
+                        )
                         .slice(0, 4)
-                        .map((f) => `${f.field} ${JSON.stringify(f.before)?.slice(0, 40) ?? ""} → ${JSON.stringify(f.after)?.slice(0, 40) ?? ""}`)
+                        .map(
+                          (f) =>
+                            `${f.field} ${JSON.stringify(f.before)?.slice(0, 40) ?? ""} → ${JSON.stringify(f.after)?.slice(0, 40) ?? ""}`,
+                        )
                         .join("; ")}
                     </li>
                   ))}
@@ -144,10 +195,21 @@ export function Compare({
               </details>
             ))}
             <div className="flex items-center gap-2">
-              <Button variant="secondary" data-testid="tm-cmp-export" onClick={() => download(`timemachine-diff-${result.cmp.artifact.digest.slice(0, 12)}.json`, result.cmp.artifact)}>
+              <Button
+                variant="secondary"
+                data-testid="tm-cmp-export"
+                onClick={() =>
+                  download(
+                    `timemachine-diff-${result.cmp.artifact.digest.slice(0, 12)}.json`,
+                    result.cmp.artifact,
+                  )
+                }
+              >
                 Export evidence artifact
               </Button>
-              <span className="text-xs text-muted">digest {result.cmp.artifact.digest.slice(0, 16)}. Unsigned: seal it in TrustVault.</span>
+              <span className="text-xs text-muted">
+                digest {result.cmp.artifact.digest.slice(0, 16)}. Unsigned: seal it in TrustVault.
+              </span>
             </div>
           </div>
         )}

@@ -167,10 +167,12 @@ export function Card({
   compact?: boolean;
 }) {
   return (
-    <section className={`
+    <section
+      className={`
       rounded-lg border border-border bg-panel
       ${compact ? "p-3" : "p-4 sm:p-5"}
-    `}>
+    `}
+    >
       {(title || actions) && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="text-lg font-semibold">{title}</h2>}
@@ -186,33 +188,29 @@ export function Card({
    Badge: Status indicator with semantic color
    ============================================================================ */
 const BADGE_COLORS: Record<string, string> = {
-  "ok": "border-ok text-ok bg-ok/10",
-  "active": "border-ok text-ok bg-ok/10",
-  "warn": "border-warn text-warn bg-warn/10",
-  "pending": "border-warn text-warn bg-warn/10",
-  "bad": "border-bad text-bad bg-bad/10",
-  "error": "border-bad text-bad bg-bad/10",
-  "revoked": "border-bad text-bad bg-bad/10",
-  "info": "border-info text-info bg-info/10",
-  "accepted": "border-ok text-ok bg-ok/10",
-  "rejected": "border-bad text-bad bg-bad/10",
+  ok: "border-ok text-ok bg-ok/10",
+  active: "border-ok text-ok bg-ok/10",
+  warn: "border-warn text-warn bg-warn/10",
+  pending: "border-warn text-warn bg-warn/10",
+  bad: "border-bad text-bad bg-bad/10",
+  error: "border-bad text-bad bg-bad/10",
+  revoked: "border-bad text-bad bg-bad/10",
+  info: "border-info text-info bg-info/10",
+  accepted: "border-ok text-ok bg-ok/10",
+  rejected: "border-bad text-bad bg-bad/10",
 };
 
-export function Badge({
-  children,
-  tone,
-}: {
-  children: ReactNode;
-  tone?: string | undefined;
-}) {
+export function Badge({ children, tone }: { children: ReactNode; tone?: string | undefined }) {
   const key = tone ?? (typeof children === "string" ? children : "");
   const colorClass = BADGE_COLORS[key] ?? "border-border text-muted bg-border/20";
   return (
-    <span className={`
+    <span
+      className={`
       inline-block rounded-full border px-2.5 py-1 text-xs font-medium
       transition-colors duration-150
       ${colorClass}
-    `}>
+    `}
+    >
       {children}
     </span>
   );
@@ -235,10 +233,12 @@ export function Notice({
   }[tone];
 
   return (
-    <div className={`
+    <div
+      className={`
       rounded-md border px-3 py-2 text-sm
       ${toneStyles}
-    `}>
+    `}
+    >
       {children}
     </div>
   );
@@ -249,7 +249,11 @@ export function Notice({
    ============================================================================ */
 export function ErrorText({ message }: { message?: string | null }) {
   if (!message) return null;
-  return <div className="rounded-md bg-bad/10 border border-bad/40 px-3 py-2 text-sm text-bad">{message}</div>;
+  return (
+    <div className="rounded-md bg-bad/10 border border-bad/40 px-3 py-2 text-sm text-bad">
+      {message}
+    </div>
+  );
 }
 
 /* ============================================================================
@@ -280,11 +284,7 @@ export function Spinner({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
 /* ============================================================================
    Status indicator dot
    ============================================================================ */
-export function StatusDot({
-  status,
-}: {
-  status: "ok" | "warn" | "error" | "pending" | "unknown";
-}) {
+export function StatusDot({ status }: { status: "ok" | "warn" | "error" | "pending" | "unknown" }) {
   const statusColors = {
     ok: "bg-ok",
     warn: "bg-warn",
@@ -294,10 +294,13 @@ export function StatusDot({
   }[status];
 
   return (
-    <div className={`
+    <div
+      className={`
       w-2 h-2 rounded-full ${statusColors}
       animate-pulse duration-2000
-    `} aria-label={`Status: ${status}`} />
+    `}
+      aria-label={`Status: ${status}`}
+    />
   );
 }
 

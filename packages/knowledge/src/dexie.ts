@@ -3,7 +3,12 @@
  * re-verifies it on every load. Expired bundles are deleted on load. Removing a collection deletes its bytes.
  */
 import Dexie, { type Table } from "dexie";
-import { BundleRejected, acceptDownloadedBundle, verifySignedBundle, type PinStore } from "./bundle";
+import {
+  BundleRejected,
+  acceptDownloadedBundle,
+  verifySignedBundle,
+  type PinStore,
+} from "./bundle";
 import type { OfflineIndex } from "./offline";
 import type { SignedBundle } from "./schema";
 
@@ -56,7 +61,11 @@ export class OfflineKnowledgeStore implements PinStore {
     await this.db.pins.delete(workspaceId);
   }
 
-  async save(workspaceId: string, raw: unknown, now = Date.now()): Promise<{ collection: string; documents: number }> {
+  async save(
+    workspaceId: string,
+    raw: unknown,
+    now = Date.now(),
+  ): Promise<{ collection: string; documents: number }> {
     const v = await acceptDownloadedBundle(raw, { workspaceId, pins: this, now });
     await this.db.bundles.put({
       key: `${workspaceId}/${v.manifest.collection}`,

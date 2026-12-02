@@ -66,7 +66,10 @@ export function evaluateTwin(state: RowReader, tRef: number): TwinLensView {
     staleMs: Number.MAX_SAFE_INTEGER,
     graph: g,
   });
-  const failed = [...states].filter(([, s]) => s.state === "failed").map(([id]) => id).sort();
+  const failed = [...states]
+    .filter(([, s]) => s.state === "failed")
+    .map(([id]) => id)
+    .sort();
   const causes = rootCauses(g, failed);
   const impacted = [...causes.impacted.keys()].sort();
   const down = [...new Set([...failed, ...impacted])].sort();
@@ -118,8 +121,7 @@ export function twinLens(tRef: number): Lens<TwinLensView> {
       degraded: v.degraded.length,
       pendingTriggers: v.pendingTriggers.length,
     }),
-    score: (m) =>
-      (m["criticalDown"] ?? 0) * 100 + (m["down"] ?? 0) * 10 + (m["degraded"] ?? 0),
+    score: (m) => (m["criticalDown"] ?? 0) * 100 + (m["down"] ?? 0) * 10 + (m["degraded"] ?? 0),
     rankingRule: TWIN_RANKING_RULE,
   };
 }
@@ -133,7 +135,12 @@ const label = (view: TwinLensView | null, id: string): string => {
 
 /** Builders for the hypothetical conditions of R10.1. Each returns one synthetic event. */
 export const twinOverrides = {
-  failEntity(view: TwinLensView | null, id: string, at: number, reason = "Hypothetical failure"): Override {
+  failEntity(
+    view: TwinLensView | null,
+    id: string,
+    at: number,
+    reason = "Hypothetical failure",
+  ): Override {
     return {
       label: `Fail ${label(view, id)}`,
       type: "twin.state.asserted",
@@ -146,10 +153,21 @@ export const twinOverrides = {
       label: `Restore ${label(view, id)} to service`,
       type: "twin.state.asserted",
       aggregate: { type: "twin_entity", id },
-      payload: { state: "nominal", reason: "Hypothetical restoration", expiresAt: at + HOUR_MS * 24, at },
+      payload: {
+        state: "nominal",
+        reason: "Hypothetical restoration",
+        expiresAt: at + HOUR_MS * 24,
+        at,
+      },
     };
   },
-  cutLink(view: TwinLensView | null, src: string, rel: Relation, dst: string, at: number): Override {
+  cutLink(
+    view: TwinLensView | null,
+    src: string,
+    rel: Relation,
+    dst: string,
+    at: number,
+  ): Override {
     return {
       label: `Cut link ${label(view, src)} ${rel} ${label(view, dst)}`,
       type: "twin.relationship.removed",
@@ -157,7 +175,13 @@ export const twinOverrides = {
       payload: { at },
     };
   },
-  addLink(view: TwinLensView | null, src: string, rel: Relation, dst: string, at: number): Override {
+  addLink(
+    view: TwinLensView | null,
+    src: string,
+    rel: Relation,
+    dst: string,
+    at: number,
+  ): Override {
     return {
       label: `Add link ${label(view, src)} ${rel} ${label(view, dst)}`,
       type: "twin.relationship.defined",
@@ -165,7 +189,12 @@ export const twinOverrides = {
       payload: { src, rel, dst, at },
     };
   },
-  setCriticality(view: TwinLensView | null, id: string, criticality: Criticality, at: number): Override {
+  setCriticality(
+    view: TwinLensView | null,
+    id: string,
+    criticality: Criticality,
+    at: number,
+  ): Override {
     return {
       label: `Change ${label(view, id)} criticality to ${criticality}`,
       type: "twin.entity.updated",
@@ -189,7 +218,12 @@ export const twinOverrides = {
       payload: { field: "props", value: { ...current, [name]: value }, at },
     };
   },
-  decideTrigger(triggerId: string, decision: "approve" | "reject", note: string, at: number): Override {
+  decideTrigger(
+    triggerId: string,
+    decision: "approve" | "reject",
+    note: string,
+    at: number,
+  ): Override {
     return {
       label: `${decision === "approve" ? "Approve" : "Reject"} trigger ${triggerId}`,
       type: "twin.trigger.decided",
@@ -268,10 +302,13 @@ export function recoveryAlternatives(
 }
 
 /** Twin clock at a cut: the latest `at` claim among its twin events (0 when it has none). */
-export function twinClockAt(events: readonly { occurredSource: string; occurredAt: number; type: string }[]): number {
+export function twinClockAt(
+  events: readonly { occurredSource: string; occurredAt: number; type: string }[],
+): number {
   let t = 0;
   for (const e of events) {
-    if (e.type.startsWith("twin.") && e.occurredSource === "payload.at") t = Math.max(t, e.occurredAt);
+    if (e.type.startsWith("twin.") && e.occurredSource === "payload.at")
+      t = Math.max(t, e.occurredAt);
   }
   return t;
 }

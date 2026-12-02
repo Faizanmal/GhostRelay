@@ -15,7 +15,11 @@ export function Simulated({ children }: { children?: ReactNode }) {
 
 export function FlagBadges({ flags }: { flags: TimeFlags }) {
   const items: [boolean, string, string][] = [
-    [flags.skew, "skew", "Occurrence claim and observation clock differ by more than the threshold"],
+    [
+      flags.skew,
+      "skew",
+      "Occurrence claim and observation clock differ by more than the threshold",
+    ],
     [flags.late, "late", "Reached this node long after it was recorded"],
     [flags.inversion, "inversion", "Claims to have happened before its own causal parent"],
   ];
@@ -24,7 +28,11 @@ export function FlagBadges({ flags }: { flags: TimeFlags }) {
       {items
         .filter(([on]) => on)
         .map(([, name, why]) => (
-          <span key={name} title={why} className="rounded border border-warn px-1 text-[10px] text-warn">
+          <span
+            key={name}
+            title={why}
+            className="rounded border border-warn px-1 text-[10px] text-warn"
+          >
             {name}
           </span>
         ))}
@@ -35,7 +43,9 @@ export function FlagBadges({ flags }: { flags: TimeFlags }) {
 export const iso = (ms: number | null): string => {
   if (ms === null || !Number.isFinite(ms)) return "unknown";
   const d = new Date(ms);
-  return Number.isNaN(d.getTime()) ? "invalid" : d.toISOString().replace("T", " ").replace(".000Z", "Z");
+  return Number.isNaN(d.getTime())
+    ? "invalid"
+    : d.toISOString().replace("T", " ").replace(".000Z", "Z");
 };
 
 export const short = (id: string): string => id.slice(0, 8);

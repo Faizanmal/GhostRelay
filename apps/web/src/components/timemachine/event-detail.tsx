@@ -2,7 +2,12 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { verifyIntegrity } from "@ghostrelay/kernel/core";
-import { CausalGraph, timesOf, type PreparedEvent, type PreparedLedger } from "@ghostrelay/timemachine";
+import {
+  CausalGraph,
+  timesOf,
+  type PreparedEvent,
+  type PreparedLedger,
+} from "@ghostrelay/timemachine";
 import { Badge, Button, Card } from "@/components/ui";
 import { FlagBadges, iso, moduleLink, short } from "./common";
 
@@ -52,7 +57,11 @@ export function EventDetail({
           <Button variant="secondary" onClick={onPin} data-testid="tm-pin">
             {pinned ? "Unpin" : "Pin to investigation"}
           </Button>
-          <Button variant="secondary" onClick={() => onCausalCut(event.id)} data-testid="tm-causal-cut">
+          <Button
+            variant="secondary"
+            onClick={() => onCausalCut(event.id)}
+            data-testid="tm-causal-cut"
+          >
             View causal past
           </Button>
         </div>
@@ -66,13 +75,29 @@ export function EventDetail({
         </p>
         <table className="w-full text-sm" aria-label="Time axes">
           <tbody>
-            <TimeRow name="Occurrence" value={iso(t.occurredAt)} note={`claim, from ${t.occurredSource}`} />
-            <TimeRow name="Observation" value={iso(t.observedAt)} note="authoring device clock (advisory)" />
-            <TimeRow name="Causal order" value={`lamport ${String(t.lamport)}, position ${String(t.linIndex)}`} note="trusted" />
+            <TimeRow
+              name="Occurrence"
+              value={iso(t.occurredAt)}
+              note={`claim, from ${t.occurredSource}`}
+            />
+            <TimeRow
+              name="Observation"
+              value={iso(t.observedAt)}
+              note="authoring device clock (advisory)"
+            />
+            <TimeRow
+              name="Causal order"
+              value={`lamport ${String(t.lamport)}, position ${String(t.linIndex)}`}
+              note="trusted"
+            />
             <TimeRow
               name="Receipt"
               value={iso(t.receivedAt)}
-              note={t.receivedAt === null ? "unknown: held before recording began" : "first held by this node"}
+              note={
+                t.receivedAt === null
+                  ? "unknown: held before recording began"
+                  : "first held by this node"
+              }
             />
           </tbody>
         </table>
@@ -91,16 +116,27 @@ export function EventDetail({
             Open {link.label} record
           </Link>
           {" · "}
-          {nb.parents.length} parent(s), {nb.children.length} child(ren), {concurrentCount} concurrent event(s)
+          {nb.parents.length} parent(s), {nb.children.length} child(ren), {concurrentCount}{" "}
+          concurrent event(s)
         </p>
         <div className="flex flex-wrap gap-1 text-xs">
           {nb.parents.map((p) => (
-            <button key={p} type="button" className="rounded border border-border px-1 hover:bg-border/40" onClick={() => onSelect(p)}>
+            <button
+              key={p}
+              type="button"
+              className="rounded border border-border px-1 hover:bg-border/40"
+              onClick={() => onSelect(p)}
+            >
               parent {short(p)}
             </button>
           ))}
           {nb.children.map((c) => (
-            <button key={c} type="button" className="rounded border border-border px-1 hover:bg-border/40" onClick={() => onSelect(c)}>
+            <button
+              key={c}
+              type="button"
+              className="rounded border border-border px-1 hover:bg-border/40"
+              onClick={() => onSelect(c)}
+            >
               child {short(c)}
             </button>
           ))}

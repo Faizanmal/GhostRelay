@@ -24,10 +24,21 @@ export interface Filters {
   assetId: string;
 }
 
-export const NO_FILTERS: Filters = { type: "", actor: "", aggregate: "", status: "all", anomalies: false, assetId: "" };
+export const NO_FILTERS: Filters = {
+  type: "",
+  actor: "",
+  aggregate: "",
+  status: "all",
+  anomalies: false,
+  assetId: "",
+};
 
 /** Whether an event concerns the selected asset or twin entity. */
-export function matchesAsset(e: PreparedEvent, assetId: string, linked: ReadonlySet<string>): boolean {
+export function matchesAsset(
+  e: PreparedEvent,
+  assetId: string,
+  linked: ReadonlySet<string>,
+): boolean {
   if (!assetId) return true;
   const h = e.event.header;
   const p = e.event.payload;
@@ -80,7 +91,12 @@ export function Controls(props: {
         <Button variant="secondary" aria-label="Go to start" onClick={act(() => pb.seek(0))}>
           |&lt;
         </Button>
-        <Button variant="secondary" aria-label="Step back" data-testid="tm-back" onClick={act(() => pb.stepBack())}>
+        <Button
+          variant="secondary"
+          aria-label="Step back"
+          data-testid="tm-back"
+          onClick={act(() => pb.stepBack())}
+        >
           &lt;
         </Button>
         <Button
@@ -90,7 +106,12 @@ export function Controls(props: {
         >
           {pb.playing ? "Pause" : "Play"}
         </Button>
-        <Button variant="secondary" aria-label="Step forward" data-testid="tm-forward" onClick={act(() => pb.step())}>
+        <Button
+          variant="secondary"
+          aria-label="Step forward"
+          data-testid="tm-forward"
+          onClick={act(() => pb.step())}
+        >
           &gt;
         </Button>
         <Button variant="secondary" aria-label="Go to end" onClick={act(() => pb.seek(pb.length))}>
@@ -110,15 +131,31 @@ export function Controls(props: {
             </option>
           ))}
         </Select>
-        <Select label="Order by" value={props.axis} onChange={(e) => props.onAxis(e.target.value as Axis)} data-testid="tm-axis">
+        <Select
+          label="Order by"
+          value={props.axis}
+          onChange={(e) => props.onAxis(e.target.value as Axis)}
+          data-testid="tm-axis"
+        >
           {AXES.map((a) => (
             <option key={a} value={a}>
-              {{ causal: "Causal (trusted)", occurred: "Occurrence (claim)", observed: "Observation (device clock)", received: "Receipt (this node)" }[a]}
+              {
+                {
+                  causal: "Causal (trusted)",
+                  occurred: "Occurrence (claim)",
+                  observed: "Observation (device clock)",
+                  received: "Receipt (this node)",
+                }[a]
+              }
             </option>
           ))}
         </Select>
         {props.axis === "occurred" && props.sources.length > 1 && (
-          <Select label="Clock" value={props.source} onChange={(e) => props.onSource(e.target.value as OccurredSource | "")}>
+          <Select
+            label="Clock"
+            value={props.source}
+            onChange={(e) => props.onSource(e.target.value as OccurredSource | "")}
+          >
             <option value="">all (mixed clocks)</option>
             {props.sources.map((s) => (
               <option key={s} value={s}>
@@ -217,7 +254,10 @@ export function EventList({
   selected: string | null;
   onSelect: (id: string) => void;
 }) {
-  const included = useMemo(() => new Set(order.slice(0, position).map((e) => e.id)), [order, position]);
+  const included = useMemo(
+    () => new Set(order.slice(0, position).map((e) => e.id)),
+    [order, position],
+  );
   // Window around the playhead: the last included event within the filtered list.
   let head = -1;
   events.forEach((e, i) => {
@@ -252,11 +292,21 @@ export function EventList({
               >
                 <td className="p-1 text-muted">{e.linIndex}</td>
                 <td className="p-1">
-                  <button type="button" className="text-left hover:underline" onClick={() => onSelect(e.id)}>
+                  <button
+                    type="button"
+                    className="text-left hover:underline"
+                    onClick={() => onSelect(e.id)}
+                  >
                     {h.type}
                   </button>
-                  {e.status === "SUSPECT" && <span className="ml-1 rounded border border-bad px-1 text-[10px] text-bad">SUSPECT</span>}
-                  {e.projected === null && <span className="ml-1 text-[10px] text-muted">not projected</span>}
+                  {e.status === "SUSPECT" && (
+                    <span className="ml-1 rounded border border-bad px-1 text-[10px] text-bad">
+                      SUSPECT
+                    </span>
+                  )}
+                  {e.projected === null && (
+                    <span className="ml-1 text-[10px] text-muted">not projected</span>
+                  )}
                 </td>
                 <td className="p-1">{h.actor}</td>
                 <td className="p-1 text-muted">
@@ -281,8 +331,8 @@ export function EventList({
         </tbody>
       </table>
       <p className="p-1 text-[10px] text-muted">
-        Showing {rows.length} of {events.length} matching events around the playhead. Dimmed rows are after the playhead.
-        {" "}Short ids: {rows[0] ? short(rows[0].id) : "-"}...
+        Showing {rows.length} of {events.length} matching events around the playhead. Dimmed rows
+        are after the playhead. Short ids: {rows[0] ? short(rows[0].id) : "-"}...
       </p>
     </div>
   );

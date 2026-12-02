@@ -83,11 +83,13 @@ export function CommandCenterLayout({
       <div className="flex flex-1 overflow-hidden gap-0">
         {/* Sidebar */}
         {sidebarOpen && (
-          <aside className="
+          <aside
+            className="
             w-56 border-r border-border bg-panel overflow-y-auto
             hidden sm:block
             transition-all duration-200
-          ">
+          "
+          >
             <nav className="p-3 space-y-1">
               {navItems.map((item) => (
                 <NavButton key={item.id} item={item} />
@@ -98,32 +100,26 @@ export function CommandCenterLayout({
 
         {/* Content area */}
         <main className="flex-1 overflow-y-auto">
-          <div className="p-4 sm:p-6 space-y-4">
-            {children}
-          </div>
+          <div className="p-4 sm:p-6 space-y-4">{children}</div>
         </main>
 
         {/* Context panel (right side) */}
         {contextPanel && (
-          <aside className="
+          <aside
+            className="
             w-80 border-l border-border bg-panel overflow-y-auto
             hidden lg:block
             transition-all duration-200
-          ">
-            <div className="p-4 space-y-4">
-              {contextPanel}
-            </div>
+          "
+          >
+            <div className="p-4 space-y-4">{contextPanel}</div>
           </aside>
         )}
       </div>
 
       {/* Toggle sidebar on mobile */}
       <div className="sm:hidden fixed bottom-4 left-4 z-50">
-        <Button
-          size="sm"
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          title="Toggle navigation"
-        >
+        <Button size="sm" onClick={() => setSidebarOpen(!sidebarOpen)} title="Toggle navigation">
           {sidebarOpen ? "Close" : "Menu"}
         </Button>
       </div>
@@ -135,11 +131,12 @@ export function CommandCenterLayout({
  * Navigation button with status indicator and badge
  */
 function NavButton({ item }: { item: NavItem }) {
-  const statusColor = {
-    ok: "text-ok",
-    warn: "text-warn",
-    error: "text-bad",
-  }[item.status ?? "ok"] ?? "text-ok";
+  const statusColor =
+    {
+      ok: "text-ok",
+      warn: "text-warn",
+      error: "text-bad",
+    }[item.status ?? "ok"] ?? "text-ok";
 
   return (
     <a

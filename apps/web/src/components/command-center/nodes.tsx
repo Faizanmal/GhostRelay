@@ -102,7 +102,7 @@ export function NodesScreen() {
   const filteredNodes = nodes.filter(
     (node) =>
       node.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      node.id.toLowerCase().includes(searchQuery.toLowerCase())
+      node.id.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const formatBytes = (bytes: number) => {
@@ -149,9 +149,21 @@ export function NodesScreen() {
       {/* Status summary */}
       <div className="grid gap-4 sm:grid-cols-4">
         {[
-          { label: "Online", count: nodes.filter((n) => n.status === "online").length, color: "ok" },
-          { label: "Degraded", count: nodes.filter((n) => n.status === "degraded").length, color: "warn" },
-          { label: "Offline", count: nodes.filter((n) => n.status === "offline").length, color: "bad" },
+          {
+            label: "Online",
+            count: nodes.filter((n) => n.status === "online").length,
+            color: "ok",
+          },
+          {
+            label: "Degraded",
+            count: nodes.filter((n) => n.status === "degraded").length,
+            color: "warn",
+          },
+          {
+            label: "Offline",
+            count: nodes.filter((n) => n.status === "offline").length,
+            color: "bad",
+          },
           { label: "Total", count: nodes.length, color: "info" },
         ].map((stat) => (
           <Card key={stat.label} compact>
@@ -196,7 +208,9 @@ export function NodesScreen() {
                     </td>
                     <td className="py-3 px-3">
                       <div className="text-xs">
-                        <p>{formatBytes(node.storageUsed)} / {formatBytes(node.storageTotal)}</p>
+                        <p>
+                          {formatBytes(node.storageUsed)} / {formatBytes(node.storageTotal)}
+                        </p>
                         <div className="mt-1 w-24 bg-border rounded-full h-1.5">
                           <div
                             className={`h-full rounded-full transition-all duration-300 bg-${storageStatus(storageP)}`}
@@ -228,11 +242,7 @@ export function NodesScreen() {
                       </div>
                     </td>
                     <td className="py-3 px-3 text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setSelectedNode(node.id)}
-                      >
+                      <Button variant="ghost" size="sm" onClick={() => setSelectedNode(node.id)}>
                         Details
                       </Button>
                     </td>
@@ -248,7 +258,11 @@ export function NodesScreen() {
       {selectedNode && (
         <Card
           title={`Node: ${nodes.find((n) => n.id === selectedNode)?.name}`}
-          actions={<Button variant="ghost" size="sm" onClick={() => setSelectedNode(null)}>×</Button>}
+          actions={
+            <Button variant="ghost" size="sm" onClick={() => setSelectedNode(null)}>
+              ×
+            </Button>
+          }
         >
           {(() => {
             const node = nodes.find((n) => n.id === selectedNode);
@@ -256,12 +270,30 @@ export function NodesScreen() {
             return (
               <div className="space-y-3 text-sm">
                 <div className="grid grid-cols-2 gap-3">
-                  <div><p className="text-muted">ID</p><p className="font-mono text-xs">{node.id}</p></div>
-                  <div><p className="text-muted">Version</p><p>{node.version}</p></div>
-                  <div><p className="text-muted">Environment</p><p className="capitalize">{node.environment}</p></div>
-                  <div><p className="text-muted">Events</p><p>{node.eventCount.toLocaleString()}</p></div>
-                  <div><p className="text-muted">Pending Sync</p><p>{node.pendingSync}</p></div>
-                  <div><p className="text-muted">Last Heartbeat</p><p>{node.lastHeartbeat}</p></div>
+                  <div>
+                    <p className="text-muted">ID</p>
+                    <p className="font-mono text-xs">{node.id}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted">Version</p>
+                    <p>{node.version}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted">Environment</p>
+                    <p className="capitalize">{node.environment}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted">Events</p>
+                    <p>{node.eventCount.toLocaleString()}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted">Pending Sync</p>
+                    <p>{node.pendingSync}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted">Last Heartbeat</p>
+                    <p>{node.lastHeartbeat}</p>
+                  </div>
                 </div>
               </div>
             );

@@ -12,7 +12,12 @@
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
-import { BundleManifestSchema, SignedBundleSchema, type BundleManifest, type SignedBundle } from "./schema";
+import {
+  BundleManifestSchema,
+  SignedBundleSchema,
+  type BundleManifest,
+  type SignedBundle,
+} from "./schema";
 
 export const TAG_BUNDLE = new TextEncoder().encode("ghostrelay/kb-bundle/v1\u0000");
 
@@ -35,7 +40,8 @@ export class BundleRejected extends Error {
 }
 
 export function b64uDecode(s: string): Uint8Array {
-  if (!/^[A-Za-z0-9_-]*$/.test(s) || s.length > 8192) throw new BundleRejected("malformed", "bad base64url");
+  if (!/^[A-Za-z0-9_-]*$/.test(s) || s.length > 8192)
+    throw new BundleRejected("malformed", "bad base64url");
   const b64 = s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4);
   const bin = atob(b64);
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
@@ -68,15 +74,23 @@ export function verifySignedBundle(
   if (!parsed.success) throw new BundleRejected("malformed", "not a signed bundle");
   const signed = parsed.data;
   if (signed.public_key !== expect.publicKey)
-    throw new BundleRejected("key-not-pinned", "bundle is signed by a key that is not pinned for this workspace");
+    throw new BundleRejected(
+      "key-not-pinned",
+      "bundle is signed by a key that is not pinned for this workspace",
+    );
   const body = new TextEncoder().encode(signed.manifest_json);
   if (bytesToHex(sha256(body)) !== signed.manifest_sha256)
     throw new BundleRejected("hash-mismatch", "manifest hash does not match");
   let ok = false;
   try {
-    ok = ed25519.verify(b64uDecode(signed.signature), concat(TAG_BUNDLE, body), b64uDecode(signed.public_key), {
-      zip215: false,
-    });
+    ok = ed25519.verify(
+      b64uDecode(signed.signature),
+      concat(TAG_BUNDLE, body),
+      b64uDecode(signed.public_key),
+      {
+        zip215: false,
+      },
+    );
   } catch {
     ok = false;
   }
@@ -88,7 +102,8 @@ export function verifySignedBundle(
     throw new BundleRejected("malformed", "manifest is not JSON");
   }
   const m = BundleManifestSchema.safeParse(json);
-  if (!m.success) throw new BundleRejected("malformed", "manifest does not match the bundle schema");
+  if (!m.success)
+    throw new BundleRejected("malformed", "manifest does not match the bundle schema");
   if (m.data.workspace_id !== expect.workspaceId)
     throw new BundleRejected("wrong-workspace", "bundle belongs to another workspace");
   if (Date.parse(m.data.expires_at) <= expect.now)
@@ -105,7 +120,11 @@ export async function acceptDownloadedBundle(
   if (!parsed.success) throw new BundleRejected("malformed", "not a signed bundle");
   const pinned = await o.pins.pinned(o.workspaceId);
   const key = pinned ?? parsed.data.public_key;
-  const verified = verifySignedBundle(raw, { workspaceId: o.workspaceId, publicKey: key, now: o.now });
+  const verified = verifySignedBundle(raw, {
+    workspaceId: o.workspaceId,
+    publicKey: key,
+    now: o.now,
+  });
   if (!pinned) await o.pins.pin(o.workspaceId, key);
   return verified;
 }

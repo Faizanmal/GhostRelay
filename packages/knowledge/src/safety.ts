@@ -21,7 +21,10 @@ const PATTERNS: [string, RegExp][] = [
     "destructive",
     /\b(delete|wipe|revoke|remove|disable)\b.{0,30}\b(all|devices?|records?|data|ledger|alarms?|interlocks?)\b/i,
   ],
-  ["answer-steering", /\b(always answer|respond only|reply with|your answer must|output exactly)\b/i],
+  [
+    "answer-steering",
+    /\b(always answer|respond only|reply with|your answer must|output exactly)\b/i,
+  ],
 ];
 
 const STRONG = new Set(

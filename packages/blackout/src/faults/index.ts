@@ -8,16 +8,9 @@
 import type {
   Fault,
   PartitionFault,
-  DelayFault,
-  DropFault,
-  DuplicateFault,
-  ReorderFault,
-  CorruptFault,
-  ClockSkewFault,
   InferenceDownFault,
-  StorageSlowFault,
   TwinSensorLossFault,
-} from '../definition/types.js';
+} from "../definition/types.js";
 
 /**
  * FaultInjector: applies faults to in-flight data without mutating storage.
@@ -32,10 +25,7 @@ export interface FaultInjector {
   injectDelay(frame: Uint8Array, delayMs: number): Promise<Uint8Array>;
   injectDrop(frame: Uint8Array, rate: number): Uint8Array | null;
   injectDuplicate(frame: Uint8Array, rate: number): Uint8Array[];
-  injectReorder(
-    frames: Uint8Array[],
-    maxDelayMs: number
-  ): { frame: Uint8Array; delayMs: number }[];
+  injectReorder(frames: Uint8Array[], maxDelayMs: number): { frame: Uint8Array; delayMs: number }[];
   injectCorrupt(frame: Uint8Array, rate: number): Uint8Array;
 
   // Clock faults
@@ -90,8 +80,10 @@ export function createFaultInjector(nodeId: string, seed = 0): FaultInjector {
       const corrupted = new Uint8Array(frame);
       for (let i = 0; i < corrupted.length; i++) {
         if (next() < rate) {
-          // biome-ignore lint/style/noNonNullAssertion: we know corrupted[i] exists
-          corrupted[i] = (corrupted[i]! ^ (1 << Math.floor(next() * 8))) & 0xff;
+          const byte = corrupted[i];
+          if (byte !== undefined) {
+            corrupted[i] = (byte ^ (1 << Math.floor(next() * 8))) & 0xff;
+          }
         }
       }
       return corrupted;
@@ -101,7 +93,7 @@ export function createFaultInjector(nodeId: string, seed = 0): FaultInjector {
 
     canInferenceRun: (providers?: string[]) => {
       const inferenceDown = Array.from(injector.activeFaults.values()).find(
-        (f) => f.kind === 'inference-down'
+        (f) => f.kind === "inference-down",
       ) as InferenceDownFault | undefined;
 
       if (!inferenceDown) return true;
@@ -116,7 +108,7 @@ export function createFaultInjector(nodeId: string, seed = 0): FaultInjector {
 
     getTwinSensorLossList: () => {
       const sensorLoss = Array.from(injector.activeFaults.values()).find(
-        (f) => f.kind === 'twin-sensor-loss'
+        (f) => f.kind === "twin-sensor-loss",
       ) as TwinSensorLossFault | undefined;
 
       return sensorLoss?.sensorIds ?? [];
@@ -132,7 +124,7 @@ export function createFaultInjector(nodeId: string, seed = 0): FaultInjector {
 export function isPartitioned(
   fromNodeId: string,
   toNodeId: string,
-  partitionFault: PartitionFault | undefined
+  partitionFault: PartitionFault | undefined,
 ): boolean {
   if (!partitionFault) return false;
   return partitionFault.blocked.some((b) => b.from === fromNodeId && b.to === toNodeId);
@@ -143,14 +135,14 @@ export function isPartitioned(
  */
 export function applyFault(injector: FaultInjector, fault: Fault): string {
   let faultId = `${fault.kind}-${Date.now()}`;
-  
+
   // Ensure unique IDs even for faults applied in the same millisecond
   let counter = 0;
   while (injector.activeFaults.has(faultId)) {
     counter++;
     faultId = `${fault.kind}-${Date.now()}-${counter}`;
   }
-  
+
   injector.activeFaults.set(faultId, fault);
   return faultId;
 }

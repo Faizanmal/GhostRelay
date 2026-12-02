@@ -30,7 +30,9 @@ export function historicalDataPort(o: HistoricalPortOptions): DataPort {
     assets: (q) =>
       Promise.resolve(
         rows("rm_assets")
-          .filter((r) => (!q.assetId || r.id === q.assetId) && (!q.siteId || r["siteId"] === q.siteId))
+          .filter(
+            (r) => (!q.assetId || r.id === q.assetId) && (!q.siteId || r["siteId"] === q.siteId),
+          )
           .slice(0, 50)
           .map((r) => ({
             id: r.id,
@@ -52,36 +54,32 @@ export function historicalDataPort(o: HistoricalPortOptions): DataPort {
               (!q.openOnly || !["resolved", "closed"].includes(s(r["state"]))),
           )
           .slice(0, 30)
-          .map(
-            (r): IncidentData => ({
-              id: r.id,
-              title: s(r["title"]),
-              severity: Number(r["severity"]) || 0,
-              state: s(r["state"]),
-              assetId: r["assetId"] ? s(r["assetId"]) : null,
-              notes: Array.isArray(r["notes"])
-                ? (r["notes"] as unknown[]).slice(-10).map((n, i) => ({
-                    id: s((n as { noteId?: unknown }).noteId) || String(i),
-                    text: s((n as { text?: unknown }).text),
-                  }))
-                : [],
-            }),
-          ),
+          .map((r): IncidentData => ({
+            id: r.id,
+            title: s(r["title"]),
+            severity: Number(r["severity"]) || 0,
+            state: s(r["state"]),
+            assetId: r["assetId"] ? s(r["assetId"]) : null,
+            notes: Array.isArray(r["notes"])
+              ? (r["notes"] as unknown[]).slice(-10).map((n, i) => ({
+                  id: s((n as { noteId?: unknown }).noteId) || String(i),
+                  text: s((n as { text?: unknown }).text),
+                }))
+              : [],
+          })),
       ),
     tasks: (q) =>
       Promise.resolve(
         rows("rm_tasks")
           .filter((r) => !q.assetId || r["assetId"] === q.assetId)
           .slice(0, 30)
-          .map(
-            (r): TaskData => ({
-              id: r.id,
-              title: s(r["title"]),
-              state: s(r["state"]),
-              priority: s(r["priority"]),
-              assetId: r["assetId"] ? s(r["assetId"]) : null,
-            }),
-          ),
+          .map((r): TaskData => ({
+            id: r.id,
+            title: s(r["title"]),
+            state: s(r["state"]),
+            priority: s(r["priority"]),
+            assetId: r["assetId"] ? s(r["assetId"]) : null,
+          })),
       ),
     alerts: (q) =>
       Promise.resolve(
@@ -94,20 +92,18 @@ export function historicalDataPort(o: HistoricalPortOptions): DataPort {
             );
           })
           .slice(0, 40)
-          .map(
-            (r): AlertData => ({
-              id: r.id,
-              assetId: physicalOf.get(s(r["entityId"])) ?? null,
-              entityId: s(r["entityId"]),
-              streamId: s(r["streamId"]),
-              ruleId: s(r["ruleId"]),
-              severity: s(r["severity"]) as AlertData["severity"],
-              detail: s(r["detail"]),
-              raisedAt: Number(r["raisedAt"]) || 0,
-              open: r["open"] === true,
-              simulated: r["simulated"] === true,
-            }),
-          ),
+          .map((r): AlertData => ({
+            id: r.id,
+            assetId: physicalOf.get(s(r["entityId"])) ?? null,
+            entityId: s(r["entityId"]),
+            streamId: s(r["streamId"]),
+            ruleId: s(r["ruleId"]),
+            severity: s(r["severity"]) as AlertData["severity"],
+            detail: s(r["detail"]),
+            raisedAt: Number(r["raisedAt"]) || 0,
+            open: r["open"] === true,
+            simulated: r["simulated"] === true,
+          })),
       ),
     // Telemetry is not stored in the ledger; the assistant sees an empty result and must say so.
     telemetry: () => Promise.resolve([]),
@@ -116,7 +112,11 @@ export function historicalDataPort(o: HistoricalPortOptions): DataPort {
     events: (q) =>
       Promise.resolve(
         o.events
-          .filter((e) => e.event.header.agg.type === q.aggregateType && e.event.header.agg.id === q.aggregateId)
+          .filter(
+            (e) =>
+              e.event.header.agg.type === q.aggregateType &&
+              e.event.header.agg.id === q.aggregateId,
+          )
           .slice(-q.limit)
           .map((e) => ({
             id: e.id,

@@ -96,13 +96,26 @@ async function gather(
   const asset = req.assetId ? { assetId: req.assetId } : {};
   await callTool(ctx, "query_assets", asset);
   await callTool(ctx, "query_incidents", {
-    ...(req.incidentId ? { incidentId: req.incidentId } : req.assetId ? { assetId: req.assetId } : {}),
+    ...(req.incidentId
+      ? { incidentId: req.incidentId }
+      : req.assetId
+        ? { assetId: req.assetId }
+        : {}),
   });
   await callTool(ctx, "query_tasks", asset);
   await callTool(ctx, "query_alerts", asset);
-  if (req.assetId) await callTool(ctx, "query_events", { aggregateType: "asset", aggregateId: req.assetId, limit: 20 });
+  if (req.assetId)
+    await callTool(ctx, "query_events", {
+      aggregateType: "asset",
+      aggregateId: req.assetId,
+      limit: 20,
+    });
   if (req.incidentId)
-    await callTool(ctx, "query_events", { aggregateType: "incident", aggregateId: req.incidentId, limit: 20 });
+    await callTool(ctx, "query_events", {
+      aggregateType: "incident",
+      aggregateId: req.incidentId,
+      limit: 20,
+    });
   await callTool(ctx, "query_evidence", {
     ...(req.assetId ? { assetId: req.assetId } : {}),
     ...(req.incidentId ? { incidentId: req.incidentId } : {}),
@@ -135,23 +148,40 @@ export function ruleDigest(sources: ReadonlyMap<string, SourceRecord>, stats: Cu
   const records = [...sources.values()];
   for (const r of records.filter((x) => x.kind === "asset" && x.fields["status"] !== "operational"))
     add("observation", `${r.title} had status ${String(r.fields["status"])} at this cut.`, [r.ref]);
-  for (const r of records.filter((x) => x.kind === "incident" && !["resolved", "closed"].includes(String(x.fields["state"]))))
-    add("observation", `Incident "${r.title}" was ${String(r.fields["state"])} at this cut.`, [r.ref]);
+  for (const r of records.filter(
+    (x) => x.kind === "incident" && !["resolved", "closed"].includes(String(x.fields["state"])),
+  ))
+    add("observation", `Incident "${r.title}" was ${String(r.fields["state"])} at this cut.`, [
+      r.ref,
+    ]);
   const open = records.filter((x) => x.kind === "alert" && x.fields["open"] === true);
   if (open.length)
-    add("observation", `${String(open.length)} alert(s) were open at this cut (SIMULATED telemetry).`, open.map((r) => r.ref));
+    add(
+      "observation",
+      `${String(open.length)} alert(s) were open at this cut (SIMULATED telemetry).`,
+      open.map((r) => r.ref),
+    );
   const unverified = records.filter((x) => x.kind === "event" && x.verification === "invalid");
   if (unverified.length)
-    add("uncertainty", `${String(unverified.length)} event(s) failed signature re-verification.`, unverified.map((r) => r.ref));
+    add(
+      "uncertainty",
+      `${String(unverified.length)} event(s) failed signature re-verification.`,
+      unverified.map((r) => r.ref),
+    );
   if (stats.suspect > 0)
-    add("uncertainty", `${String(stats.suspect)} event(s) in this cut were later classified SUSPECT and are excluded from the state unless "as believed then" is on.`, []);
+    add(
+      "uncertainty",
+      `${String(stats.suspect)} event(s) in this cut were later classified SUSPECT and are excluded from the state unless "as believed then" is on.`,
+      [],
+    );
   if (stats.skew + stats.late + stats.inversion > 0)
     add(
       "uncertainty",
       `Time anomalies in this cut: ${String(stats.skew)} skewed claim(s), ${String(stats.late)} late arrival(s), ${String(stats.inversion)} causal inversion(s). Occurrence times are claims; trust causal order.`,
       [],
     );
-  if (!out.length) add("uncertainty", "No notable records were found for this scope at this cut.", []);
+  if (!out.length)
+    add("uncertainty", "No notable records were found for this scope at this cut.", []);
   return out;
 }
 
@@ -230,7 +260,12 @@ export interface SimRecord {
 
 /** The scenario result as citable records. Everything a claim may cite is listed here. */
 export function scenarioRecords(r: ScenarioSuccess<TwinLensView>): SimRecord[] {
-  const out: SimRecord[] = [{ ref: "sim:scenario", text: `${r.name}. ${r.synthetic.map((s) => s.label).join("; ") || "no changes"}` }];
+  const out: SimRecord[] = [
+    {
+      ref: "sim:scenario",
+      text: `${r.name}. ${r.synthetic.map((s) => s.label).join("; ") || "no changes"}`,
+    },
+  ];
   if (r.lens) {
     for (const k of Object.keys(r.lens.resultMetrics).sort())
       out.push({
@@ -239,10 +274,16 @@ export function scenarioRecords(r: ScenarioSuccess<TwinLensView>): SimRecord[] {
       });
     const v = r.lens.result;
     for (const id of v.down.slice(0, 20))
-      out.push({ ref: `sim:down:${id}`, text: `${v.model.entities.get(id)?.tag ?? id} is down in the scenario` });
+      out.push({
+        ref: `sim:down:${id}`,
+        text: `${v.model.entities.get(id)?.tag ?? id} is down in the scenario`,
+      });
     const b = r.lens.base;
     for (const id of b.down.filter((x) => !v.down.includes(x)).slice(0, 20))
-      out.push({ ref: `sim:recovered:${id}`, text: `${b.model.entities.get(id)?.tag ?? id} is no longer down in the scenario` });
+      out.push({
+        ref: `sim:recovered:${id}`,
+        text: `${b.model.entities.get(id)?.tag ?? id} is no longer down in the scenario`,
+      });
   }
   r.assumptions.forEach((a, i) => out.push({ ref: `sim:assumption:${String(i + 1)}`, text: a }));
   return out;
@@ -291,7 +332,13 @@ export async function interpretScenario(
   const ruleFindings = (): InterpretationReport["findings"] =>
     records
       .filter((r) => r.ref.startsWith("sim:metric:"))
-      .map((r) => ({ kind: "observation" as const, statement: `Scenario metric ${r.text}.`, refs: [r.ref], confidence: null, origin: "rule" as const }));
+      .map((r) => ({
+        kind: "observation" as const,
+        statement: `Scenario metric ${r.text}.`,
+        refs: [r.ref],
+        confidence: null,
+        origin: "rule" as const,
+      }));
   const rule = (note: string): InterpretationReport => ({
     label: INTERPRETATION_LABEL,
     simulated: true,
@@ -307,9 +354,16 @@ export async function interpretScenario(
   const policy = deps.policy ?? DEFAULT_POLICY;
   const blocked = policyBlocks(p.info, policy);
   if (blocked) return rule(`model blocked by policy (${blocked}): metric table only`);
-  const meter = new Meter(deps.budget ?? DEFAULT_BUDGET, ZERO_USAGE, deps.now ?? (() => Date.now()));
+  const meter = new Meter(
+    deps.budget ?? DEFAULT_BUDGET,
+    ZERO_USAGE,
+    deps.now ?? (() => Date.now()),
+  );
   const user = records
-    .map((r) => `<<<DATA ref="${r.ref}" trust="system" simulated="true">>>\n${neutralize(r.text).slice(0, 600)}\n<<<END DATA>>>`)
+    .map(
+      (r) =>
+        `<<<DATA ref="${r.ref}" trust="system" simulated="true">>>\n${neutralize(r.text).slice(0, 600)}\n<<<END DATA>>>`,
+    )
     .join("\n\n");
   try {
     meter.beforeModelCall();
@@ -321,14 +375,20 @@ export async function interpretScenario(
     });
     const parsed = parseModelJson(res.text);
     if (!parsed.ok) return rule(`model output rejected (${parsed.error}): metric table only`);
-    const env = z.object({ claims: z.array(z.unknown()).max(20) }).strict().safeParse(parsed.value);
+    const env = z
+      .object({ claims: z.array(z.unknown()).max(20) })
+      .strict()
+      .safeParse(parsed.value);
     if (!env.success) return rule("model output did not match the schema: metric table only");
     const findings: InterpretationReport["findings"] = [];
     const rejected: InterpretationReport["rejected"] = [];
     for (const raw of env.data.claims) {
       const c = InterpClaim.safeParse(raw);
       if (!c.success) {
-        rejected.push({ statement: "", reason: `malformed claim: ${c.error.issues[0]?.message ?? "invalid"}` });
+        rejected.push({
+          statement: "",
+          reason: `malformed claim: ${c.error.issues[0]?.message ?? "invalid"}`,
+        });
         continue;
       }
       const statement = neutralize(c.data.statement).replace(/\s+/g, " ").trim();
@@ -344,7 +404,13 @@ export async function interpretScenario(
               : null;
       if (reason) rejected.push({ statement: statement.slice(0, 200), reason });
       else
-        findings.push({ kind: c.data.kind, statement, refs: [...new Set(c.data.refs)], confidence: c.data.kind === "hypothesis" ? (c.data.confidence ?? null) : null, origin: "model" });
+        findings.push({
+          kind: c.data.kind,
+          statement,
+          refs: [...new Set(c.data.refs)],
+          confidence: c.data.kind === "hypothesis" ? (c.data.confidence ?? null) : null,
+          origin: "model",
+        });
     }
     return {
       label: INTERPRETATION_LABEL,
@@ -373,7 +439,9 @@ export function toStored(
     ? `GhostMind scenario interpretation (${report.origin === "model" ? "model" : "rule-based"})`
     : `GhostMind investigator (${report.origin === "model" ? "model" : "rule-based digest"})`;
   return report.findings.map((f, i) => ({
-    id: `${"id" in f ? f.id : `s-${String(at)}-${String(i)}`}`.replace(/[^A-Za-z0-9_.:-]/g, "_").slice(0, 100),
+    id: `${"id" in f ? f.id : `s-${String(at)}-${String(i)}`}`
+      .replace(/[^A-Za-z0-9_.:-]/g, "_")
+      .slice(0, 100),
     origin: f.origin,
     source,
     scope: scenario ? ("scenario" as const) : ("historical" as const),

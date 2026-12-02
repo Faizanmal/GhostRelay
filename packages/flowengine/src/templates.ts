@@ -275,7 +275,8 @@ export const PROCEDURE_LOOKUP: Template = {
       }),
       n("noproc", "task", "Repair task, no procedure found", 160, 240, {
         title: "Repair {{trigger.input.equipment}} (no procedure on this device)",
-        description: "No matching procedure was found offline. Contact the supervisor before isolating.",
+        description:
+          "No matching procedure was found offline. Contact the supervisor before isolating.",
         priority: "high",
         assetIdVar: null,
       }),

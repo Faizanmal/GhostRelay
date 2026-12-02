@@ -8,23 +8,23 @@
  * - Protect against unintended failures: require explicit scope, lab mode, watchdog timer
  */
 
-import type { Cut } from '@ghostrelay/timemachine';
+import type { Cut } from "@ghostrelay/timemachine";
 
 /**
  * Fault type: what breaks during an experiment.
  * All faults are in-flight only; stored data is never corrupted.
  */
 export type FaultKind =
-  | 'partition'      // Network partition between nodes
-  | 'delay'          // Add latency to messages
-  | 'drop'           // Discard messages
-  | 'duplicate'      // Repeat messages
-  | 'reorder'        // Out-of-order delivery
-  | 'corrupt'        // Bit-flip in-flight frames
-  | 'clock-skew'     // Virtual clock drift (sim) or Clock port override (rig)
-  | 'inference-down' // Model provider unavailable
-  | 'storage-slow'   // Storage latency (sim only)
-  | 'twin-sensor-loss'; // Twin telemetry source disconnect
+  | "partition" // Network partition between nodes
+  | "delay" // Add latency to messages
+  | "drop" // Discard messages
+  | "duplicate" // Repeat messages
+  | "reorder" // Out-of-order delivery
+  | "corrupt" // Bit-flip in-flight frames
+  | "clock-skew" // Virtual clock drift (sim) or Clock port override (rig)
+  | "inference-down" // Model provider unavailable
+  | "storage-slow" // Storage latency (sim only)
+  | "twin-sensor-loss"; // Twin telemetry source disconnect
 
 /**
  * Partition fault: specify which nodes can't reach which.
@@ -32,13 +32,13 @@ export type FaultKind =
  * but B can still reach A (asymmetric, like a one-way firewall).
  */
 export interface PartitionFault {
-  kind: 'partition';
+  kind: "partition";
   blocked: { from: string; to: string }[];
 }
 
 /** Delay fault: add milliseconds to message delivery. */
 export interface DelayFault {
-  kind: 'delay';
+  kind: "delay";
   nodeIds: string[];
   minMs: number;
   maxMs: number;
@@ -46,55 +46,55 @@ export interface DelayFault {
 
 /** Drop fault: lose a fraction of messages. */
 export interface DropFault {
-  kind: 'drop';
+  kind: "drop";
   nodeIds: string[];
   rate: number; // 0.0 to 1.0
 }
 
 /** Duplicate fault: repeat messages with a probability. */
 export interface DuplicateFault {
-  kind: 'duplicate';
+  kind: "duplicate";
   nodeIds: string[];
   rate: number; // 0.0 to 1.0
 }
 
 /** Reorder fault: deliver messages out of order. */
 export interface ReorderFault {
-  kind: 'reorder';
+  kind: "reorder";
   nodeIds: string[];
   maxDelayMs: number;
 }
 
 /** Corrupt fault: flip bits in in-flight frames. */
 export interface CorruptFault {
-  kind: 'corrupt';
+  kind: "corrupt";
   nodeIds: string[];
   rate: number; // 0.0 to 1.0 (fraction of bytes)
 }
 
 /** Clock skew: drift the clock forward or backward. */
 export interface ClockSkewFault {
-  kind: 'clock-skew';
+  kind: "clock-skew";
   nodeIds: string[];
   skewMs: number; // positive or negative
 }
 
 /** Inference down: model provider returns 503. */
 export interface InferenceDownFault {
-  kind: 'inference-down';
+  kind: "inference-down";
   providers?: string[]; // e.g., ['openai', 'anthropic']; undefined = all
 }
 
 /** Storage slow: add latency to reads/writes. */
 export interface StorageSlowFault {
-  kind: 'storage-slow';
+  kind: "storage-slow";
   nodeIds: string[];
   delayMs: number;
 }
 
 /** Twin sensor loss: disconnect a telemetry source. */
 export interface TwinSensorLossFault {
-  kind: 'twin-sensor-loss';
+  kind: "twin-sensor-loss";
   sensorIds: string[]; // e.g., ['sensor-1', 'sensor-2']
 }
 
@@ -115,45 +115,45 @@ export type Fault =
  * Results are recorded and rendered into reports; never fabricated.
  */
 export type AssertionKind =
-  | 'convergence-time'    // How long until all nodes agree
-  | 'no-data-loss'        // Event sets equal across replicas
-  | 'no-unauthorized'     // No VALID events from revoked devices
-  | 'approval-held'       // Approvals not bypassed
-  | 'suspect-marked'      // Suspect devices properly flagged
-  | 'ui-degraded'         // UI correctly shows OFFLINE/DEGRADED
-  | 'custom';             // User-supplied predicate
+  | "convergence-time" // How long until all nodes agree
+  | "no-data-loss" // Event sets equal across replicas
+  | "no-unauthorized" // No VALID events from revoked devices
+  | "approval-held" // Approvals not bypassed
+  | "suspect-marked" // Suspect devices properly flagged
+  | "ui-degraded" // UI correctly shows OFFLINE/DEGRADED
+  | "custom"; // User-supplied predicate
 
 export interface ConvergenceTimeAssertion {
-  kind: 'convergence-time';
+  kind: "convergence-time";
   maxMs: number; // Fail if not converged within this time
 }
 
 export interface NoDataLossAssertion {
-  kind: 'no-data-loss';
+  kind: "no-data-loss";
   nodeIds: string[];
 }
 
 export interface NoUnauthorizedAssertion {
-  kind: 'no-unauthorized';
+  kind: "no-unauthorized";
 }
 
 export interface ApprovalHeldAssertion {
-  kind: 'approval-held';
+  kind: "approval-held";
   approvalIds: string[];
 }
 
 export interface SuspectMarkedAssertion {
-  kind: 'suspect-marked';
+  kind: "suspect-marked";
   deviceIds: string[];
 }
 
 export interface UIDetectedAssertion {
-  kind: 'ui-degraded';
+  kind: "ui-degraded";
   nodeIds: string[];
 }
 
 export interface CustomAssertion {
-  kind: 'custom';
+  kind: "custom";
   check: (cut: Cut) => { pass: boolean; reason: string };
 }
 
@@ -174,7 +174,7 @@ export interface ExperimentDefinition {
   id: string; // Unique within the workspace, e.g., 'exp-partition-heal-001'
   title: string; // Human-readable name
   description: string; // What is being tested
-  environment: 'sim' | 'rig' | 'linux-tc'; // Where it runs
+  environment: "sim" | "rig" | "linux-tc"; // Where it runs
   scope: {
     nodeIds: string[]; // Which nodes are in lab mode
     assetIds?: string[]; // Optional: restrict to these assets
@@ -188,7 +188,7 @@ export interface ExperimentDefinition {
     restoreBaseline: boolean; // Require verification that baseline is restored
     restoreTimeoutMs?: number; // How long to wait for restoration (default 10s)
   };
-  approvalRequired: 'lab-only' | 't2' | 't3'; // R1: require approval gate
+  approvalRequired: "lab-only" | "t2" | "t3"; // R1: require approval gate
 }
 
 /**
@@ -196,14 +196,7 @@ export interface ExperimentDefinition {
  * Defined → Armed (validation, lab mode check) → Running → Restoring → Verified/Failed → Reported
  */
 export type ExperimentState =
-  | 'defined'
-  | 'armed'
-  | 'running'
-  | 'restoring'
-  | 'verified'
-  | 'failed'
-  | 'reported'
-  | 'aborted';
+  "defined" | "armed" | "running" | "restoring" | "verified" | "failed" | "reported" | "aborted";
 
 /**
  * Assertion result: recorded, never fabricated.
@@ -240,7 +233,7 @@ export interface ExperimentRun {
     nodeId: string;
     eventId: string;
     witnessedAtMs: number;
-    status: 'valid' | 'invalid' | 'conflicted';
+    status: "valid" | "invalid" | "conflicted";
   }[];
   nodeStates: {
     nodeId: string;
@@ -273,7 +266,7 @@ export interface ExperimentReport {
   faultTimeline: {
     timestamp: string;
     faultId: string;
-    event: 'injected' | 'removed' | 'failed';
+    event: "injected" | "removed" | "failed";
     detail?: string;
   }[];
   eventStream: {

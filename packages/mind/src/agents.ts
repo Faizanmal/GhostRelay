@@ -269,7 +269,12 @@ async function relatedKnowledge(view: RunView, io: AgentIO): Promise<void> {
   if (query.length < 3) return;
   const passages = await tool(io, "query_knowledge", { query, limit: 5 });
   if (!passages.length) {
-    rule(io, "uncertainty", "No Knowledge Hub passage matched the assets or incident in scope.", []);
+    rule(
+      io,
+      "uncertainty",
+      "No Knowledge Hub passage matched the assets or incident in scope.",
+      [],
+    );
     return;
   }
   for (const p of passages.slice(0, 3))

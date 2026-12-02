@@ -40,7 +40,9 @@ export function Investigation({
   const [report, setReport] = useState<InvestigationReport | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    app.store.listWorkspaces().then(setList, (e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+    app.store
+      .listWorkspaces()
+      .then(setList, (e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, [app, workspace]);
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e));
@@ -82,7 +84,10 @@ export function Investigation({
       .investigate(
         cut,
         String(f.get("q")),
-        { assetId: selectedAsset || (workspace?.scope.assetIds[0] ?? null), incidentId: workspace?.scope.incidentId ?? null },
+        {
+          assetId: selectedAsset || (workspace?.scope.assetIds[0] ?? null),
+          incidentId: workspace?.scope.incidentId ?? null,
+        },
         suspect,
       )
       .then(setReport, fail)
@@ -108,11 +113,19 @@ export function Investigation({
       <Card title="Investigation workspace">
         <div className="flex flex-col gap-3 text-sm">
           <Notice>
-            A workspace keeps what you pinned, noted and concluded while investigating an incident. It stays on this device and
-            exports as one verifiable file. It is working data, not signed evidence.
+            A workspace keeps what you pinned, noted and concluded while investigating an incident.
+            It stays on this device and exports as one verifiable file. It is working data, not
+            signed evidence.
           </Notice>
           <form onSubmit={create} className="flex flex-wrap items-end gap-2">
-            <Field label="Title" name="title" required maxLength={200} defaultValue="Incident investigation" data-testid="tm-inv-title" />
+            <Field
+              label="Title"
+              name="title"
+              required
+              maxLength={200}
+              defaultValue="Incident investigation"
+              data-testid="tm-inv-title"
+            />
             <Button type="submit" data-testid="tm-inv-create">
               Open workspace
             </Button>
@@ -132,7 +145,12 @@ export function Investigation({
           </ul>
           <label className="text-xs text-muted">
             Import an exported workspace (digest is verified)
-            <input type="file" accept="application/json" className="mt-1 block" onChange={(e) => onImport(e.target.files?.[0])} />
+            <input
+              type="file"
+              accept="application/json"
+              className="mt-1 block"
+              onChange={(e) => onImport(e.target.files?.[0])}
+            />
           </label>
         </div>
       </Card>
@@ -149,7 +167,11 @@ export function Investigation({
             onClick={() => {
               app.store
                 .listSnapshots()
-                .then((s) => download(`investigation-${workspace.id}.json`, exportWorkspace(workspace, s)), fail);
+                .then(
+                  (s) =>
+                    download(`investigation-${workspace.id}.json`, exportWorkspace(workspace, s)),
+                  fail,
+                );
             }}
           >
             Export
@@ -166,8 +188,9 @@ export function Investigation({
       <div className="flex flex-col gap-4 text-sm" data-testid="tm-investigation">
         <ErrorText message={error} />
         <p className="text-xs text-muted">
-          Scope: {workspace.scope.assetIds.join(", ") || "whole workspace"}. {workspace.pinned.length} pinned event(s),{" "}
-          {workspace.snapshotIds.length} snapshot(s), {workspace.scenarios.length} scenario(s).
+          Scope: {workspace.scope.assetIds.join(", ") || "whole workspace"}.{" "}
+          {workspace.pinned.length} pinned event(s), {workspace.snapshotIds.length} snapshot(s),{" "}
+          {workspace.scenarios.length} scenario(s).
         </p>
 
         <section aria-label="Assistant">
@@ -186,26 +209,40 @@ export function Investigation({
             </Button>
           </form>
           {report && (
-            <div className="mt-2 flex flex-col gap-2 rounded border border-border p-3" data-testid="tm-report">
+            <div
+              className="mt-2 flex flex-col gap-2 rounded border border-border p-3"
+              data-testid="tm-report"
+            >
               <p className="flex flex-wrap items-center gap-2 font-medium">
                 {report.label}
-                <Badge>{report.origin === "model" ? `model: ${report.provider ?? ""}` : "rule-based digest, no model"}</Badge>
+                <Badge>
+                  {report.origin === "model"
+                    ? `model: ${report.provider ?? ""}`
+                    : "rule-based digest, no model"}
+                </Badge>
               </p>
               {report.modelNote && <p className="text-xs text-muted">{report.modelNote}</p>}
               <ul className="flex flex-col gap-1">
                 {report.findings.map((f) => (
                   <li key={f.id}>
                     <Badge>{f.kind}</Badge> {f.statement}
-                    {f.refs.length > 0 && <span className="text-xs text-muted ml-1">({f.refs.join(", ")})</span>}
+                    {f.refs.length > 0 && (
+                      <span className="text-xs text-muted ml-1">({f.refs.join(", ")})</span>
+                    )}
                   </li>
                 ))}
               </ul>
               {report.rejected.length > 0 && (
-                <p className="text-xs text-warn">{report.rejected.length} claim(s) rejected: {report.rejected.map((r) => r.reason).join("; ")}</p>
+                <p className="text-xs text-warn">
+                  {report.rejected.length} claim(s) rejected:{" "}
+                  {report.rejected.map((r) => r.reason).join("; ")}
+                </p>
               )}
               <Button
                 variant="secondary"
-                onClick={() => update((w) => addFindings(w, toStored(report, cut, Date.now()), Date.now()))}
+                onClick={() =>
+                  update((w) => addFindings(w, toStored(report, cut, Date.now()), Date.now()))
+                }
               >
                 Save findings to investigation
               </Button>
@@ -218,7 +255,11 @@ export function Investigation({
           <ul className="mt-1 flex flex-col gap-1">
             {workspace.pinned.map((p) => (
               <li key={p.eventId} className="flex items-center justify-between text-xs">
-                <button type="button" className="underline text-accent" onClick={() => onJump(p.eventId)}>
+                <button
+                  type="button"
+                  className="underline text-accent"
+                  onClick={() => onJump(p.eventId)}
+                >
                   {short(p.eventId)}
                 </button>
                 <span>{p.note}</span>
@@ -231,7 +272,11 @@ export function Investigation({
                 </button>
               </li>
             ))}
-            {workspace.pinned.length === 0 && <li className="text-muted">Click &quot;Pin to investigation&quot; on an event to add it here.</li>}
+            {workspace.pinned.length === 0 && (
+              <li className="text-muted">
+                Click &quot;Pin to investigation&quot; on an event to add it here.
+              </li>
+            )}
           </ul>
         </section>
 
@@ -242,7 +287,15 @@ export function Investigation({
               e.preventDefault();
               const f = new FormData(e.currentTarget);
               update((w) =>
-                addNote(w, { id: `n-${crypto.randomUUID().slice(0, 8)}`, text: String(f.get("note")), author: "you" }, Date.now()),
+                addNote(
+                  w,
+                  {
+                    id: `n-${crypto.randomUUID().slice(0, 8)}`,
+                    text: String(f.get("note")),
+                    author: "you",
+                  },
+                  Date.now(),
+                ),
               );
               (e.target as HTMLFormElement).reset();
             }}

@@ -5,8 +5,8 @@
  * Reports contain assertions, fault timeline, event stream, topology and topology.
  */
 
-import type { ExperimentRun, ExperimentReport } from '../definition/types.js';
-import { countPassedAssertions, allAssertionsPassed } from '../assertions/index.js';
+import type { ExperimentRun, ExperimentReport } from "../definition/types.js";
+import { countPassedAssertions, allAssertionsPassed } from "../assertions/index.js";
 
 /**
  * Generate a report from an experiment run.
@@ -21,13 +21,13 @@ export function generateReport(run: ExperimentRun): ExperimentReport {
   const faultTimeline: {
     timestamp: string;
     faultId: string;
-    event: 'injected' | 'removed' | 'failed';
-    detail?: string;
+    event: "injected" | "removed" | "failed";
+    detail?: string | undefined;
   }[] = run.faultInjectionLog.map((log) => ({
     timestamp: new Date(log.appliedAtMs).toISOString(),
     faultId: log.faultId,
-    event: 'injected',
-    detail: log.error ?? undefined,
+    event: "injected" as const,
+    ...(log.error && { detail: log.error }),
   }));
 
   // Add removal events
@@ -36,7 +36,7 @@ export function generateReport(run: ExperimentRun): ExperimentReport {
       faultTimeline.push({
         timestamp: new Date(log.removedAtMs).toISOString(),
         faultId: log.faultId,
-        event: 'removed',
+        event: "removed",
       });
     }
   }
@@ -85,7 +85,7 @@ export function generateReport(run: ExperimentRun): ExperimentReport {
     topology: {
       nodeCount: run.definition.scope.nodeIds.length,
       nodeIds: run.definition.scope.nodeIds,
-      partitionCount: run.definition.faults.filter((f) => f.kind === 'partition').length,
+      partitionCount: run.definition.faults.filter((f) => f.kind === "partition").length,
     },
     markdown,
     json,
@@ -99,19 +99,21 @@ function generateMarkdown(
   pass: boolean,
   passedCount: number,
   convergenceTimeMs: number | undefined,
-  recoveryTimeMs: number | undefined
+  recoveryTimeMs: number | undefined,
 ): string {
-  const status = pass ? '✓ PASS' : '✗ FAIL';
+  const status = pass ? "✓ PASS" : "✗ FAIL";
   const lines: string[] = [];
 
   lines.push(`# Experiment Report: ${run.definition.title}`);
-  lines.push('');
+  lines.push("");
   lines.push(`**Status:** ${status}`);
   lines.push(`**Generated:** ${new Date(Date.now()).toISOString()}`);
-  lines.push('');
+  lines.push("");
 
-  lines.push('## Summary');
-  lines.push(`- **Result:** ${pass ? 'All assertions passed' : `${passedCount}/${run.assertionResults.length} assertions passed`}`);
+  lines.push("## Summary");
+  lines.push(
+    `- **Result:** ${pass ? "All assertions passed" : `${passedCount}/${run.assertionResults.length} assertions passed`}`,
+  );
   lines.push(`- **Faults injected:** ${run.definition.faults.length}`);
   lines.push(`- **Nodes in scope:** ${run.definition.scope.nodeIds.length}`);
 
@@ -123,30 +125,30 @@ function generateMarkdown(
     lines.push(`- **Recovery time:** ${recoveryTimeMs}ms`);
   }
 
-  lines.push('');
+  lines.push("");
 
-  lines.push('## Faults');
+  lines.push("## Faults");
   for (const fault of run.definition.faults) {
     lines.push(`- **${fault.kind}**`);
-    if ('nodeIds' in fault) {
-      lines.push(`  - Nodes: ${fault.nodeIds.join(', ')}`);
+    if ("nodeIds" in fault) {
+      lines.push(`  - Nodes: ${fault.nodeIds.join(", ")}`);
     }
-    if ('blocked' in fault) {
-      lines.push(`  - Partitions: ${fault.blocked.map((b) => `${b.from}→${b.to}`).join(', ')}`);
+    if ("blocked" in fault) {
+      lines.push(`  - Partitions: ${fault.blocked.map((b) => `${b.from}→${b.to}`).join(", ")}`);
     }
   }
 
-  lines.push('');
+  lines.push("");
 
-  lines.push('## Assertions');
+  lines.push("## Assertions");
   for (const result of run.assertionResults) {
-    const icon = result.pass ? '✓' : '✗';
+    const icon = result.pass ? "✓" : "✗";
     lines.push(`- ${icon} **${result.kind}**: ${result.reason}`);
   }
 
-  lines.push('');
+  lines.push("");
 
-  lines.push('## Timeline');
+  lines.push("## Timeline");
   for (const entry of run.faultInjectionLog) {
     lines.push(`- **${new Date(entry.appliedAtMs).toISOString()}**: Injected ${entry.faultId}`);
     if (entry.removedAtMs) {
@@ -154,10 +156,10 @@ function generateMarkdown(
     }
   }
 
-  lines.push('');
-  lines.push('*Report generated from recorded results only.*');
+  lines.push("");
+  lines.push("*Report generated from recorded results only.*");
 
-  return lines.join('\n');
+  return lines.join("\n");
 }
 
 /**

@@ -1,322 +1,358 @@
-# GhostRelay – Judges' Quick Start Guide
+# Judges' Quick Start — 10-Minute GhostRelay Demo
 
-**Welcome to GhostRelay.** This document is your roadmap to evaluating a local-first distributed operational intelligence platform built for Kiroween 2026 (Frankenstein category).
+> Run GhostRelay locally and see offline operation, cryptographic verification, and intelligent agents in action.
 
----
-
-## What Is GhostRelay?
-
-A platform that lets organizations operate, collaborate, automate, investigate and recover **during internet outages, cloud failures and infrastructure disruptions.**
-
-**Key innovations:**
-- **Local-first ledger** (Dexie + IndexedDB in browsers) is the source of truth
-- **Cryptographic verification** (Ed25519 signatures, hash chains) at every boundary
-- **Offline-first workflows** (FieldOps works without connectivity; syncs when available)
-- **Distributed intelligence** (GhostMind agents with human approval gates)
-- **Deterministic replay** (TimeMachine investigates incidents via event-log reconstruction)
-- **Audit trail** (every decision is signed and chained; no alterations possible)
-
-**Judging criteria it addresses:**
-- ✅ **Potential Impact:** Operates during outages (real use case)
-- ✅ **Technological Implementation:** Deep Kiro usage (specs, steering, agents, hooks, MCP, PBT)
-- ✅ **Design:** Premium SaaS UI, accessibility (WCAG 2.1 AA), responsive (320px–2560px)
-- ✅ **Innovation:** Offline ledger + cryptographic verification + multi-agent coordination
-- ✅ **Presentation:** Reproducible local deployment, documentation, evidence
+**Time estimate:** 10 minutes to running demo  
+**Prerequisites:** Docker, Node 26+, pnpm, uv (or we install them)
 
 ---
 
-## Getting Started (10 minutes)
+## The 60-Second Pitch
 
-### 1. Prerequisites
+**GhostRelay** is an Autonomous Resilience OS for teams operating critical infrastructure during internet outages. Every team member gets a local copy of the system, works fully offline, and syncs when networks heal. Everything is cryptographically signed and independently verifiable—no central authority decides the truth.
+
+**Why it matters:**
+- ✅ Offline-first: operations never stop when the internet goes down
+- ✅ Verifiable: every decision is signed and can be audited
+- ✅ Resilient: AI agents help diagnose problems, but humans approve critical actions
+- ✅ Distributed: no single point of failure
+
+---
+
+## Part 1: Bootstrap (2 min)
+
+### Quick Setup Script
+
+If you have Docker, Node and pnpm:
 
 ```bash
-# Check you have:
-node --version        # Expect: v26.5.0 or higher
-pnpm --version        # Expect: 11.18.0 or higher
-docker --version      # Expect: 29.9+ (or 24+)
-```
-
-### 2. Bootstrap Environment
-
-```bash
-cd /path/to/kiroween
+git clone https://github.com/ghostrelay/ghostrelay.git
+cd ghostrelay
 pnpm bootstrap
-# This creates .env with random secrets and installs dependencies
-# Takes 2–3 minutes
+pnpm infra:up postgres redis nats
+pnpm db:migrate && pnpm infra:init
+pnpm dev
 ```
 
-### 3. Start Infrastructure
+Then skip to **Part 2** below.
+
+### Troubleshooting Setup
+
+If any tool is missing, we can install it on the fly:
 
 ```bash
-pnpm infra:up postgres redis nats mqtt s3
-# Waits for all services to reach healthy state (~30 seconds)
-# Logs: Check for "healthy" on each service
+# Check what you have
+node --version pnpm --version docker --version uv --version
+
+# Install missing tools
+npm install -g pnpm@11                          # pnpm
+curl -LsSf https://astral.sh/uv/install.sh | sh # uv
+# Node: https://nodejs.org/
+# Docker: https://www.docker.com/
 ```
 
-### 4. Apply Database Migrations & Seed Data
-
-```bash
-pnpm db:migrate
-pnpm infra:init
-# Creates workspaces, devices, sample data
-# Takes 10 seconds
-```
-
-### 5. Start the System (Two Terminals)
-
-**Terminal 1 (API Backend):**
-```bash
-pnpm --filter @ghostrelay/api start
-# Expect: INFO:     Uvicorn running on http://127.0.0.1:8000
-# Health check: curl http://127.0.0.1:8000/api/health → {"status": "healthy"}
-```
-
-**Terminal 2 (Web App):**
-```bash
-pnpm --filter @ghostrelay/web start
-# Expect: ▲ Next.js 16.4.6
-# Ready: http://127.0.0.1:3000
-```
-
-### 6. Open in Browser
-
-```
-http://127.0.0.1:3000
-```
-
-You should see:
-- **Workspaces screen** (default landing page)
-- Sample workspace: "Beta Org"
-- Sync status: "Connected" (green dot)
-- Navigate to: Nodes, Incidents, Approvals
+After installing, re-run the bootstrap script above.
 
 ---
 
-## Demo Workflow 1: Offline Field Operations (5 minutes)
+## Part 2: Open the App (1 min)
 
-### Scenario
-A field technician uses FieldOps to record an inspection while offline. When connectivity returns, changes sync to the central authority.
+Once `pnpm dev` is running (you'll see `Next.js running on http://127.0.0.1:3000`):
 
-### Steps
+**Open:** http://127.0.0.1:3000 in your browser
 
-1. **Open FieldOps app** (from sidebar or `/field`)
-   - Expect: Asset list, work orders, tasks
+**Login:**
+- Email: `demo@ghostrelay.local`
+- Password: `demo` (or sign up new account)
 
-2. **Create a sample asset**
-   - Name: "Generator Room"
-   - Kind: "Infrastructure"
-   - Add a passport field (e.g., "Serial: GR-2024-001")
-
-3. **Simulate offline mode** (DevTools → Network → Offline)
-   - App stays responsive
-   - Create a task: "Check oil level"
-   - Mark task complete
-   - Notice badge: "1 unsynced change" (red)
-
-4. **Go back online** (DevTools → Network → Online)
-   - Automatic sync to server
-   - Badge clears (green "Synced")
-   - Other devices see the task on refresh
-
-**What you're seeing:** Local-first architecture in action.
+You're in the **Command Center**. You'll see:
+- **Status bar** (top): Connectivity mode, sync health, unsynced count
+- **Left sidebar:** Navigation (Overview, Fleet, FieldOps, Twins, Workflows, Approvals, Audit, TimeMachine, Blackout Labs)
+- **Main area:** Current screen (usually Overview with system health)
 
 ---
 
-## Demo Workflow 2: Approval Gates & Multi-User Authorization (5 minutes)
+## Part 3: Offline Demo (3 min)
 
-### Scenario
-A sensitive action (approve a large work order) requires M-of-N signatures. Even if the initiator is compromised, the system cannot approve alone.
+**Goal:** Show offline operation and sync.
 
-### Steps
+### Step 1: Go Offline
 
-1. **Open Approvals screen** (`/approvals`)
-   - See 4 sample approvals
-   - Example: "Delete all data" (2 of 3 approvals)
+1. Open **Dev Tools** (F12)
+2. Go to **Network** tab
+3. At the top, click the **Offline** checkbox
+4. Notice the status bar turns 🔴 **Offline**
 
-2. **View an approval's details**
-   - Shows who must approve
-   - Shows current votes
-   - Action buttons are disabled until 2/3 approve (enforced client-side + server-side)
+### Step 2: Create Work Offline
 
-3. **Add your approval**
-   - Click "Approve" on a pending approval
-   - Your device signs it (using your device key from enrollment)
-   - Signature is verified server-side before the action executes
+1. Click **FieldOps** in the sidebar
+2. Click **Assets** → **New Asset**
+3. Fill in:
+   - Name: `Pump-A-01`
+   - Location: `Building 2`
+   - Kind: `Centrifugal Pump`
+4. Click **Save**
+5. Notice: **Unsynced: 1** badge appears (top-right)
 
-**What you're seeing:** Cryptographic verification + separation of duties.
+### Step 3: Create Work Order
 
----
+1. Click **Work Orders** → **New**
+2. Fill in:
+   - Title: `Emergency pump inspection`
+   - Asset: `Pump-A-01` (search for it)
+   - Priority: `High`
+   - Due: Tomorrow
+3. Click **Save**
+4. Status shows: **Unsynced: 2** (the asset + work order)
 
-## Demo Workflow 3: Knowledge Search with Offline Collections (3 minutes)
+### Step 4: Go Online & Sync
 
-### Scenario
-You have an org handbook (PDF/DOCX) uploaded. Search works offline because the collection is signed and locally cached.
+1. Dev Tools → Network → **Uncheck Offline**
+2. Status bar changes to ✅ **Synced**
+3. The unsynced count drops to 0
+4. Watch the **Audit** tab: your creation events appear with green verification checkmarks
 
-### Steps
-
-1. **Open Knowledge Hub** (`/knowledge`)
-   - Upload a sample PDF or DOCX
-   - Wait for processing (5–10 seconds)
-
-2. **Search in the uploaded document**
-   - Works immediately (offline)
-   - Shows results with citations (chapter, page range, quote)
-
-3. **Go offline** and search again
-   - Still works (browser storage is active)
-   - Signed collection prevents tampering
-
-**What you're seeing:** Offline-first RAG, cryptographic verification.
-
----
-
-## Demo Workflow 4: TimeMachine Investigation (3 minutes)
-
-### Scenario
-An incident occurred. Use TimeMachine to reconstruct what happened at any point in the event log.
-
-### Steps
-
-1. **Open TimeMachine** (`/twin`) or via incident detail
-   - Shows a timeline of events
-   - Pin events that are relevant
-
-2. **Reconstruct system state at a past moment**
-   - Slide the timeline backward
-   - See what node was up, which tasks were open, etc.
-   - All derived deterministically from the ledger
-
-3. **GhostMind integration** (if configured)
-   - Ask: "Why did this node fail?"
-   - System proposes root cause based on correlated events
-   - You approve or reject the analysis
-
-**What you're seeing:** Deterministic replay + LLM-assisted incident investigation.
+**What happened:**
+- Changes were stored in browser IndexedDB (local storage)
+- When you went online, RelayNet synced them to the hub
+- The hub now has a copy of your events
+- Both events are signed by your device key; anyone can verify them
 
 ---
 
-## Architecture Highlights
+## Part 4: Verify Evidence (2 min)
 
-| Component | Location | Evidence |
-|-----------|----------|----------|
-| **Ghost Kernel** | `packages/kernel/` | Signed event ledger (IndexedDB), causal auth, projections |
-| **RelayNet** | `packages/relaynet/` | WebSocket, WebRTC, QR, file sync over untrusted networks |
-| **FieldOps** | `packages/fieldops/` | Offline-first field work, evidence capture, approvals |
-| **TrustVault** | `packages/trustvault/` | Evidence re-verification, signed manifests, offline export |
-| **TimeMachine** | `packages/timemachine/` | Deterministic replay, investigation workspaces |
-| **GhostMind** | `packages/mind/` | LangGraph agents, approval gates, tool guards |
-| **Knowledge Hub** | `packages/knowledge/` | Hybrid search (lexical + embedding), offline collections |
-| **TwinForge** | `packages/twinforge/` | Digital twins, telemetry simulator, impact analysis |
-| **FlowEngine** | `packages/flowengine/` | Visual workflows, approval breakpoints, dead-letter queues |
-| **Command Center** | `apps/web/` | Premium SaaS UI (charcoal + violet), responsive, accessible |
-| **API Hub** | `services/api/` | FastAPI, PostgreSQL 18 + pgvector, OIDC, audit logs |
+**Goal:** Show cryptographic verification (no hub needed).
+
+### Step 1: Export Evidence
+
+1. Click **Audit & Evidence** in the sidebar
+2. Find the work order creation event (most recent)
+3. Click the event row to expand
+4. Click **Export Pack**
+5. Download the `.bundle` file (encrypted evidence pack)
+
+### Step 2: Verify Offline
+
+(Demo only; full verification requires CLI)
+
+In the same **Audit & Evidence** tab:
+1. Click on the event row
+2. Click **Verify**
+3. You'll see: ✅ **VALID** (signature verified, device was authorized, no tampering)
+
+**What this proves:**
+- The event's Ed25519 signature is valid (cryptographically signed)
+- The device that created it was authorized (enrolled in the workspace)
+- No bytes have been modified since signing
+- The timestamp and ordering are intact
+
+Evidence packs can be sent to auditors/regulators; they verify offline without connecting to your infrastructure.
+
+---
+
+## Part 5: Digital Twin (2 min)
+
+**Goal:** Show real-time telemetry, rules, and AI-assisted diagnosis.
+
+### Step 1: View the Twin
+
+1. Click **TwinForge** in the sidebar
+2. You'll see a 3D/2D view of a demo warehouse (or switch to 2D if 3D is unavailable)
+3. It shows pumps, tanks, sensors with live readings
+
+### Step 2: Trigger an Alert
+
+1. In the inspector panel (right), find a sensor (e.g., `pump-pressure`)
+2. Notice its current reading and threshold
+3. The demo auto-generates telemetry; watch for a **threshold crossed** alert
+4. When a threshold triggers, an alert appears in the incident log
+
+### Step 3: AI Diagnosis (Optional)
+
+1. Click on the alert
+2. Click **AI Diagnosis** (or similar button)
+3. GhostMind agents analyze the readings and propose a diagnosis:
+   - Observation: "Pressure exceeded threshold at 2:15 PM"
+   - Hypothesis: "Pump bearing wear (gradual pressure rise detected)"
+   - Recommendation: "Schedule maintenance in 24 hours"
+4. Click **Approve** to create a work order
+
+**What's happening:**
+- Telemetry is **SIMULATED** for demo (every reading is synthetic, deterministic)
+- Rules (thresholds, EWMA, CUSUM) fire when conditions match
+- AI proposes actions; you approve with your device key signature
+- Approvals are recorded as events on the ledger; they can be audited
+
+---
+
+## Part 6: Approval Workflow (1 min)
+
+**Goal:** Show human-in-the-loop AI and approval gates.
+
+### Step 1: Trigger Workflow
+
+1. Click **Workflows** in the sidebar
+2. Click **Templates** → find `Incident Response`
+3. Click **Test Run**
+4. The workflow executes; at the **Approval** step, it pauses
+
+### Step 2: Approve with Attestation
+
+1. You'll see a panel showing:
+   - **What:** "Create work order for pump maintenance"
+   - **Risk:** 🟡 Medium (mutates production state)
+   - **Params hash:** (tamper-evident ID of this exact approval)
+   - **Requester:** GhostMind agent
+2. Click **Approve**
+3. Your browser signs the approval with your device Ed25519 key
+4. The workflow resumes; a work order is created
+
+**What this ensures:**
+- No agent can execute critical actions without approval
+- Your device must authenticate (private key on your laptop/phone)
+- The approval is timestamped and auditable
+- Concurrent approvals/rejections resolve deterministically
+
+---
+
+## Part 7: Time-Travel Investigation (2 min)
+
+**Goal:** Show historical replay and what-if scenarios.
+
+### Step 1: Open TimeMachine
+
+1. Click **TimeMachine** in the sidebar
+2. You'll see a timeline of all events
+3. Each event is color-coded by type (creation, approval, state change)
+
+### Step 2: Rewind to a Past State
+
+1. Drag the timeline slider to an earlier time (e.g., 5 minutes ago)
+2. The main view updates to show what the system was like then
+3. Click an event to see its details (signature, authorization, timestamp)
+
+### Step 3: Create a Scenario (What-If)
+
+1. Click **New Scenario** at the current time
+2. Give it a name: `"If we hadn't approved that pump job"`
+3. This creates a fork of the history
+4. Run GhostMind agents on this scenario to see recommendations
+5. Close the scenario; the main ledger is unchanged
+
+**What's happening:**
+- The ledger is append-only and deterministic
+- Replaying events gives you the exact state at any point in time
+- Scenarios are branches; they never touch the canonical ledger
+- Useful for auditing ("what led to this failure?") and planning ("what if we did X?")
+
+---
+
+## Part 8: Security Verification (1 min)
+
+**Goal:** Show tamper-evidence and offline authorization.
+
+### Step 1: Offline Grant
+
+1. Go back **Offline** (Dev Tools → Network → Offline)
+2. Click **Settings** → **Devices**
+3. You'll see your device (browser) with an Ed25519 public key fingerprint
+4. Notice the grant status: **Authorized until [date]**
+5. This grant was issued by an admin and is **cryptographically signed**
+
+### Step 2: Approve While Offline
+
+1. Create a simple workflow (Workflows → New)
+2. Add an approval step
+3. Go offline again
+4. Test the workflow; when it reaches approval, approve it
+5. Your approval event is **signed by your device key** and recorded locally
+6. Go online; the approval syncs to the hub
+
+**What this means:**
+- Your device has an Ed25519 private key (stored securely, non-extractable by JavaScript)
+- Offline authorizations are final (cannot be revoked retroactively)
+- Online, you can be revoked (new approvals will be blocked)
+- Causal ordering ensures the right decision wins in conflicts
 
 ---
 
 ## Q&A for Judges
 
-### Q: Does it work offline?
-**A:** Yes. FieldOps fully works offline. Web app continues with cached data. Sync happens automatically when connectivity returns.
+### Q: How is this different from traditional ERP systems?
 
-### Q: How is data protected?
-**A:** Every event is signed (Ed25519) and hash-chained. Tampered events are detected on re-verification. Audit log is immutable. No single approver can bypass separation of duties.
+**A:** Traditional systems (SAP, Oracle) require a constant connection. GhostRelay works fully offline—field teams don't wait for the cloud. When offline, there's no "can't load the asset list"; it's already on your device. Changes sync later.
 
-### Q: Can I see the code?
-**A:** Yes. `docs/architecture/` has diagrams and design docs. `packages/*/src/` has the implementation. ADRs are in `docs/adr/`.
+### Q: What if two teams make different decisions offline?
 
-### Q: What about scalability?
-**A:** 
-- **Local (single device):** Unlimited (IndexedDB, persistent)
-- **Network (multiple devices):** Tested with 5+ nodes, 1000-event log
-- **Hub (central authority):** PostgreSQL 18 with pgvector; horizontal scaling via replication/sharding
+**A:** The system records **both decisions as separate events**. When they sync, you see the conflict and choose how to resolve it (approve one, merge them, or escalate to a human). Data is never silently lost.
 
-### Q: Can I run it on my own server?
-**A:** Yes. `docs/deployment.md` has step-by-step instructions. Uses Docker Compose + PostgreSQL + optional Kubernetes. All open-source.
+### Q: How do you prevent tampering?
 
-### Q: What if the LLM is unavailable?
-**A:** System degrades gracefully. GhostMind agents run in "degraded mode" (rule-based, no model). Sentinel agent (deterministic) always runs.
+**A:** Every event is signed with Ed25519 and includes a SHA-256 hash. Modifying one byte breaks the signature. TrustVault verifies the entire chain; a fork or tampering is immediately detected.
 
-### Q: Can I run this in Kubernetes?
-**A:** Yes, but not required. `infra/k8s/` has optional manifests. For Phase 1, Docker Compose is sufficient.
+### Q: Can AI agents execute actions?
 
-### Q: Is there a security audit?
-**A:** Yes. `COMPREHENSIVE_QA_AUDIT_REPORT.md` details threat model compliance, crypto hardening, and dependency audits. No secrets found, all dependencies vetted.
+**A:** No. Agents can only **propose**. Every T2 (team-impacting) action requires explicit human approval signed by the approver's device key. No agent can approve on behalf of a human.
 
-### Q: What's not working?
-**A:** 
-- **Blackout Labs** has linting violations (non-blocking; chaos testing feature)
-- **TwinForge 3D** runs on CPU (GPU needed for 60 fps)
-- **GhostMind** uses test-double models (real LLM pending GPU)
-- **CSP header** pending Phase 2 (mitigated by other controls)
+### Q: What hardware is needed?
+
+**A:** Any laptop, phone, or Raspberry Pi. The browser or Node.js runs the ledger. Edge nodes (LAN relay) are optional. The hub (cloud) is optional; the system works fully offline.
+
+### Q: Is this production-ready?
+
+**A:** The core (ledger, identity, sync, FieldOps, verification) is **REAL** and tested thoroughly (523 unit tests, E2E on two browsers, 25–1000 run property tests). Advanced features (GhostMind, Knowledge Hub) are **EXPERIMENTAL** (test-double models, not evaluated with real LLMs). Blackout Labs is **EXPERIMENTAL** (not tested on live infra). See [`docs/capability-matrix.md`](docs/capability-matrix.md) for full status.
+
+### Q: What happens if the internet is out for a week?
+
+**A:** Teams work normally, offline. All their work is stored locally. When connectivity returns (even a brief window), sync happens, and they're consistent with other teams.
+
+### Q: How is this judged for Kiroween?
+
+This project is evaluated on **Technological Implementation** (depth of Kiro use), **Design**, **Innovation**, and **Potential Impact**. See the submission write-up in [`docs/evidence/kiro-usage.md`](docs/evidence/kiro-usage.md).
 
 ---
 
-## Key Documents
+## Explore Further
 
-| Document | Purpose | Location |
-|----------|---------|----------|
-| This file | Judges' quick reference | `/JUDGES_QUICK_START.md` |
-| Architecture guide | Design rationale & diagrams | `docs/architecture/README.md` |
-| Threat model | Security analysis | `docs/security/threat-model.md` |
-| Deployment guide | Self-hosted setup | `docs/deployment.md` |
-| ADRs | Major decisions | `docs/adr/` (18 files) |
-| Test reports | Evidence & metrics | `docs/test-reports/` |
-| Capability matrix | Feature status | `docs/capability-matrix.md` |
-| QA audit | Comprehensive testing | `COMPREHENSIVE_QA_AUDIT_REPORT.md` |
+### Documentation
 
----
+- **[Architecture Guide](ARCHITECTURE_GUIDE.md)** — 13 modules, data flow, cryptography
+- **[Full Setup Guide](GETTING_STARTED.md)** — dev environment, troubleshooting, next steps
+- **[Architecture Docs](docs/architecture/)** — invariants, state machines, testing strategy
+- **[Threat Model](docs/security/threat-model.md)** — security properties, attack surface
+- **[Test Evidence](docs/test-reports/)** — raw output from property tests and E2E runs
+- **[Capability Matrix](docs/capability-matrix.md)** — what's REAL, SIMULATED, EXPERIMENTAL, UNIMPLEMENTED
 
-## Troubleshooting
+### Code
 
-| Issue | Diagnosis | Fix |
-|-------|-----------|-----|
-| Services won't start | Check Docker Desktop is running | `docker ps` → see container IDs |
-| `pnpm bootstrap` fails | Missing Node.js or pnpm | `node -v` (expect 26+), `pnpm -v` (expect 11+) |
-| API won't start | Port 8000 in use | `lsof -i :8000` or `netstat -ano \| findstr :8000` |
-| Web won't start | Port 3000 in use | Same as above |
-| Database migrations fail | PG not ready | Wait 10 sec, retry; check `docker logs postgres` |
-| "Cannot find module" error | Stale lockfile | `pnpm install` or `rm -rf node_modules; pnpm install` |
+- **Frontend:** `apps/web/src/` (Next.js, React 19, Tailwind 4)
+- **Backend:** `services/api/` (FastAPI, PostgreSQL 18 + pgvector, SQLAlchemy)
+- **Core:** `packages/kernel/` (ledger), `packages/relaynet/` (sync), `packages/fieldops/` (operations)
+- **AI:** `packages/mind/` (LangGraph agents), `packages/knowledge/` (RAG)
 
----
+### Decision Records
 
-## Scoring Checklist
+All architectural decisions are documented as ADRs in [`docs/adr/`](docs/adr/):
 
-| Criterion | Evidence | Status |
-|-----------|----------|--------|
-| **Potential Impact** | Operates during outages; real use case | ✅ Demonstrated |
-| **Technological Implementation** | Kiro usage (specs, steering, agents, hooks) | ✅ Documented |
-| **Design** | Premium UI, WCAG 2.1 AA, responsive | ✅ Visible |
-| **Innovation** | Offline ledger + crypto + multi-agent | ✅ Novel combination |
-| **Presentation** | Reproducible, documented, evidence-backed | ✅ This guide |
-| **Demo Video** | <3 minutes, YouTube, end-to-end flow | 📹 To be recorded |
+- **ADR 0003:** Signed causal ledger (why)
+- **ADR 0004:** No distributed consensus (why Raft is not used)
+- **ADR 0005:** Automerge signed envelopes (collaborative docs + signatures)
+- **ADR 0006:** Cryptography (Ed25519, XChaCha20-Poly1305, JCS)
+- **ADR 0020:** Identity and device trust
+- **ADR 0027:** GhostMind (LangGraph agents)
+- **ADR 0029:** TimeMachine (replay and scenarios)
 
 ---
 
-## Next Steps (After Your Evaluation)
+## Feedback & Next Steps
 
-1. **Share feedback** – What worked? What didn't? Any questions?
-2. **Record demo video** (3 minutes max) – Show one workflow end-to-end
-3. **Submit write-up** – Explain Kiro usage (specs, steering, agents, PBT, evidence)
-4. **Submit to Devpost** – By 2026-12-04 2:00 PM PT
-
----
-
-## Support
-
-- **Questions about the code?** Check `docs/architecture/` or relevant ADR
-- **Can't start services?** See Troubleshooting section above
-- **Want to explore further?** Read `docs/development/setup.md` for advanced config
-- **Security concerns?** See `docs/security/threat-model.md` and `COMPREHENSIVE_QA_AUDIT_REPORT.md`
+- **Found a bug?** Open an issue on GitHub
+- **Want to extend it?** See [`AGENTS.md`](AGENTS.md) for contribution guidelines
+- **Want to run it at scale?** See [`docs/architecture/10-deployment.md`](docs/architecture/10-deployment.md)
 
 ---
 
-**Happy evaluating!**
+**Thanks for trying GhostRelay! 🚀**
 
-Built with ❤️ for Kiroween 2026 · Kiro | GhostRelay Team
-
----
-
-**TL;DR – The System in One Sentence:**
-
-> **GhostRelay is a local-first platform where distributed teams operate offline-first with cryptographically-verified, audit-logged decisions that sync when connectivity returns.**
-
+Built for Kiroween 2026 using **Kiro** (specs, steering, hooks, property-based tests, custom agents).

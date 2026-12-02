@@ -2,7 +2,12 @@
 import { describe, expect, it } from "vitest";
 import { startManual, publish } from "./commands";
 import { compile } from "./compile";
-import { knowledgeConnector, localConnectors, type Connector, type KnowledgePassage } from "./connectors";
+import {
+  knowledgeConnector,
+  localConnectors,
+  type Connector,
+  type KnowledgePassage,
+} from "./connectors";
 import { stepsOf } from "./projector";
 import type { WorkflowGraphInput } from "./schema";
 import { PROCEDURE_LOOKUP } from "./templates";

@@ -98,9 +98,7 @@ export function IncidentsScreen() {
 
   const handleResolve = (incidentId: string) => {
     setIncidents((prev) =>
-      prev.map((inc) =>
-        inc.id === incidentId ? { ...inc, status: "resolved" } : inc
-      )
+      prev.map((inc) => (inc.id === incidentId ? { ...inc, status: "resolved" } : inc)),
     );
   };
 
@@ -161,9 +159,7 @@ export function IncidentsScreen() {
               <div className="grid grid-cols-3 gap-3 text-sm">
                 <div>
                   <p className="text-muted text-xs">Severity</p>
-                  <Badge tone={severityBadge(incident.severity)}>
-                    {incident.severity}
-                  </Badge>
+                  <Badge tone={severityBadge(incident.severity)}>{incident.severity}</Badge>
                 </div>
                 <div>
                   <p className="text-muted text-xs">Affected Assets</p>
@@ -233,11 +229,7 @@ export function IncidentsScreen() {
         <Card
           title="Incident Details"
           actions={
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSelectedIncident(null)}
-            >
+            <Button variant="ghost" size="sm" onClick={() => setSelectedIncident(null)}>
               Close
             </Button>
           }
@@ -260,8 +252,8 @@ export function IncidentsScreen() {
 
                 <Notice tone={incident.severity === "critical" ? "error" : "warn"}>
                   <p>
-                    This is a <strong>{incident.severity}</strong> incident
-                    affecting <strong>{incident.affectedAssets}</strong> assets
+                    This is a <strong>{incident.severity}</strong> incident affecting{" "}
+                    <strong>{incident.affectedAssets}</strong> assets
                   </p>
                 </Notice>
 
@@ -272,8 +264,7 @@ export function IncidentsScreen() {
                       <span className="text-muted">Detected:</span> {incident.detectedAt}
                     </li>
                     <li>
-                      <span className="text-muted">Last Update:</span>{" "}
-                      {incident.lastUpdated}
+                      <span className="text-muted">Last Update:</span> {incident.lastUpdated}
                     </li>
                   </ul>
                 </div>

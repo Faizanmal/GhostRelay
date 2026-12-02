@@ -5,28 +5,35 @@
  * revoked device during partition, inference down, duplicate/reorder storm, twin sensor loss.
  */
 
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-import type { Scenario } from '../definition/types.js';
+import type {
+  Scenario,
+  Fault,
+  PartitionFault,
+  DropFault,
+  DuplicateFault,
+  ClockSkewFault,
+  InferenceDownFault,
+  TwinSensorLossFault,
+} from "../definition/types.js";
 
 /**
  * Scenario 1: Site partition and heal
  * Simulates two sites becoming unreachable, then reconnecting.
  */
 export const sitePartitionAndHeal: Scenario = {
-  id: 'site-partition-heal',
-  name: 'Site Partition and Heal',
+  id: "site-partition-heal",
+  name: "Site Partition and Heal",
   description:
-    'Two sites become partitioned, then reconnect. Verifies that divergent changes converge after healing.',
+    "Two sites become partitioned, then reconnect. Verifies that divergent changes converge after healing.",
   createExperiment: (scope) => {
     const [node1, node2] = scope.nodeIds;
 
     if (!node1 || !node2) {
-      throw new Error('Site partition scenario requires at least 2 nodes');
+      throw new Error("Site partition scenario requires at least 2 nodes");
     }
 
     const partitionFault: PartitionFault = {
-      kind: 'partition',
+      kind: "partition",
       blocked: [
         { from: node1, to: node2 },
         { from: node2, to: node1 },
@@ -37,23 +44,23 @@ export const sitePartitionAndHeal: Scenario = {
 
     return {
       id: `exp-site-partition-${Date.now()}`,
-      title: 'Site Partition and Heal',
-      description: 'Two sites become unreachable, then reconnect',
-      environment: 'sim',
+      title: "Site Partition and Heal",
+      description: "Two sites become unreachable, then reconnect",
+      environment: "sim",
       scope,
       faults,
       assertions: [
         {
-          kind: 'convergence-time',
+          kind: "convergence-time",
           maxMs: 5000,
         },
         {
-          kind: 'no-data-loss',
+          kind: "no-data-loss",
           nodeIds: [node1, node2],
         },
       ],
       maxDurationMs: 30000,
-      approvalRequired: 'lab-only',
+      approvalRequired: "lab-only",
       seed: 42,
     };
   },
@@ -64,47 +71,47 @@ export const sitePartitionAndHeal: Scenario = {
  * Simulates packet loss and recovery on a link (e.g., bad WiFi).
  */
 export const flappingLink: Scenario = {
-  id: 'flapping-link',
-  name: 'Flapping Link',
-  description: 'Packet loss on a link causes drops and duplicates; link eventually stabilizes.',
+  id: "flapping-link",
+  name: "Flapping Link",
+  description: "Packet loss on a link causes drops and duplicates; link eventually stabilizes.",
   createExperiment: (scope) => {
     const [node1, node2] = scope.nodeIds;
 
     if (!node1 || !node2) {
-      throw new Error('Flapping link scenario requires at least 2 nodes');
+      throw new Error("Flapping link scenario requires at least 2 nodes");
     }
 
     const dropFault: DropFault = {
-      kind: 'drop',
+      kind: "drop",
       nodeIds: [node1],
       rate: 0.3, // 30% packet loss
     };
 
     const duplicateFault: DuplicateFault = {
-      kind: 'duplicate',
+      kind: "duplicate",
       nodeIds: [node1],
       rate: 0.1, // 10% duplication
     };
 
     return {
       id: `exp-flapping-link-${Date.now()}`,
-      title: 'Flapping Link',
-      description: 'Packet loss and duplication on a link',
-      environment: 'rig',
+      title: "Flapping Link",
+      description: "Packet loss and duplication on a link",
+      environment: "rig",
       scope,
       faults: [dropFault, duplicateFault],
       assertions: [
         {
-          kind: 'convergence-time',
+          kind: "convergence-time",
           maxMs: 10000,
         },
         {
-          kind: 'no-data-loss',
+          kind: "no-data-loss",
           nodeIds: [node1, node2],
         },
       ],
       maxDurationMs: 30000,
-      approvalRequired: 'lab-only',
+      approvalRequired: "lab-only",
     };
   },
 };
@@ -114,40 +121,40 @@ export const flappingLink: Scenario = {
  * Simulates a clock drift of ±1 hour on a node.
  */
 export const clockSkewScenario: Scenario = {
-  id: 'clock-skew',
-  name: 'Clock Skew ±1h',
-  description: 'A node clock drifts ±1 hour. Verifies that HLC and timers are resilient.',
+  id: "clock-skew",
+  name: "Clock Skew ±1h",
+  description: "A node clock drifts ±1 hour. Verifies that HLC and timers are resilient.",
   createExperiment: (scope) => {
     const [node1] = scope.nodeIds;
 
     if (!node1) {
-      throw new Error('Clock skew scenario requires at least 1 node');
+      throw new Error("Clock skew scenario requires at least 1 node");
     }
 
     const skewFault: ClockSkewFault = {
-      kind: 'clock-skew',
+      kind: "clock-skew",
       nodeIds: [node1],
       skewMs: 60 * 60 * 1000, // +1 hour
     };
 
     return {
       id: `exp-clock-skew-${Date.now()}`,
-      title: 'Clock Skew ±1h',
-      description: 'Node clock drifts 1 hour forward',
-      environment: 'sim',
+      title: "Clock Skew ±1h",
+      description: "Node clock drifts 1 hour forward",
+      environment: "sim",
       scope,
       faults: [skewFault],
       assertions: [
         {
-          kind: 'convergence-time',
+          kind: "convergence-time",
           maxMs: 5000,
         },
         {
-          kind: 'no-unauthorized',
+          kind: "no-unauthorized",
         },
       ],
       maxDurationMs: 30000,
-      approvalRequired: 'lab-only',
+      approvalRequired: "lab-only",
       seed: 43,
     };
   },
@@ -158,30 +165,30 @@ export const clockSkewScenario: Scenario = {
  * Simulates a model provider returning 503 errors.
  */
 export const inferenceDownScenario: Scenario = {
-  id: 'inference-down',
-  name: 'Inference Provider Down',
-  description: 'Model provider is unavailable. Workflow system degrades gracefully.',
+  id: "inference-down",
+  name: "Inference Provider Down",
+  description: "Model provider is unavailable. Workflow system degrades gracefully.",
   createExperiment: (scope) => {
     const inferenceFault: InferenceDownFault = {
-      kind: 'inference-down',
-      providers: ['openai', 'anthropic'],
+      kind: "inference-down",
+      providers: ["openai", "anthropic"],
     };
 
     return {
       id: `exp-inference-down-${Date.now()}`,
-      title: 'Inference Provider Down',
-      description: 'Model providers are unavailable',
-      environment: 'rig',
+      title: "Inference Provider Down",
+      description: "Model providers are unavailable",
+      environment: "rig",
       scope,
       faults: [inferenceFault],
       assertions: [
         {
-          kind: 'ui-degraded',
+          kind: "ui-degraded",
           nodeIds: scope.nodeIds,
         },
       ],
       maxDurationMs: 20000,
-      approvalRequired: 'lab-only',
+      approvalRequired: "lab-only",
     };
   },
 };
@@ -191,43 +198,43 @@ export const inferenceDownScenario: Scenario = {
  * Simulates severe packet duplication and reordering.
  */
 export const duplicateReorderStorm: Scenario = {
-  id: 'duplicate-reorder-storm',
-  name: 'Duplicate/Reorder Storm',
-  description: 'Packets are heavily duplicated and reordered. RelayNet must handle gracefully.',
+  id: "duplicate-reorder-storm",
+  name: "Duplicate/Reorder Storm",
+  description: "Packets are heavily duplicated and reordered. RelayNet must handle gracefully.",
   createExperiment: (scope) => {
     const [node1] = scope.nodeIds;
 
     if (!node1) {
-      throw new Error('Duplicate/reorder scenario requires at least 1 node');
+      throw new Error("Duplicate/reorder scenario requires at least 1 node");
     }
 
     const duplicateFault: DuplicateFault = {
-      kind: 'duplicate',
+      kind: "duplicate",
       nodeIds: [node1],
       rate: 0.5, // 50% duplication
     };
 
     const reorderFault = {
-      kind: 'reorder' as const,
+      kind: "reorder" as const,
       nodeIds: [node1],
       maxDelayMs: 5000,
     };
 
     return {
       id: `exp-storm-${Date.now()}`,
-      title: 'Duplicate/Reorder Storm',
-      description: 'Heavy packet duplication and reordering',
-      environment: 'sim',
+      title: "Duplicate/Reorder Storm",
+      description: "Heavy packet duplication and reordering",
+      environment: "sim",
       scope,
       faults: [duplicateFault, reorderFault],
       assertions: [
         {
-          kind: 'no-data-loss',
+          kind: "no-data-loss",
           nodeIds: scope.nodeIds,
         },
       ],
       maxDurationMs: 30000,
-      approvalRequired: 'lab-only',
+      approvalRequired: "lab-only",
       seed: 44,
     };
   },
@@ -238,30 +245,30 @@ export const duplicateReorderStorm: Scenario = {
  * Simulates a telemetry source disconnecting from a twin.
  */
 export const twinSensorLoss: Scenario = {
-  id: 'twin-sensor-loss',
-  name: 'Twin Sensor Loss',
-  description: 'A sensor stops reporting. Twin detects stale telemetry and alerts.',
+  id: "twin-sensor-loss",
+  name: "Twin Sensor Loss",
+  description: "A sensor stops reporting. Twin detects stale telemetry and alerts.",
   createExperiment: (scope) => {
     const sensorFault: TwinSensorLossFault = {
-      kind: 'twin-sensor-loss',
-      sensorIds: ['sensor-temp-1', 'sensor-pressure-1'],
+      kind: "twin-sensor-loss",
+      sensorIds: ["sensor-temp-1", "sensor-pressure-1"],
     };
 
     return {
       id: `exp-sensor-loss-${Date.now()}`,
-      title: 'Twin Sensor Loss',
-      description: 'Telemetry sources go offline',
-      environment: 'rig',
+      title: "Twin Sensor Loss",
+      description: "Telemetry sources go offline",
+      environment: "rig",
       scope,
       faults: [sensorFault],
       assertions: [
         {
-          kind: 'ui-degraded',
+          kind: "ui-degraded",
           nodeIds: scope.nodeIds,
         },
       ],
       maxDurationMs: 20000,
-      approvalRequired: 'lab-only',
+      approvalRequired: "lab-only",
     };
   },
 };
@@ -272,42 +279,42 @@ export const twinSensorLoss: Scenario = {
  * Verifies that revocation is eventually enforced.
  */
 export const revokedDeviceDuringPartition: Scenario = {
-  id: 'revoked-device-partition',
-  name: 'Revoked Device During Partition',
+  id: "revoked-device-partition",
+  name: "Revoked Device During Partition",
   description:
-    'A device is revoked while partitioned from the root authority. ' +
-    'Verifies that revocation is eventually respected after healing.',
+    "A device is revoked while partitioned from the root authority. " +
+    "Verifies that revocation is eventually respected after healing.",
   createExperiment: (scope) => {
     const [node1, node2] = scope.nodeIds;
 
     if (!node1 || !node2) {
-      throw new Error('Revoked device scenario requires at least 2 nodes');
+      throw new Error("Revoked device scenario requires at least 2 nodes");
     }
 
     const partitionFault: PartitionFault = {
-      kind: 'partition',
+      kind: "partition",
       blocked: [{ from: node1, to: node2 }],
     };
 
     return {
       id: `exp-revoked-partition-${Date.now()}`,
-      title: 'Revoked Device During Partition',
-      description: 'Device revocation enforced after partition heals',
-      environment: 'sim',
+      title: "Revoked Device During Partition",
+      description: "Device revocation enforced after partition heals",
+      environment: "sim",
       scope,
       faults: [partitionFault],
       assertions: [
         {
-          kind: 'suspect-marked',
+          kind: "suspect-marked",
           deviceIds: scope.nodeIds,
         },
         {
-          kind: 'convergence-time',
+          kind: "convergence-time",
           maxMs: 10000,
         },
       ],
       maxDurationMs: 30000,
-      approvalRequired: 'lab-only',
+      approvalRequired: "lab-only",
       seed: 45,
     };
   },

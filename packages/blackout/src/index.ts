@@ -37,22 +37,33 @@ export type {
   ExperimentRun,
   ExperimentReport,
   Scenario,
-} from './definition/index.js';
+} from "./definition/index.js";
 
-export { validateExperiment, isLabMode, isComplete } from './definition/index.js';
+export { validateExperiment, isLabMode, isComplete } from "./definition/index.js";
 
 // Faults module
-export { createFaultInjector, isPartitioned, applyFault, removeFault, clearAllFaults, getActiveFaults } from './faults/index.js';
-export type { FaultInjector } from './faults/index.js';
+export {
+  createFaultInjector,
+  isPartitioned,
+  applyFault,
+  removeFault,
+  clearAllFaults,
+  getActiveFaults,
+} from "./faults/index.js";
+export type { FaultInjector } from "./faults/index.js";
 
 // Assertions module
-export { evaluateAssertion, allAssertionsPassed, countPassedAssertions } from './assertions/index.js';
+export {
+  evaluateAssertion,
+  allAssertionsPassed,
+  countPassedAssertions,
+} from "./assertions/index.js";
 
 // Runner module
-export { ExperimentRunner, createExperimentRunner } from './runner/index.js';
+export { ExperimentRunner, createExperimentRunner } from "./runner/index.js";
 
 // Report module
-export { generateReport, reportToJSON, reportToMarkdown } from './report/index.js';
+export { generateReport, reportToJSON, reportToMarkdown } from "./report/index.js";
 
 // Scenarios module
 export {
@@ -66,4 +77,4 @@ export {
   builtInScenarios,
   getScenario,
   listScenarios,
-} from './scenarios/index.js';
+} from "./scenarios/index.js";

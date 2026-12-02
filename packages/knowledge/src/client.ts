@@ -60,7 +60,9 @@ export class KnowledgeClient {
   async status() {
     return StatusSchema.parse(await this.t(this.p("/status")));
   }
-  async documents(q: { collection?: string; doc_type?: string; status?: string; q?: string; limit?: number } = {}) {
+  async documents(
+    q: { collection?: string; doc_type?: string; status?: string; q?: string; limit?: number } = {},
+  ) {
     const qs = new URLSearchParams(
       Object.entries(q)
         .filter(([, v]) => v !== "")
@@ -80,15 +82,33 @@ export class KnowledgeClient {
       .parse(await this.t(this.p(`/documents/${enc(id)}/versions/${String(version)}/text`)));
   }
   async upload(input: UploadInput) {
-    return UploadResponseSchema.parse(await this.t(this.p("/documents"), { method: "POST", body: input }));
+    return UploadResponseSchema.parse(
+      await this.t(this.p("/documents"), { method: "POST", body: input }),
+    );
   }
-  async addVersion(id: string, v: { filename: string; media_type: string; content_base64?: string; content_text?: string; note?: string }) {
+  async addVersion(
+    id: string,
+    v: {
+      filename: string;
+      media_type: string;
+      content_base64?: string;
+      content_text?: string;
+      note?: string;
+    },
+  ) {
     return UploadResponseSchema.parse(
       await this.t(this.p(`/documents/${enc(id)}/versions`), { method: "POST", body: v }),
     );
   }
-  async update(id: string, patch: Partial<Pick<UploadInput, "title" | "doc_type" | "collection" | "classification" | "tags">> & { resource_id?: string | null }) {
-    return DocumentSchema.parse(await this.t(this.p(`/documents/${enc(id)}`), { method: "PATCH", body: patch }));
+  async update(
+    id: string,
+    patch: Partial<
+      Pick<UploadInput, "title" | "doc_type" | "collection" | "classification" | "tags">
+    > & { resource_id?: string | null },
+  ) {
+    return DocumentSchema.parse(
+      await this.t(this.p(`/documents/${enc(id)}`), { method: "PATCH", body: patch }),
+    );
   }
   async remove(id: string) {
     return z
@@ -97,23 +117,37 @@ export class KnowledgeClient {
   }
   async retry(id: string, version: number) {
     return VersionSchema.parse(
-      await this.t(this.p(`/documents/${enc(id)}/versions/${String(version)}/retry`), { method: "POST" }),
+      await this.t(this.p(`/documents/${enc(id)}/versions/${String(version)}/retry`), {
+        method: "POST",
+      }),
     );
   }
   /** Index a record owned by another module; same `source_ref` creates a new version. */
   async upsertSource(input: UploadInput & { source_ref: string }) {
-    return UploadResponseSchema.parse(await this.t(this.p("/sources"), { method: "POST", body: input }));
+    return UploadResponseSchema.parse(
+      await this.t(this.p("/sources"), { method: "POST", body: input }),
+    );
   }
   async removeSource(sourceRef: string) {
     return this.t(this.p(`/sources?source_ref=${enc(sourceRef)}`), { method: "DELETE" });
   }
-  async search(query: string, o: { limit?: number; mode?: "hybrid" | "keyword" | "vector"; rerank?: boolean; filters?: Filters } = {}) {
+  async search(
+    query: string,
+    o: {
+      limit?: number;
+      mode?: "hybrid" | "keyword" | "vector";
+      rerank?: boolean;
+      filters?: Filters;
+    } = {},
+  ) {
     return SearchResponseSchema.parse(
       await this.t(this.p("/search"), { method: "POST", body: { query, ...o } }),
     );
   }
   async ask(question: string, o: { limit?: number; filters?: Filters } = {}) {
-    return AskResponseSchema.parse(await this.t(this.p("/ask"), { method: "POST", body: { question, ...o } }));
+    return AskResponseSchema.parse(
+      await this.t(this.p("/ask"), { method: "POST", body: { question, ...o } }),
+    );
   }
   async collections() {
     return z.array(CollectionSchema).parse(await this.t(this.p("/collections")));

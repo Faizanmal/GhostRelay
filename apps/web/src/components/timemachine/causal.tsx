@@ -33,7 +33,13 @@ export function CausalView({
   const pos = new Map(layout.nodes.map((n) => [n.id, n]));
   const color = (id: string): string => {
     const r = rel.get(id);
-    return r === "same" ? "var(--accent)" : r === "before" ? "var(--ok)" : r === "after" ? "var(--warn)" : "var(--muted)";
+    return r === "same"
+      ? "var(--accent)"
+      : r === "before"
+        ? "var(--ok)"
+        : r === "after"
+          ? "var(--warn)"
+          : "var(--muted)";
   };
   return (
     <Card title="Causal dependencies">
@@ -48,7 +54,10 @@ export function CausalView({
         {!selected ? (
           <Notice>Select an event to see what it depended on and what depended on it.</Notice>
         ) : (
-          <div className="overflow-auto rounded border border-border bg-background" data-testid="tm-causal">
+          <div
+            className="overflow-auto rounded border border-border bg-background"
+            data-testid="tm-causal"
+          >
             <svg
               width={Math.max(300, layout.width * COL + 80)}
               height={Math.max(80, layout.devices.length * ROW + 30)}
@@ -74,7 +83,12 @@ export function CausalView({
               })}
               {layout.nodes.map((n) => (
                 <g key={n.id} onClick={() => onSelect(n.id)} style={{ cursor: "pointer" }}>
-                  <circle cx={n.x * COL + 30} cy={n.y * ROW + 20} r={selected.id === n.id ? 9 : 6} fill={color(n.id)} />
+                  <circle
+                    cx={n.x * COL + 30}
+                    cy={n.y * ROW + 20}
+                    r={selected.id === n.id ? 9 : 6}
+                    fill={color(n.id)}
+                  />
                   <title>{`${ledger.byId.get(n.id)?.event.header.type ?? ""} ${short(n.id)}`}</title>
                 </g>
               ))}
@@ -82,12 +96,15 @@ export function CausalView({
           </div>
         )}
         <p className="text-xs text-muted">
-          Rows are devices, columns are causal depth. Solid line: the author&apos;s own chain. Dashed: dependency on
-          another device&apos;s event. Green: before the selected event. Amber: after. Gray: concurrent.
+          Rows are devices, columns are causal depth. Solid line: the author&apos;s own chain.
+          Dashed: dependency on another device&apos;s event. Green: before the selected event.
+          Amber: after. Gray: concurrent.
         </p>
         <div>
-          <h3 className="text-sm font-medium">Concurrent edits to the same record ({conflicts.length}
-            {conflicts.length >= 20 ? "+" : ""})</h3>
+          <h3 className="text-sm font-medium">
+            Concurrent edits to the same record ({conflicts.length}
+            {conflicts.length >= 20 ? "+" : ""})
+          </h3>
           <ul className="mt-1 flex flex-col gap-1 text-xs text-muted" data-testid="tm-conflicts">
             {conflicts.slice(0, 8).map((c) => (
               <li key={`${c.a}-${c.b}`}>
@@ -101,11 +118,14 @@ export function CausalView({
                 </button>
               </li>
             ))}
-            {conflicts.length === 0 && <li>None found. Every pair of edits to a record is ordered.</li>}
+            {conflicts.length === 0 && (
+              <li>None found. Every pair of edits to a record is ordered.</li>
+            )}
           </ul>
           <p className="mt-1 text-xs text-muted">
-            Concurrent edits are resolved by each projector&apos;s conflict policy (multi-value registers, disputed
-            states). They are listed here so a person can check what the policy decided.
+            Concurrent edits are resolved by each projector&apos;s conflict policy (multi-value
+            registers, disputed states). They are listed here so a person can check what the policy
+            decided.
           </p>
         </div>
       </div>

@@ -329,16 +329,19 @@ export function answerFromHits(question: string, hits: readonly OfflineHit[]): O
     if (num === undefined) {
       num = numbering.size + 1;
       numbering.set(s.hit, num);
-      const c = hits[s.hit]!.chunk;
-      citations.push({
-        n: num,
-        chunkId: c.id,
-        documentId: c.documentId,
-        documentTitle: c.title,
-        version: c.version,
-        heading: c.heading,
-        quote: s.text,
-      });
+      const hit = hits[s.hit];
+      if (hit) {
+        const c = hit.chunk;
+        citations.push({
+          n: num,
+          chunkId: c.id,
+          documentId: c.documentId,
+          documentTitle: c.title,
+          version: c.version,
+          heading: c.heading,
+          quote: s.text,
+        });
+      }
     }
     return { text: s.text, citations: [num] };
   });

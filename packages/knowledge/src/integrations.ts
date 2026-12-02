@@ -82,5 +82,9 @@ export function incidentSourceText(i: {
     "",
     ...i.notes.map((n) => n.text.trim()).filter(Boolean),
   ];
-  return { title: `Incident ${i.title}`.slice(0, 300), text: lines.join("\n"), sourceRef: `incident:${i.id}` };
+  return {
+    title: `Incident ${i.title}`.slice(0, 300),
+    text: lines.join("\n"),
+    sourceRef: `incident:${i.id}`,
+  };
 }

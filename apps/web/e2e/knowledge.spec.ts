@@ -87,13 +87,11 @@ test("upload, grounded answers, versions, hostile documents, offline collections
     .getByTestId("document-list")
     .getByRole("button", { name: /Pump guide/ })
     .click();
-  await page
-    .getByTestId("kb-new-version")
-    .setInputFiles({
-      name: "pump-guide-v2.md",
-      mimeType: "text/markdown",
-      buffer: Buffer.from(GUIDE("9,500")),
-    });
+  await page.getByTestId("kb-new-version").setInputFiles({
+    name: "pump-guide-v2.md",
+    mimeType: "text/markdown",
+    buffer: Buffer.from(GUIDE("9,500")),
+  });
   await expect(page.getByTestId("version-row")).toHaveCount(2, { timeout: 30_000 });
   await expect(page.getByTestId("version-row").first()).toContainText("indexed", {
     timeout: 60_000,

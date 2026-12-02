@@ -31,7 +31,13 @@ import {
 } from "@ghostrelay/timemachine";
 import { DexieTimeMachineStore } from "@ghostrelay/timemachine/dexie";
 import type { Runtime } from "@/lib/field/runtime";
-import { investigate, interpretScenario, type CutStats, type InvestigationReport, type InterpretationReport } from "./assistant";
+import {
+  investigate,
+  interpretScenario,
+  type CutStats,
+  type InvestigationReport,
+  type InterpretationReport,
+} from "./assistant";
 import { replayProjectors, replayRegistry } from "./composition";
 import { historicalDataPort } from "./historical-port";
 import { recoveryAlternatives, twinClockAt, twinLens, type TwinLensView } from "./twin-lens";
@@ -124,7 +130,10 @@ export class TimeMachineApp {
     );
   }
 
-  twinAt(cut: Cut | ResolvedCut, suspect: SuspectPolicy = "exclude"): { view: TwinLensView; clock: number } {
+  twinAt(
+    cut: Cut | ResolvedCut,
+    suspect: SuspectPolicy = "exclude",
+  ): { view: TwinLensView; clock: number } {
     const r = "foldable" in cut ? cut : this.replayer.resolve(cut, suspect);
     const clock = this.twinClock(r);
     return { view: twinLens(clock).evaluate(this.replayer.stateAt(r)), clock };
@@ -137,7 +146,10 @@ export class TimeMachineApp {
     return this.fork.run(def, twinLens(this.twinClock(r)));
   }
 
-  alternatives(base: Cut, suspect: SuspectPolicy = "exclude"): { defs: ScenarioDefinition[]; comparison: AlternativesComparison } {
+  alternatives(
+    base: Cut,
+    suspect: SuspectPolicy = "exclude",
+  ): { defs: ScenarioDefinition[]; comparison: AlternativesComparison } {
     const r = this.replayer.resolve(base, suspect);
     const clock = this.twinClock(r);
     const view = twinLens(clock).evaluate(this.replayer.stateAt(r));
@@ -162,13 +174,20 @@ export class TimeMachineApp {
     );
   }
 
-  interpret(result: Extract<ScenarioResult<TwinLensView>, { ok: true }>): Promise<InterpretationReport> {
+  interpret(
+    result: Extract<ScenarioResult<TwinLensView>, { ok: true }>,
+  ): Promise<InterpretationReport> {
     return interpretScenario(result, { provider: this.providers()[0] ?? null });
   }
 
   // ---------------------------------------------------------------- records
 
-  async snapshot(name: string, note: string, cut: Cut, suspect: SuspectPolicy): Promise<SnapshotRecord> {
+  async snapshot(
+    name: string,
+    note: string,
+    cut: Cut,
+    suspect: SuspectPolicy,
+  ): Promise<SnapshotRecord> {
     const snap = createSnapshot(this.replayer, {
       id: `snap-${crypto.randomUUID().slice(0, 12)}`,
       name,
@@ -186,7 +205,12 @@ export class TimeMachineApp {
   }
 
   /** Explicit, human-triggered record of a session (metadata only). Replay itself never writes. */
-  async recordSession(mode: SessionMode, cut: Cut, overridesHash: string | null, simulated: boolean): Promise<string> {
+  async recordSession(
+    mode: SessionMode,
+    cut: Cut,
+    overridesHash: string | null,
+    simulated: boolean,
+  ): Promise<string> {
     return recordSession(this.field.kernel, {
       sessionId: `sess-${crypto.randomUUID().slice(0, 12)}`,
       mode,

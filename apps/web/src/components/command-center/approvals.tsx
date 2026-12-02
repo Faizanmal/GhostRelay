@@ -116,8 +116,8 @@ export function ApprovalsScreen() {
     const icons = {
       "device-enrollment": "📱",
       "role-change": "👤",
-      "workflow": "⚙️",
-      "recovery": "🔄",
+      workflow: "⚙️",
+      recovery: "🔄",
     };
     return icons[type];
   };
@@ -126,8 +126,8 @@ export function ApprovalsScreen() {
     const labels = {
       "device-enrollment": "Device Enrollment",
       "role-change": "Role Change",
-      "workflow": "Workflow Approval",
-      "recovery": "Recovery Procedure",
+      workflow: "Workflow Approval",
+      recovery: "Recovery Procedure",
     };
     return labels[type];
   };
@@ -137,16 +137,14 @@ export function ApprovalsScreen() {
       prev.map((app) =>
         app.id === approvalId
           ? { ...app, status: "approved", currentApprovals: app.requiredApprovals }
-          : app
-      )
+          : app,
+      ),
     );
   };
 
   const handleReject = (approvalId: string) => {
     setApprovals((prev) =>
-      prev.map((app) =>
-        app.id === approvalId ? { ...app, status: "rejected" } : app
-      )
+      prev.map((app) => (app.id === approvalId ? { ...app, status: "rejected" } : app)),
     );
   };
 
@@ -190,8 +188,7 @@ export function ApprovalsScreen() {
       {pendingApprovals.length > 0 && (
         <>
           <Notice tone="warn">
-            You have <strong>{pendingApprovals.length}</strong> approval(s) pending
-            your review
+            You have <strong>{pendingApprovals.length}</strong> approval(s) pending your review
           </Notice>
 
           <div className="space-y-4">
@@ -243,18 +240,10 @@ export function ApprovalsScreen() {
                   </div>
 
                   <div className="flex gap-2 pt-2">
-                    <Button
-                      size="sm"
-                      variant="primary"
-                      onClick={() => handleApprove(approval.id)}
-                    >
+                    <Button size="sm" variant="primary" onClick={() => handleApprove(approval.id)}>
                       Approve
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="danger"
-                      onClick={() => handleReject(approval.id)}
-                    >
+                    <Button size="sm" variant="danger" onClick={() => handleReject(approval.id)}>
                       Reject
                     </Button>
                     <Button
@@ -295,11 +284,7 @@ export function ApprovalsScreen() {
         <Card
           title="Approval Details"
           actions={
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSelectedApproval(null)}
-            >
+            <Button variant="ghost" size="sm" onClick={() => setSelectedApproval(null)}>
               Close
             </Button>
           }
@@ -318,8 +303,8 @@ export function ApprovalsScreen() {
 
                 {approval.status === "pending" && (
                   <Notice tone="warn">
-                    This action requires your approval. Once approved, it will be
-                    recorded in the audit log and executed immediately.
+                    This action requires your approval. Once approved, it will be recorded in the
+                    audit log and executed immediately.
                   </Notice>
                 )}
               </div>
