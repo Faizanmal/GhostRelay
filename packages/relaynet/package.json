@@ -24,7 +24,7 @@
     "dexie": "4.4.7",
     "jsqr": "1.4.0",
     "qrcode": "1.5.4",
-    "ws": "8.23.0",
+    "ws": "8.23.1",
     "zod": "catalog:"
   },
   "devDependencies": {
