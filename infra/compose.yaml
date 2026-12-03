@@ -42,7 +42,7 @@ services:
     logging: *default-logging
 
   redis:
-    image: redis:8.8.4-alpine
+    image: redis:8.12.0-alpine
     profiles: [redis, all, app]
     command:
       - redis-server
