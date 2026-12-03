@@ -25,7 +25,7 @@ Conditions and caveats a judge should know:
 | "Setup tested on a clean machine" | No evidence | Not claimed. Compose services, migrations and readiness were verified on this machine |
 | Kiro usage: 15 specs, 7 agents, 6 hooks, steering | True as files; Blackout task list was not ticked | Blackout `tasks.md` reflects real status; ADRs 0029–0031 added (0029 and 0030 were cited but missing) |
 
-The 12 superseded status reports were moved to `docs/archive/2026-12-01-superseded/` with a notice. Four agent summaries in `docs/test-reports/` carry a correction banner.
+The superseded agent-written status reports and summaries (including the four `docs/test-reports/` summaries with the wrong totals) were removed from the repository; they remain in git history before commit `4a76924`.
 
 ## 3. Test results (final)
 

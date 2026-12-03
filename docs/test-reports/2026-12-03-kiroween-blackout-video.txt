@@ -1,0 +1,10 @@
+$ vitest run
+
+ RUN  v5.1.0 J:/Hackathons/Devpost/kiroween/packages/blackout
+
+
+ Test Files  6 passed (6)
+      Tests  65 passed (65)
+   Start at  18:39:13
+   Duration  8.66s (tests 86%, import 11%, transform 2%, worker 1%)
+

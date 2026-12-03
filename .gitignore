@@ -61,3 +61,5 @@ infra/.generated/
 
 # Benchmark scratch output (results are copied to docs/test-reports/)
 packages/kernel/bench/.out/
+# Private submission strategy and drafts (not for the public repo)
+temp_e/
