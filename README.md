@@ -136,9 +136,9 @@ pnpm verify        # everything (linting, typecheck, build, tests)
 
 ## Demo
 
-A 1 min 22 s video: a Blackout Labs partition experiment, then an offline FieldOps repair that syncs over a direct peer link and is approved, with the signed history.
+A 2 min 45 s video: a Blackout Labs partition experiment on three nodes (SIMULATED network), an offline FieldOps repair that is blocked from self-approval, syncs over a direct peer link and is approved, the verified signed history and offline evidence check, and how Kiro specs, steering, hooks, agents and tests were used.
 
-**Link:** [GhostRelay Demo – Kiroween 2026](https://www.youtube.com/watch?v=...your-demo-link...)
+**Link:** [GhostRelay – Kiroween 2026 (YouTube)](https://youtu.be/kUJpsga3MEs)
 
 ---
 
