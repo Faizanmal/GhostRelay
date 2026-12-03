@@ -5,11 +5,18 @@ Run with: pnpm --filter @ghostrelay/api test:integration
 
 from __future__ import annotations
 
+import asyncio
 import os
-from typing import TYPE_CHECKING
+import sys
+import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit, urlunsplit
 
 import psycopg
 import pytest
+from psycopg import sql
 
 from ghostrelay_api.config import Dependency, load_settings
 from ghostrelay_api.db import migrate
@@ -39,9 +46,34 @@ def _database_url(settings: Settings) -> str:
     return settings.database_url.get_secret_value()
 
 
+@contextmanager
+def _scratch_database(url: str) -> Iterator[str]:
+    """A throwaway database on the same server, dropped afterwards.
+
+    The downgrade to "base" drops every table, so it must never run against the configured database: on
+    2026-12-03 it emptied a developer's working database (FINAL_KIROWEEN_ACCEPTANCE_REPORT.md, D-10).
+    """
+    name = f"gr_it_{uuid.uuid4().hex[:12]}"
+    server = url.replace("postgresql+psycopg", "postgresql")
+    with psycopg.connect(server, autocommit=True) as conn:
+        conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    parts = urlsplit(url)
+    try:
+        yield urlunsplit(parts._replace(path=f"/{name}"))
+    finally:
+        with psycopg.connect(server, autocommit=True) as conn:
+            conn.execute(
+                sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name))
+            )
+
+
 def test_migrations_upgrade_downgrade_upgrade_roundtrip(settings: Settings) -> None:
     _require(settings, Dependency.POSTGRES)
-    url = _database_url(settings)
+    with _scratch_database(_database_url(settings)) as url:
+        _roundtrip(url)
+
+
+def _roundtrip(url: str) -> None:
     migrate.upgrade(url)
     migrate.downgrade(url, "base")
     migrate.upgrade(url)
@@ -68,13 +100,20 @@ def test_pgvector_roundtrip(settings: Settings) -> None:
     assert abs(float(row[0]) - 1.0) < 1e-6
 
 
-async def test_all_enabled_dependencies_are_ready_after_init(settings: Settings) -> None:
+def test_all_enabled_dependencies_are_ready_after_init(settings: Settings) -> None:
     if not settings.enabled_dependencies:
         pytest.skip("no dependencies enabled")
     if Dependency.POSTGRES in settings.enabled_dependencies:
         migrate.upgrade(_database_url(settings))
-    await init_infrastructure(settings)
-    statuses = await check_dependencies(settings)
+
+    async def init_and_probe() -> list[Any]:
+        await init_infrastructure(settings)
+        return list(await check_dependencies(settings))
+
+    # psycopg async and aiomqtt need add_reader/add_writer, which Windows' ProactorEventLoop lacks; the server
+    # runs on a SelectorEventLoop there for the same reason (cli.py).
+    loop_factory = asyncio.SelectorEventLoop if sys.platform == "win32" else None
+    statuses = asyncio.run(init_and_probe(), loop_factory=loop_factory)
     enabled = {s.name: s for s in statuses if s.state is not DependencyState.DISABLED}
     assert set(enabled) == {d.value for d in settings.enabled_dependencies}
     failing = {name: s.detail for name, s in enabled.items() if s.state is not DependencyState.UP}

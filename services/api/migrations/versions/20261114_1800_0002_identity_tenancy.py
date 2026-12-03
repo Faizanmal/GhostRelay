@@ -524,4 +524,14 @@ def downgrade() -> None:
     _sql("DROP FUNCTION IF EXISTS app_user_id()")
     _sql(f"REVOKE ALL ON hub_event_mirror, kb_chunks FROM {APP_ROLE}")
     _sql(f"REVOKE ALL ON SEQUENCE kb_chunks_id_seq FROM {APP_ROLE}")
-    _sql(f"DROP ROLE IF EXISTS {APP_ROLE}")
+    # Roles are cluster-wide. If another database on this server still uses the role (for example a
+    # scratch database in the integration tests, or a second workspace database), keep it.
+    _sql(
+        f"""
+        DO $$ BEGIN
+            DROP ROLE IF EXISTS {APP_ROLE};
+        EXCEPTION WHEN dependent_objects_still_exist THEN
+            RAISE NOTICE 'role {APP_ROLE} is still used by another database; kept';
+        END $$
+        """
+    )
