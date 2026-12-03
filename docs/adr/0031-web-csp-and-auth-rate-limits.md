@@ -1,6 +1,6 @@
 # ADR 0031 — Nonce Content Security Policy and per-client auth rate limits
 
-Status: Accepted (2026-12-03). Refines ADR 0014 (API and UI stack) and ADR 0020 (identity). Closes audit findings D-4 and D-5 in `FINAL_KIROWEEN_ACCEPTANCE_REPORT.md`.
+Status: Accepted (2026-12-03). Refines ADR 0014 (API and UI stack) and ADR 0020 (identity). Closes two findings of the 2026-12-03 acceptance audit (no CSP; no per-client auth rate limit); see `docs/blockers.md`.
 
 ## Context
 

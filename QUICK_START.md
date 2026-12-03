@@ -1,4 +1,4 @@
-# Judges' Quick Start — 10-Minute GhostRelay Demo
+# Quick Start — 10-Minute GhostRelay Demo
 
 > Run GhostRelay locally and see offline operation, cryptographic verification, and intelligent agents in action.
 

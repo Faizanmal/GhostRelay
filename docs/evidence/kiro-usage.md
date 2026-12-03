@@ -122,7 +122,7 @@ Dated, factual notes on how Kiro features shaped the build. Source material for 
 
 ## 2026-12-03 (independent acceptance audit)
 - An audit run outside the original build sessions found that earlier completion reports overstated state. A Command Center rewrite had dropped `role="alert"` from `ErrorText`, although the entry above lists role="alert" as built in. The FieldOps Playwright journey failed on it (15 of 16 passing). Blackout Labs was reported complete but is not connected to any transport.
-- The existing Playwright suite caught the regression. The audit added its own three-replica test (`packages/relaynet/src/acceptance.test.ts`), an API isolation probe (`scripts/acceptance/api_isolation.py`) and a UI audit with axe-core (`apps/web/acceptance-ui.mjs`). Fixes and raw output are listed in `FINAL_KIROWEEN_ACCEPTANCE_REPORT.md`.
+- The existing Playwright suite caught the regression. The audit added its own three-replica test (`packages/relaynet/src/acceptance.test.ts`), an API isolation probe (`scripts/acceptance/api_isolation.py`) and a UI audit with axe-core (`apps/web/acceptance-ui.mjs`). Raw output for every fix is in `docs/test-reports/2026-12-03-*`.
 
 ## 2026-12-03 (acceptance audit, fix round)
 - Fixed the remaining audit findings in one session, each with a test that failed first or a raw report: nonce CSP (ADR 0031), per-IP auth rate limits (4 new API tests), WCAG contrast tokens (axe-core went from serious violations on every route to none), dead controls on sample screens, Blackout Labs lab on real kernels and RelayNet sessions (8 new tests plus an E2E journey), and test flakiness from oversubscription (turbo `--concurrency=3`).

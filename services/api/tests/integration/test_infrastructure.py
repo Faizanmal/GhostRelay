@@ -51,7 +51,7 @@ def _scratch_database(url: str) -> Iterator[str]:
     """A throwaway database on the same server, dropped afterwards.
 
     The downgrade to "base" drops every table, so it must never run against the configured database: on
-    2026-12-03 it emptied a developer's working database (FINAL_KIROWEEN_ACCEPTANCE_REPORT.md, D-10).
+    2026-12-03 it emptied a developer's working database (docs/blockers.md, 2026-12-03).
     """
     name = f"gr_it_{uuid.uuid4().hex[:12]}"
     server = url.replace("postgresql+psycopg", "postgresql")

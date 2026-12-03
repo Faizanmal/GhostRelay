@@ -2,7 +2,7 @@
 
 > Local-first distributed operations platform for internet outages & infrastructure failures.
 
-**[📖 Judges' Quick Start (10 min)](JUDGES_QUICK_START.md)** · **[🏗 Architecture Guide](ARCHITECTURE_GUIDE.md)** · **[🚀 Getting Started](GETTING_STARTED.md)**
+**[📖 Quick Start (10 min)](QUICK_START.md)** · **[🏗 Architecture Guide](ARCHITECTURE_GUIDE.md)** · **[🚀 Getting Started](GETTING_STARTED.md)**
 
 ---
 
@@ -146,7 +146,7 @@ A 1 min 22 s video: a Blackout Labs partition experiment, then an offline FieldO
 
 | Resource | Purpose |
 | --- | --- |
-| [**Judges' Quick Start**](JUDGES_QUICK_START.md) | 10-minute bootstrap + live demo walkthrough |
+| [**Quick Start**](QUICK_START.md) | 10-minute bootstrap + live demo walkthrough |
 | [**Architecture Guide**](ARCHITECTURE_GUIDE.md) | 13 modules, data flow, security layer, design decisions |
 | [**Getting Started**](GETTING_STARTED.md) | Full setup, troubleshooting, next steps |
 | [**Architecture docs**](docs/architecture/) | Detailed invariants, state machines, cryptography, testing |
@@ -213,7 +213,7 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## Questions?
 
-- **For judges:** Start with [**📖 Judges' Quick Start**](JUDGES_QUICK_START.md)
+- **Start here:** [**📖 Quick Start**](QUICK_START.md)
 - **For developers:** Read [**🏗 Architecture Guide**](ARCHITECTURE_GUIDE.md) then [`docs/architecture/00-overview.md`](docs/architecture/00-overview.md)
 - **To build it:** Follow [**🚀 GETTING_STARTED.md**](GETTING_STARTED.md)
 - **For specifics:** See the sidebar documentation above
