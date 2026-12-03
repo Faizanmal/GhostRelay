@@ -19,7 +19,7 @@ Stack amendment: ADR 0019 adds a hub tier (Next.js, FastAPI, Postgres/pgvector, 
 | Python lint/type | ruff 0.17.5, mypy 2.4 (strict, pydantic plugin) | | |
 | Python tests | pytest 9.2, pytest-asyncio 1.5, httpx 0.28 | | |
 | Git hooks | pre-commit 4.6 with pre-commit-hooks v6.0.0, gitleaks v8.30.1, ruff-pre-commit v0.17.5 | | |
-| CI actions | checkout v7, setup-node v7, pnpm/action-setup v6, setup-uv v10, upload-artifact v7, gitleaks-action v3 | | |
+| CI actions | checkout v7, setup-node v7, pnpm/action-setup v6, setup-uv v10.4.2 (exact tag: setup-uv publishes no floating `v10` tag; the first CI run failed on it, 2026-12-03), upload-artifact v7, gitleaks-action v3 | | Source: GitHub releases API, 2026-12-03 |
 
 ## Application libraries
 | Area | Choice | Version |

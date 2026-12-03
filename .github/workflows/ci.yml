@@ -27,7 +27,7 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           working-directory: services/api
       - run: pnpm install --frozen-lockfile
@@ -62,7 +62,7 @@ jobs:
       GR_TEST_DATABASE_URL: postgresql+psycopg://ghostrelay:ci-only-not-secret@127.0.0.1:5432/ghostrelay_test
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           working-directory: services/api
       - run: uv sync --locked
@@ -81,7 +81,7 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           working-directory: services/api
       - run: pnpm install --frozen-lockfile
@@ -120,7 +120,7 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           working-directory: services/api
       - run: pnpm install --frozen-lockfile

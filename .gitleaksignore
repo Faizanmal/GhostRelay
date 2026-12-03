@@ -1,0 +1,4 @@
+# Reviewed false positives (2026-12-03). Each is the cipher name 'XChaCha20-Poly1305' quoted in prose about an
+# earlier false positive; no secret. Exact fingerprints only, so any new finding still fails the scan.
+fb1b873ecc7fd9f89c7fc0f1423b15e6efdd5c95:docs/test-reports/2026-11-18-trustvault-security-scans.txt:generic-api-key:24
+be950bb8c23352c96ebc7dc30a167004b9720e4f:docs/evidence/kiro-usage.md:generic-api-key:80
