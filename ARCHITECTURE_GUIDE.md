@@ -218,9 +218,9 @@ GhostRelay is a **local-first distributed system** where every node (laptop, pho
 - **Rollback:** After the experiment, restore baseline state and run a validation check.
 - **Safety:** A timeout or assertion failure aborts the experiment and rolls back immediately.
 
-**Code:** [`packages/blackout`](packages/blackout/src/) · Status: Safety framework verified; tests on live infrastructure pending.
+**Code:** [`packages/blackout`](packages/blackout/src/), UI at `/lab` · ADR 0030.
 
-**Status:** 🧪 **EXPERIMENTAL** — Experiment safety, scope enforcement, rollback verified. Not tested on production infrastructure.
+**Status:** 🧪 **EXPERIMENTAL**: the watchdog removes faults; restoration is verified by a convergence probe; abort works. Experiments run on real kernels and RelayNet sessions over a SIMULATED in-memory network. Clock, inference and sensor faults, signed run events and the T3 approval path for non-lab nodes are not built.
 
 ---
 

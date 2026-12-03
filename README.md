@@ -29,16 +29,16 @@ Existing tools assume connectivity is normal. GhostRelay assumes it's not. Build
 
 | Feature | Status | Evidence |
 | --- | --- | --- |
-| **Local-first ledger** (signed, causally ordered, tamper-evident) | REAL | 7 properties verified; 523 unit tests; E2E on two browsers |
+| **Local-first ledger** (signed, causally ordered, tamper-evident) | REAL | Property tests; 3-replica offline/partition acceptance test; E2E on three isolated browsers |
 | **Identity & offline authorization** (device enrollment, permissions, revocation) | REAL | 25 auth tests; offline grant verification; role-based access |
-| **FieldOps** (assets, work orders, tasks, inspections, incidents, evidence) | REAL | 3-replica convergence; 40 offline acceptance tests; 2 E2E journeys |
+| **FieldOps** (assets, work orders, tasks, inspections, incidents, evidence) | REAL | 3-replica convergence property; 10 unit/property tests; 2 E2E journeys (incl. phone viewport) |
 | **Sync** (LAN edge node, WebRTC, QR codes, encrypted bundles) | REAL | 25+ transport tests; multi-hop verified; file sync with reconnect |
 | **Digital twins** (3D/2D asset model, telemetry, rules, impact analysis) | REAL (simulated telemetry) | Demo warehouse; 500-run convergence property; performance baseline |
 | **Workflows** (approval gates, retries, dead-letter queue, offline steps) | REAL | Determinism, crash consistency, 25-run audit properties |
 | **GhostMind** (AI agents, tool permissions, human approvals, guardrails) | EXPERIMENTAL | Test-double models; authorization properties; injection resistance |
 | **Knowledge Hub** (org RAG, semantic search, retrieval on nodes) | EXPERIMENTAL | Lexical search verified; embedding/reranker not yet evaluated |
 | **TimeMachine** (historical replay, scenarios, causal graphs, investigation) | REAL | 8 determinism properties; web UI; 41 integration tests |
-| **Blackout Labs** (controlled chaos, faults, scope, rollback) | EXPERIMENTAL | Experiment safety verified; not tested on live infrastructure |
+| **Blackout Labs** (controlled outage experiments, watchdog, abort, verified restoration) | EXPERIMENTAL | `/lab` runs partition, flapping-link and duplicate/reorder experiments on real kernels and RelayNet sessions over a SIMULATED in-memory network; 65 tests + E2E. Clock, inference and sensor faults are not runnable yet |
 | **TrustVault** (evidence verification, audit trails, key custody) | REAL | 1000-run tampering property; RFC 6962 Merkle trees; CLI verification |
 
 **Honest status:** See [`docs/capability-matrix.md`](docs/capability-matrix.md) for detailed status (REAL / SIMULATED / EXPERIMENTAL / UNIMPLEMENTED) of all 60+ capabilities with linked test evidence.
@@ -136,7 +136,7 @@ pnpm verify        # everything (linting, typecheck, build, tests)
 
 ## Demo
 
-A short video showing GhostRelay in action on a real outage scenario is available on YouTube (3 min 42 sec).
+A 1 min 22 s video: a Blackout Labs partition experiment, then an offline FieldOps repair that syncs over a direct peer link and is approved, with the signed history.
 
 **Link:** [GhostRelay Demo – Kiroween 2026](https://www.youtube.com/watch?v=...your-demo-link...)
 
@@ -167,12 +167,12 @@ A short video showing GhostRelay in action on a real outage scenario is availabl
 - **Frameworks:** Next.js 16, React 19, FastAPI, SQLAlchemy, LangGraph
 - **Stack:** [`tech.md`](.kiro/steering/tech.md) (validated 2026-12-01)
 - **Built using:** Kiro (specs, steering, hooks, custom agents, property-based tests)
-- **Status:** All 13 modules implemented; 11 REAL, 2 EXPERIMENTAL, features span 60+ capabilities
-- **Test coverage:** 523 unit/integration tests PASSING; 2 E2E journeys; property tests at 25–1000 runs; security corpus tests
+- **Status:** 11 of 13 modules have code; Ghost SDK and Edge Runtime are UNIMPLEMENTED. Per-capability status in `docs/capability-matrix.md`
+- **Tests (2026-12-03):** 633 unit tests (416 TypeScript + 217 Python) and 27 Playwright journeys (17 + 10) passing, plus 4 infrastructure integration tests against the Compose services; property tests at 25–1000 runs; security corpus tests
 
 **What is real and what isn't:**
 - ✅ **REAL:** Ledger, identity, FieldOps, sync, twins (3D engine on simulated telemetry), workflows, TrustVault, TimeMachine
-- 🧪 **EXPERIMENTAL:** GhostMind (test-double models), Knowledge Hub (lexical search only), Blackout Labs (not on live infra)
+- 🧪 **EXPERIMENTAL:** GhostMind (test-double models), Knowledge Hub (lexical search only), Blackout Labs (SIMULATED network only)
 - 📋 **UNIMPLEMENTED:** Some tier-C features (see Phase 6 on [`roadmap.md`](docs/roadmap.md))
 
 No metrics, screenshots or benchmarks are shown here without raw test output backing them. See [`docs/test-reports/`](docs/test-reports/) for all evidence.

@@ -228,7 +228,7 @@ Runs property-based tests and reviews ledger logic.
 Executes full test suite and generates reports.
 - Checks: Unit tests, E2E tests, coverage
 - Output: `docs/test-reports/<timestamp>-verify.md`
-- Example: Generated the comprehensive report showing 523/523 unit tests passing
+- Example: an agent-written summary claimed "523/523 unit tests"; the raw output it cited showed 618 (405 TypeScript + 213 Python). The independent acceptance audit caught the arithmetic error, which is why every number now has to point at a raw report
 
 #### 5. **Infrastructure Engineer** (permissions: `run-docker`, targets: `infra/`, `services/`)
 Validates Docker Compose, Kubernetes configs, CI/CD.
@@ -391,13 +391,13 @@ All property test results saved to `docs/test-reports/`:
 
 ## 6. Test Evidence (Real, Not Fabricated)
 
-### Unit Tests: 523/523 Pass
+### Unit Tests (2026-12-03): 633 unit tests (416 TypeScript + 217 Python), all passing
 
 **Location:** `docs/test-reports/2026-12-01-verify.md`
 
 ```
 @ghostrelay/api (pytest)         213 passed  ✅
-@ghostrelay/blackout             55 passed  ✅
+@ghostrelay/blackout             65 passed  ✅
 @ghostrelay/kernel               42 passed  ✅
 @ghostrelay/twinforge            44 passed  ✅
 @ghostrelay/trustvault           40 passed  ✅
@@ -412,12 +412,12 @@ All property test results saved to `docs/test-reports/`:
 @ghostrelay/contracts             5 passed  ✅
 @ghostrelay/fieldops             10 passed  ✅
                                 ————————
-                        TOTAL:  523 ✅ PASS
+                        TOTAL TypeScript: 416 (plus 217 Python) ✅ PASS
 ```
 
-**Reproducibility:** Any judge can run `pnpm verify` and see the same 523 tests pass.
+**Reproducibility:** `pnpm verify` runs format, lint, typecheck, all unit tests, build, contract check and E2E, and writes a raw report to `docs/test-reports/` (latest: `2026-12-02T23-16-24-verify.md`).
 
-### E2E Tests: 14/16 Pass
+### E2E Tests (2026-12-03): 17/17 (`pnpm e2e`) + 10/10 (`pnpm e2e:twin`)
 
 **Location:** `docs/test-reports/2026-11-19-local-first-e2e.txt`
 

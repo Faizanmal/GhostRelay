@@ -1,5 +1,8 @@
 # Verification Summary — Test Execution Log
 
+> **Correction (2026-12-03, acceptance audit):** this summary was written by an agent on 2026-12-01 and is superseded by `FINAL_KIROWEEN_ACCEPTANCE_REPORT.md`. Its total of 523 tests is an arithmetic error: the raw output it cites (`2026-12-01T07-21-26-verify.md`) shows 405 TypeScript + 213 Python = 618 passing unit tests, with format, lint, typecheck and e2e failing in that run. Use the raw reports, not this summary.
+
+
 **Execution Date:** 2026-12-01 (Saturday)  
 **Start Time:** 07:21:26 UTC  
 **Total Duration:** 616 seconds (10 minutes 16 seconds)  

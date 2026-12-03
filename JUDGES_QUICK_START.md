@@ -301,7 +301,7 @@ Evidence packs can be sent to auditors/regulators; they verify offline without c
 
 ### Q: Is this production-ready?
 
-**A:** The core (ledger, identity, sync, FieldOps, verification) is **REAL** and tested thoroughly (523 unit tests, E2E on two browsers, 25–1000 run property tests). Advanced features (GhostMind, Knowledge Hub) are **EXPERIMENTAL** (test-double models, not evaluated with real LLMs). Blackout Labs is **EXPERIMENTAL** (not tested on live infra). See [`docs/capability-matrix.md`](docs/capability-matrix.md) for full status.
+**A:** The core (ledger, identity, sync, FieldOps, verification) is **REAL** and tested thoroughly (633 unit tests (416 TypeScript + 217 Python), 27 Playwright journeys (17 + 10), property tests at 20–1000 runs). Advanced features (GhostMind, Knowledge Hub) are **EXPERIMENTAL** (test-double models, not evaluated with real LLMs). Blackout Labs is **EXPERIMENTAL** (not tested on live infra). See [`docs/capability-matrix.md`](docs/capability-matrix.md) for full status.
 
 ### Q: What happens if the internet is out for a week?
 

@@ -1,0 +1,215 @@
+{
+  "generatedAt": "2026-12-02T19:31:46.647Z",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) W-2133 CPU @ 3.60GHz",
+    "threads": 12,
+    "ramGiB": 31.7,
+    "os": "win32 10.0.26300",
+    "node": "v26.13.1"
+  },
+  "workload": {
+    "events": 5000,
+    "devices": 4,
+    "reused": false,
+    "generateMs": 21036.7,
+    "bytes": 3186015
+  },
+  "heapDeltaMiB": 68.1,
+  "results": [
+    {
+      "environment": "node + MemoryPersistence",
+      "verifier": "noble-ed25519-strict",
+      "events": 5000,
+      "ingest": {
+        "batchSize": 100,
+        "ms": 14585.3,
+        "eventsPerSecond": 342.8
+      },
+      "ingestSingle": {
+        "events": 500,
+        "ms": 1658.8,
+        "eventsPerSecond": 301.4
+      },
+      "append": {
+        "count": 200,
+        "p50": 1.068,
+        "p95": 1.943,
+        "max": 2.575
+      },
+      "rebuild": {
+        "ms": 112.5,
+        "eventsPerSecond": 44447.7
+      },
+      "reopen": {
+        "ms": 2784.8,
+        "snapshotUsed": true
+      },
+      "query": [
+        {
+          "index": "rm_tasks.status=assigned",
+          "count": 100,
+          "rows": 2,
+          "p50": 0.013,
+          "p95": 0.037
+        },
+        {
+          "index": "rm_tasks.siteId=site-1",
+          "count": 100,
+          "rows": 166,
+          "p50": 0.056,
+          "p95": 0.073
+        },
+        {
+          "index": "rm_assets.status=out_of_service",
+          "count": 100,
+          "rows": 222,
+          "p50": 0.06,
+          "p95": 0.205
+        },
+        {
+          "index": "rm_incidents.severity=5",
+          "count": 100,
+          "rows": 83,
+          "p50": 0.023,
+          "p95": 0.04
+        }
+      ],
+      "pointRead": {
+        "count": 10000,
+        "totalMs": 1
+      },
+      "readModelRows": 1756,
+      "stateHash": "053f1df31426fca60ecdf9f735c41237c01a628b38665c8649fb1ae1702aba75"
+    },
+    {
+      "environment": "node + Dexie 4.4.7 + fake-indexeddb 6.2.8",
+      "verifier": "noble-ed25519-strict",
+      "events": 5000,
+      "ingest": {
+        "batchSize": 100,
+        "ms": 14574.6,
+        "eventsPerSecond": 343.1
+      },
+      "ingestSingle": {
+        "events": 500,
+        "ms": 1753.8,
+        "eventsPerSecond": 285.1
+      },
+      "append": {
+        "count": 200,
+        "p50": 1.826,
+        "p95": 3.478,
+        "max": 5.995
+      },
+      "rebuild": {
+        "ms": 156.4,
+        "eventsPerSecond": 31959.2
+      },
+      "reopen": {
+        "ms": 3091.4,
+        "snapshotUsed": true
+      },
+      "query": [
+        {
+          "index": "rm_tasks.status=assigned",
+          "count": 100,
+          "rows": 2,
+          "p50": 0.142,
+          "p95": 0.279
+        },
+        {
+          "index": "rm_tasks.siteId=site-1",
+          "count": 100,
+          "rows": 166,
+          "p50": 1.47,
+          "p95": 3.307
+        },
+        {
+          "index": "rm_assets.status=out_of_service",
+          "count": 100,
+          "rows": 222,
+          "p50": 2.173,
+          "p95": 5.822
+        },
+        {
+          "index": "rm_incidents.severity=5",
+          "count": 100,
+          "rows": 83,
+          "p50": 0.755,
+          "p95": 1.297
+        }
+      ],
+      "pointRead": {
+        "count": 10000,
+        "totalMs": 1.1
+      },
+      "readModelRows": 1756,
+      "stateHash": "053f1df31426fca60ecdf9f735c41237c01a628b38665c8649fb1ae1702aba75"
+    },
+    {
+      "environment": "node + Dexie 4.4.7 + fake-indexeddb 6.2.8",
+      "verifier": "webcrypto-ed25519",
+      "events": 5000,
+      "ingest": {
+        "batchSize": 100,
+        "ms": 1019.3,
+        "eventsPerSecond": 4905.5
+      },
+      "ingestSingle": {
+        "events": 500,
+        "ms": 364.6,
+        "eventsPerSecond": 1371.4
+      },
+      "append": {
+        "count": 200,
+        "p50": 1.705,
+        "p95": 3.027,
+        "max": 5.507
+      },
+      "rebuild": {
+        "ms": 125.4,
+        "eventsPerSecond": 39878.8
+      },
+      "reopen": {
+        "ms": 242.8,
+        "snapshotUsed": true
+      },
+      "query": [
+        {
+          "index": "rm_tasks.status=assigned",
+          "count": 100,
+          "rows": 2,
+          "p50": 0.042,
+          "p95": 0.101
+        },
+        {
+          "index": "rm_tasks.siteId=site-1",
+          "count": 100,
+          "rows": 166,
+          "p50": 1.265,
+          "p95": 2.345
+        },
+        {
+          "index": "rm_assets.status=out_of_service",
+          "count": 100,
+          "rows": 222,
+          "p50": 2.258,
+          "p95": 6.127
+        },
+        {
+          "index": "rm_incidents.severity=5",
+          "count": 100,
+          "rows": 83,
+          "p50": 0.657,
+          "p95": 1.287
+        }
+      ],
+      "pointRead": {
+        "count": 10000,
+        "totalMs": 0.8
+      },
+      "readModelRows": 1756,
+      "stateHash": "053f1df31426fca60ecdf9f735c41237c01a628b38665c8649fb1ae1702aba75"
+    }
+  ]
+}

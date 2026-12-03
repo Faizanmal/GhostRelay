@@ -2,7 +2,7 @@
 
 Labels: `REAL`, `SIMULATED`, `EXPERIMENTAL`, `UNIMPLEMENTED`. Update with every change. Do not mark `REAL` without linked test evidence in `docs/test-reports/`.
 
-Last updated: 2026-11-19 (Command Center design system; TimeMachine, ADR 0029). Earlier: 2026-11-19 (GhostMind, ADR 0027). Earlier: 2026-11-18 (TrustVault evidence and key lifecycle, ADR 0026; TwinForge and FlowEngine browser verification). Earlier: 2026-11-14 (FieldOps, ADR 0023; TrustVault verification services; RelayNet file sync RN-08).
+Last updated: 2026-12-03 (acceptance audit: Blackout Labs lab, ADR 0030; CSP and auth rate limits, ADR 0031). Earlier: 2026-11-19 (Command Center design system; TimeMachine, ADR 0029). Earlier: 2026-11-19 (GhostMind, ADR 0027). Earlier: 2026-11-18 (TrustVault evidence and key lifecycle, ADR 0026; TwinForge and FlowEngine browser verification). Earlier: 2026-11-14 (FieldOps, ADR 0023; TrustVault verification services; RelayNet file sync RN-08).
 
 ## RelayNet (ADR 0022)
 
@@ -290,8 +290,8 @@ Evidence: `apps/web/DESIGN_SYSTEM.md`, Next.js 16 build passes, TypeScript stric
 | FlowEngine | REAL (HTTP/AI connectors EXPERIMENTAL) | `docs/test-reports/2026-11-18-flowengine-tests.txt`, `2026-11-18-local-first-e2e.txt` | Engine and React Flow editor verified. HTTP and AI connectors tested only against local servers and a test double. Fork/join, compensation, co-editing, T2 attestation UNIMPLEMENTED |
 | TrustVault | REAL (rows in the TrustVault section; attestation, hardware custody and shredding UNIMPLEMENTED) | `docs/test-reports/2026-11-18-trustvault-tests.txt`, `2026-11-18-trustvault-verify-e2e.txt` | `packages/trustvault` (ADR 0026): event re-verification, chain audit, Merkle checkpoints, content-addressed store, manifests, offline verifier (library, CLI, `/verify`), encrypted bundles, custody, key rotation, revocation reconciliation, alerts. Envelope signing and causal authorization live in the kernel (C-30). Device inspection, rotation and alerts have no Command Center screens yet |
 | TimeMachine | REAL | `docs/test-reports/2026-11-19-timemachine-tests.txt`, `2026-11-19-timemachine-e2e.txt` | Historical reconstruction, snapshots, playback, scenarios, investigation workspaces with pinned events and findings (ADR 0029). Rows in the TimeMachine section. GhostMind integration is REAL with test-double model; no real LLM evaluated |
-| Blackout Labs | UNIMPLEMENTED | - | |
-| Command Center | EXPERIMENTAL (shell and home page REAL; Nodes, Incidents, Approvals screens SIMULATED) | `docs/test-reports/2026-12-02-e2e-after-nav-fix.txt` (15/16; the failure is the FieldOps journey) | Home page with live readiness status and module links. Account, workspace, member, device, session and audit screens (`/workspaces`, `/w/<slug>/*`, `/account/sessions`) are REAL (identity e2e). The premium-shell screens Nodes, Incidents and Approvals show hardcoded sample data behind a SIMULATED banner and are not wired to the kernel or hub. Design system in `DESIGN_SYSTEM.md`. No accessibility audit or Lighthouse scoring yet |
+| Blackout Labs | EXPERIMENTAL (lab REAL on a SIMULATED network) | `docs/test-reports/2026-12-03-blackout-lab-tests.txt` (65 tests), `2026-12-03-lab-e2e.txt` | `/lab` runs Site Partition and Heal, Flapping Link and Duplicate/Reorder Storm on three fresh in-memory Ghost Kernels (own Ed25519 keys, signed ledgers) synced by real RelayNet sessions; frames pass through `faultyLink` (ADR 0030). The watchdog removes faults; restoration is verified by a convergence probe; abort works; reports come from measured state. UNIMPLEMENTED: clock, inference and sensor faults, signed ledger events for runs, the T3 approval path for non-lab nodes, the multi-process rig and netem |
+| Command Center | EXPERIMENTAL (shell, home page and Blackout Labs screen REAL; Nodes, Incidents, Approvals screens SIMULATED sample data) | `docs/test-reports/2026-12-03-acceptance-ui-audit-after-fix.txt` (axe-core: no serious or critical violations on 14 routes at 1440 px and 390 px), `2026-12-02T23-16-24-verify.md` (E2E 17/17) | Nonce CSP on every page (ADR 0031). The filter box only appears on screens that filter |
 | Knowledge Hub | REAL (section above) | `docs/test-reports/2026-11-19-knowledge-eval-run4.txt`, `2026-11-19-knowledge-e2e-run3.txt` | Upload, versions, hybrid retrieval, grounded answers, signed offline collections (ADR 0028). Embedding semantics not measured |
 | FieldOps | REAL (rows below) | `docs/test-reports/2026-11-14-fieldops-tests.txt`, `2026-11-14-fieldops-e2e.txt` | Daily operations on the local ledger, offline after admission (ADR 0023). Limits in the FieldOps section |
 | Edge Runtime | UNIMPLEMENTED | - | |
@@ -310,7 +310,15 @@ Status is per `docs/development/verification-report.md`. A row is `REAL` only wh
 | Structured logging with redaction | see report | `services/api/tests/test_logs.py` |
 | Health and readiness endpoints | see report | `services/api/tests/test_app.py`, e2e |
 | API contracts (OpenAPI to TS) | see report | `packages/contracts` tests, `pnpm contracts:check` |
-| Database migrations (Alembic, pgvector) | see report | integration tests (need Docker) |
-| Compose services and profiles | see report | integration tests (need Docker) |
+| Database migrations (Alembic, pgvector) | REAL | `docs/test-reports/2026-12-03-infra-integration-after-fix.txt` (upgrade/downgrade/upgrade in a scratch database on PostgreSQL 18 + pgvector 0.8.7) |
+| Compose services and profiles | REAL (on this machine) | `docs/test-reports/2026-12-03-infra-integration.txt`, `2026-12-03-infra-integration-after-fix.txt` (postgres, redis, nats, mqtt, s3 up; init; readiness probes 4/4) |
 | Observability stack (OTel, Jaeger, Prometheus, Grafana) | EXPERIMENTAL | Configured. Telemetry export from the API is off by default |
-| CI workflow | UNIMPLEMENTED until first run on GitHub | `.github/workflows/ci.yml` (not yet executed: repository not pushed) |
+| CI workflow | UNIMPLEMENTED until first run on GitHub | `.github/workflows/ci.yml` (first push to `origin` on 2026-12-03; result not yet checked) |
+
+## Security controls (2026-12-03)
+
+| Capability | Status | Evidence / notes |
+| --- | --- | --- |
+| Web Content Security Policy with a per-request nonce, `strict-dynamic`, no `unsafe-inline` scripts | REAL | `2026-12-03-csp-nonce-check.txt` (8 pages, all scripts carry the nonce, 0 violations, injected inline handler blocked), `2026-12-03-lab-e2e.txt` (0 violations during a lab run). `style-src` keeps `unsafe-inline`; `connect-src` is open to user-chosen http(s)/ws(s) origins (ADR 0031) |
+| Per-client-IP limits on failed logins and signups (429 + Retry-After) | REAL (single process) | `2026-12-03-ratelimit-tests.txt`. In-memory: per process, reset on restart; behind the web proxy all browsers share one key (docs/blockers.md) |
+| Tenant isolation, CSRF, hostile upload validation on the hub API | REAL | `2026-12-03-acceptance-api-isolation.txt` (42 checks) |

@@ -119,3 +119,13 @@ Dated, factual notes on how Kiro features shaped the build. Source material for 
 - Build verification confirmed Next.js 16 and TypeScript strict pass. Linting was interrupted by timeout; no fabricated output was reported.
 - Honest status: four core screens and the design system are REAL. Keyboard navigation is built-in via semantic HTML but has no dedicated test. Integrations with Ghost Kernel, RelayNet and other modules are UNIMPLEMENTED (screens use sample data). Accessibility is self-audited; manual testing is deferred.
 
+
+## 2026-12-03 (independent acceptance audit)
+- An audit run outside the original build sessions found that earlier completion reports overstated state. A Command Center rewrite had dropped `role="alert"` from `ErrorText`, although the entry above lists role="alert" as built in. The FieldOps Playwright journey failed on it (15 of 16 passing). Blackout Labs was reported complete but is not connected to any transport.
+- The existing Playwright suite caught the regression. The audit added its own three-replica test (`packages/relaynet/src/acceptance.test.ts`), an API isolation probe (`scripts/acceptance/api_isolation.py`) and a UI audit with axe-core (`apps/web/acceptance-ui.mjs`). Fixes and raw output are listed in `FINAL_KIROWEEN_ACCEPTANCE_REPORT.md`.
+
+## 2026-12-03 (acceptance audit, fix round)
+- Fixed the remaining audit findings in one session, each with a test that failed first or a raw report: nonce CSP (ADR 0031), per-IP auth rate limits (4 new API tests), WCAG contrast tokens (axe-core went from serious violations on every route to none), dead controls on sample screens, Blackout Labs lab on real kernels and RelayNet sessions (8 new tests plus an E2E journey), and test flakiness from oversubscription (turbo `--concurrency=3`).
+- A screenshot review of the first lab run showed the "partition" cut only one of three links, so the third node relayed around it (3 frames blocked, 4 ms to converge). The scenario now isolates a whole site. This was caught by looking at the UI, not by the passing test, and the test now asserts the isolation.
+- Mistake recorded honestly: running the project's own `--infra` integration tests against the developer database emptied it, because one test downgrades to `base`. The test now uses a scratch database. Lesson for the steering files: destructive test steps must never default to the configured database.
+- Kiro's bundled Next.js docs (`node_modules/next/dist/docs`, required by `apps/web/AGENTS.md`) were used for the CSP design rather than memory; the Next.js 16 `proxy.ts` convention differs from older `middleware.ts` guidance.

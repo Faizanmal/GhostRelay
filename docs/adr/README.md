@@ -32,5 +32,8 @@ Format: Context, Decision, Alternatives considered, Consequences, Validation. St
 | [0026](0026-trustvault-evidence-and-key-lifecycle.md) | TrustVault evidence verification, Merkle audit checkpoints, encrypted bundles, key lifecycle, alerts | Accepted. Extends 0006, 0007, 0017, 0021. Resolves S-04 |
 | [0027](0027-ghostmind-langgraph-agents.md) | GhostMind on LangGraph.js: seven agents, deterministic authorization (agent role), approval breakpoint, gated cloud and local providers | Accepted. Amends 0012 |
 | [0028](0028-knowledge-hub.md) | Knowledge Hub: PostgreSQL full-text + pgvector hybrid retrieval, grounded answers, signed offline collections | Accepted. Amends the knowledge-hub spec, refines 0002, 0019, 0020, 0027 |
+| [0029](0029-timemachine.md) | TimeMachine: replay, cuts and scenario forks over the ledger | Accepted. Recorded retroactively 2026-12-03 |
+| [0030](0030-blackout-labs.md) | Blackout Labs: scoped fault experiments, verified restoration, in-browser lab on real nodes | Accepted. Parts recorded retroactively 2026-12-03 |
+| [0031](0031-web-csp-and-auth-rate-limits.md) | Nonce CSP for the web app, per-client rate limits on anonymous auth endpoints | Accepted. Refines 0014, 0020 |
 
 Template: copy any ADR and edit.

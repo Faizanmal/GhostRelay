@@ -1,0 +1,15 @@
+$ pnpm --filter @ghostrelay/web e2e "e2e/knowledge.spec.ts" "--workers=1" "--output=test-results/kiroween-knowledge-rerun"
+$ playwright test "e2e/knowledge.spec.ts" "--workers=1" "--output=test-results/kiroween-knowledge-rerun"
+[WebServer] (node:30048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:22428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\knowledge.spec.ts:62:1 › upload, grounded answers, versions, hostile documents, offline collections and deletion (8.0s)
+  ok 2 [chromium] › e2e\knowledge.spec.ts:143:1 › the knowledge screens fit a phone (2.3s)
+
+  2 passed (48.1s)

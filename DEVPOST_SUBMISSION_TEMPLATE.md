@@ -75,7 +75,7 @@ GhostRelay solves this by making offline operation the default—not a fallback.
 - Offline-first architecture is a proven pattern
 - Cryptographic verification prevents entire classes of bugs
 - Event-sourced design simplifies testing and debugging
-- 523 unit tests (all passing), properties at 25–1000 runs
+- 633 unit tests (416 TypeScript + 217 Python), all passing; property tests at 20–1000 runs
 
 **For Society:**
 - Resilient infrastructure for critical operations
@@ -149,8 +149,8 @@ The innovation is showing these work together at scale.
 
 **Test Evidence:**
 - Raw test output saved to `docs/test-reports/` (never fabricated)
-- 523 unit tests PASS across 15 packages
-- 14/16 E2E tests PASS
+- 633 unit tests (416 TypeScript + 217 Python) PASS
+- 27 Playwright journeys (17 + 10) PASS
 - Security audit: 0 secrets found, 0 injection flaws
 - Infrastructure: All 5 Docker services healthy
 
@@ -215,9 +215,9 @@ The innovation is showing these work together at scale.
 ## 7. Accomplishments
 
 - ✅ **13 open-source modules** (Ghost Kernel, RelayNet, FieldOps, TrustVault, TwinForge, FlowEngine, GhostMind, Knowledge Hub, TimeMachine, Command Center, etc.)
-- ✅ **523 unit tests PASS** across all packages
+- ✅ **633 unit tests (416 TypeScript + 217 Python) PASS**
 - ✅ **Property-based testing** (25–1000 runs per property; all properties hold)
-- ✅ **14/16 E2E tests PASS** (2 non-blocking, timing-sensitive)
+- ✅ **27 Playwright journeys (17 + 10) PASS**
 - ✅ **Security audit: PASS** (0 secrets, 0 injection flaws, threat model mapped)
 - ✅ **Infrastructure: READY** (Docker Compose, PostgreSQL 18, all services healthy, 10-min setup)
 - ✅ **Cryptographic verification** (Ed25519, SHA-256, XChaCha20-Poly1305, offline authorization)
@@ -292,7 +292,7 @@ Requirements verified:
 - [ ] GitHub repository link added
 - [ ] All links tested and working
 - [ ] Read Devpost submission guidelines (no fabricated metrics, honest capability labels)
-- [ ] Reviewed by independent auditor (see `COMPREHENSIVE_QA_AUDIT_REPORT.md`)
+- [ ] Reviewed by independent auditor (see `FINAL_KIROWEEN_ACCEPTANCE_REPORT.md`)
 - [ ] Final check: No secrets, no personal data, no copyrighted assets
 
 ---
@@ -336,10 +336,10 @@ pnpm --filter @ghostrelay/web start           # Terminal 2
 See [`docs/capability-matrix.md`](docs/capability-matrix.md) for detailed evidence links.
 
 **No Fabricated Metrics:**
-- 523 unit tests: Actual count from `pnpm verify`
+- 633 unit tests (416 TypeScript + 217 Python): counts from `docs/test-reports/2026-12-02T23-16-24-verify.md` and `2026-12-03-api-tests-final.txt`
 - Properties at 25–1000 runs: Real fast-check/Hypothesis output
 - 0 secrets found: Actual gitleaks scan result
-- E2E: 14/16 PASS (2 documented as non-blocking)
+- E2E: 27 Playwright journeys (17 + 10) PASS
 
 All evidence is in `docs/test-reports/` and can be reproduced by judges.
 

@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-02T23:18:54.512Z",
+  "command": "pnpm --filter @ghostrelay/web e2e:twin --grep performance",
+  "dataset": {
+    "entities": "demo warehouse (see docs/assets), 26 models, instanced",
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    }
+  },
+  "simulated": true,
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) W-2133 CPU @ 3.60GHz",
+    "logicalCores": 12,
+    "ramGiB": 31.7,
+    "os": "win32 10.0.26300",
+    "browser": "Playwright Chromium (headless)",
+    "gl": {
+      "vendor": "Google Inc. (Google)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+  },
+  "results": [
+    {
+      "phase": "idle with live telemetry (20x)",
+      "seconds": 8.1,
+      "frames": 122,
+      "fps": 15.1,
+      "frameMsP50": 64.9,
+      "frameMsP95": 125.3,
+      "frameMsMax": 176.5,
+      "drawCalls": 113,
+      "triangles": 63674,
+      "sceneTriangles": 63674,
+      "sceneInstances": 563,
+      "sceneMeshes": 106,
+      "geometries": 113,
+      "textures": 1,
+      "simTicks": 109,
+      "simLoopMaxMs": 1028.7
+    },
+    {
+      "phase": "orbit drag",
+      "seconds": 16.9,
+      "frames": 240,
+      "fps": 14.2,
+      "frameMsP50": 70.6,
+      "frameMsP95": 130.9,
+      "frameMsMax": 223.7,
+      "drawCalls": 113,
+      "triangles": 63674,
+      "sceneTriangles": 63674,
+      "sceneInstances": 563,
+      "sceneMeshes": 106,
+      "geometries": 113,
+      "textures": 1,
+      "simTicks": 163,
+      "simLoopMaxMs": 2109.5
+    },
+    {
+      "phase": "zoom wheel",
+      "seconds": 7.9,
+      "frames": 98,
+      "fps": 12.4,
+      "frameMsP50": 76.6,
+      "frameMsP95": 155.7,
+      "frameMsMax": 189.6,
+      "drawCalls": 113,
+      "triangles": 63674,
+      "sceneTriangles": 63674,
+      "sceneInstances": 563,
+      "sceneMeshes": 106,
+      "geometries": 113,
+      "textures": 1,
+      "simTicks": 82,
+      "simLoopMaxMs": 2109.5
+    },
+    {
+      "phase": "heatmap on, live telemetry (20x)",
+      "seconds": 8.2,
+      "frames": 107,
+      "fps": 13.1,
+      "frameMsP50": 72.2,
+      "frameMsP95": 152.2,
+      "frameMsMax": 260.3,
+      "drawCalls": 114,
+      "triangles": 63676,
+      "sceneTriangles": 63676,
+      "sceneInstances": 564,
+      "sceneMeshes": 107,
+      "geometries": 114,
+      "textures": 2,
+      "simTicks": 111,
+      "simLoopMaxMs": 2109.5
+    }
+  ]
+}

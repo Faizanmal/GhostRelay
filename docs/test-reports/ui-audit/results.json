@@ -1,0 +1,340 @@
+[
+ {
+  "size": "desktop",
+  "route": "/",
+  "status": 200,
+  "finalUrl": "/",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "desktop",
+  "route": "/login",
+  "status": 200,
+  "finalUrl": "/login",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "desktop",
+  "route": "/signup",
+  "status": 200,
+  "finalUrl": "/signup",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "desktop",
+  "route": "/field",
+  "status": 200,
+  "finalUrl": "/field",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "desktop",
+  "route": "/twin",
+  "status": 200,
+  "finalUrl": "/twin",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "desktop",
+  "route": "/flows",
+  "status": 200,
+  "finalUrl": "/flows",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "desktop",
+  "route": "/mind",
+  "status": 200,
+  "finalUrl": "/mind",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "desktop",
+  "route": "/knowledge",
+  "status": 200,
+  "finalUrl": "/login?next=%2Fknowledge",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "desktop",
+  "route": "/verify",
+  "status": 200,
+  "finalUrl": "/verify",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "desktop",
+  "route": "/nodes",
+  "status": 200,
+  "finalUrl": "/nodes",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "desktop",
+  "route": "/incidents",
+  "status": 200,
+  "finalUrl": "/incidents",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "desktop",
+  "route": "/approvals",
+  "status": 200,
+  "finalUrl": "/approvals",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "desktop",
+  "route": "/workspaces",
+  "status": 200,
+  "finalUrl": "/login?next=%2Fworkspaces",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "desktop",
+  "route": "/this-route-does-not-exist",
+  "status": 404,
+  "finalUrl": "/this-route-does-not-exist",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "phone",
+  "route": "/",
+  "status": 200,
+  "finalUrl": "/",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "phone",
+  "route": "/login",
+  "status": 200,
+  "finalUrl": "/login",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "phone",
+  "route": "/signup",
+  "status": 200,
+  "finalUrl": "/signup",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "phone",
+  "route": "/field",
+  "status": 200,
+  "finalUrl": "/field",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "phone",
+  "route": "/twin",
+  "status": 200,
+  "finalUrl": "/twin",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "phone",
+  "route": "/flows",
+  "status": 200,
+  "finalUrl": "/flows",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "phone",
+  "route": "/mind",
+  "status": 200,
+  "finalUrl": "/mind",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "phone",
+  "route": "/knowledge",
+  "status": 200,
+  "finalUrl": "/login?next=%2Fknowledge",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "phone",
+  "route": "/verify",
+  "status": 200,
+  "finalUrl": "/verify",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "phone",
+  "route": "/nodes",
+  "status": 200,
+  "finalUrl": "/nodes",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "phone",
+  "route": "/incidents",
+  "status": 200,
+  "finalUrl": "/incidents",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "phone",
+  "route": "/approvals",
+  "status": 200,
+  "finalUrl": "/approvals",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "phone",
+  "route": "/workspaces",
+  "status": 200,
+  "finalUrl": "/login?next=%2Fworkspaces",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ {
+  "size": "phone",
+  "route": "/this-route-does-not-exist",
+  "status": 404,
+  "finalUrl": "/this-route-does-not-exist",
+  "h1": 1,
+  "overflowX": 0,
+  "axe": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ }
+]
