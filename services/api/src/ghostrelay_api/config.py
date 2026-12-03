@@ -96,6 +96,11 @@ class Settings(BaseSettings):
     enrollment_ttl_seconds: int = Field(default=300, ge=60, le=3600)
     login_max_failures: int = Field(default=5, ge=3, le=20)
     login_lockout_minutes: int = Field(default=15, ge=1, le=1440)
+    # Per-client-IP limits on anonymous auth endpoints (identity/ratelimit.py). Behind the web proxy all
+    # browsers share one IP unless trust_proxy_headers is set, so the defaults allow normal shared use.
+    auth_rate_window_seconds: int = Field(default=300, ge=10, le=86400)
+    auth_rate_failed_logins_per_ip: int = Field(default=50, ge=5, le=10000)
+    auth_rate_signups_per_ip: int = Field(default=30, ge=3, le=10000)
     oidc_issuer: str | None = None
     oidc_client_id: str | None = None
     oidc_client_secret: SecretStr | None = None

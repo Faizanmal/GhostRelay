@@ -28,6 +28,7 @@ from ghostrelay_api.identity.context import Principal, RequestMeta, system_clock
 from ghostrelay_api.identity.db import Tx, transaction
 from ghostrelay_api.identity.errors import ApiError, invalid, not_found, unavailable
 from ghostrelay_api.identity.passwords import MIN_LENGTH
+from ghostrelay_api.identity.ratelimit import AuthLimits
 from ghostrelay_api.identity.schemas import (
     AuditReport,
     AuthConfig,
@@ -95,6 +96,25 @@ def _meta(request: Request) -> RequestMeta:
         if forwarded:
             ip = forwarded.split(",")[0].strip()[:64]
     return RequestMeta(ip, request.headers.get("user-agent"), request.headers.get("x-request-id"))
+
+
+def _auth_limits(request: Request) -> AuthLimits:
+    limits: AuthLimits = request.app.state.auth_limits
+    return limits
+
+
+def _rate_limited(retry_after: int) -> ApiError:
+    return ApiError(
+        429,
+        "PolicyDenied",
+        "Too Many Requests",
+        f"too many attempts from this client; retry in {retry_after} s",
+        headers={"retry-after": str(retry_after)},
+    )
+
+
+def _client_key(request: Request) -> str:
+    return _meta(request).ip or "unknown"
 
 
 def cookie_name(settings: Settings) -> str:
@@ -197,6 +217,11 @@ def auth_config(request: Request) -> AuthConfig:
 )
 def signup(body: SignupRequest, request: Request, response: Response) -> AuthResponse:
     settings = _settings(request)
+    key, now = _client_key(request), _now(request)
+    limiter = _auth_limits(request).signups
+    if (wait := limiter.blocked(key, now)) is not None:
+        raise _rate_limited(wait)
+    limiter.hit(key, now)
     with transaction(_engine(request)) as tx:
         user_id, session = auth.signup(
             tx,
@@ -218,14 +243,24 @@ def signup(body: SignupRequest, request: Request, response: Response) -> AuthRes
 @router.post("/auth/login", response_model=AuthResponse, tags=["auth"], operation_id="login")
 def login(body: LoginRequest, request: Request, response: Response) -> AuthResponse:
     settings = _settings(request)
-    user_id, session = auth.login(
-        _engine(request),
-        settings,
-        email=body.email,
-        password=body.password,
-        meta=_meta(request),
-        now=_now(request),
-    )
+    key, now = _client_key(request), _now(request)
+    limiter = _auth_limits(request).failed_logins
+    # Checked before the password, so a blocked client learns nothing about any account.
+    if (wait := limiter.blocked(key, now)) is not None:
+        raise _rate_limited(wait)
+    try:
+        user_id, session = auth.login(
+            _engine(request),
+            settings,
+            email=body.email,
+            password=body.password,
+            meta=_meta(request),
+            now=now,
+        )
+    except ApiError as exc:
+        if exc.status == 401:
+            limiter.hit(key, now)
+        raise
     _set_session_cookie(response, settings, session)
     return AuthResponse(
         user_id=user_id,

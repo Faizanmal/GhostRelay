@@ -16,8 +16,17 @@ ErrorCode = Literal[
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, code: ErrorCode, title: str, detail: str | None = None) -> None:
+    def __init__(
+        self,
+        status: int,
+        code: ErrorCode,
+        title: str,
+        detail: str | None = None,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(title)
+        self.headers = headers
         self.status = status
         self.code = code
         self.title = title

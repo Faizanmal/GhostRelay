@@ -140,3 +140,58 @@ def test_cannot_revoke_someone_elses_session(app_factory: Any) -> None:
     bob_session = bob.client.get("/v1/auth/me").json()["session_id"]
     assert alice.call("DELETE", f"/v1/auth/sessions/{bob_session}").status_code == 404
     assert bob.client.get("/v1/auth/me").status_code == 200
+
+
+def test_failed_logins_across_many_accounts_are_rate_limited_per_client(
+    app_factory: Any, clock: FakeClock
+) -> None:
+    from tests.identity.conftest import make_settings
+
+    settings = make_settings(auth_rate_failed_logins_per_ip=5, auth_rate_window_seconds=60)
+    client = app_factory(settings)
+    victim = signup(app_factory)
+    codes = [
+        client.post(
+            "/v1/auth/login", json={"email": f"{unique()}@example.org", "password": "wrong"}
+        ).status_code
+        for _ in range(5)
+    ]
+    assert codes == [401] * 5
+    # Window full: even the correct password of a real account is refused without being checked.
+    blocked = client.post("/v1/auth/login", json={"email": victim.email, "password": PASSWORD})
+    assert blocked.status_code == 429
+    assert int(blocked.headers["retry-after"]) > 0
+    assert blocked.json()["code"] == "PolicyDenied"
+    clock.advance(seconds=61)
+    ok = client.post("/v1/auth/login", json={"email": victim.email, "password": PASSWORD})
+    assert ok.status_code == 200, ok.text
+
+
+def test_successful_logins_do_not_consume_the_failure_budget(app_factory: Any) -> None:
+    from tests.identity.conftest import make_settings
+
+    settings = make_settings(auth_rate_failed_logins_per_ip=5)
+    client = app_factory(settings)
+    user = signup(app_factory)
+    for _ in range(8):
+        r = client.post("/v1/auth/login", json={"email": user.email, "password": PASSWORD})
+        assert r.status_code == 200, r.text
+
+
+def test_signups_are_rate_limited_per_client(app_factory: Any, clock: FakeClock) -> None:
+    from tests.identity.conftest import make_settings
+
+    client = app_factory(make_settings(auth_rate_signups_per_ip=3, auth_rate_window_seconds=60))
+    body = {"password": PASSWORD, "display_name": "x"}
+    codes = [
+        client.post("/v1/auth/signup", json=body | {"email": f"{unique()}@example.org"}).status_code
+        for _ in range(4)
+    ]
+    assert codes == [201, 201, 201, 429]
+    clock.advance(seconds=61)
+    again = client.post("/v1/auth/signup", json=body | {"email": f"{unique()}@example.org"})
+    assert again.status_code == 201
+
+
+def test_api_responses_carry_nosniff(client: Any) -> None:
+    assert client.get("/health").headers["x-content-type-options"] == "nosniff"

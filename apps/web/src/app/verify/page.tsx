@@ -5,6 +5,7 @@
  * device. Re-checks every hash and signature with @ghostrelay/trustvault and reports valid, invalid,
  * unknown-trust or revoked-device per item.
  */
+import "@/lib/zod-csp";
 import { sha256Hex } from "@ghostrelay/kernel/core";
 import {
   isKid,

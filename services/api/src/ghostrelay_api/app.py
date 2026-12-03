@@ -17,6 +17,7 @@ from ghostrelay_api.config import Dependency, Settings, get_settings
 from ghostrelay_api.identity.context import Clock, system_clock
 from ghostrelay_api.identity.db import make_engine
 from ghostrelay_api.identity.errors import ApiError
+from ghostrelay_api.identity.ratelimit import AuthLimits
 from ghostrelay_api.identity.routes import router as identity_router
 from ghostrelay_api.knowledge.routes import router as knowledge_router
 from ghostrelay_api.logs import configure_logging, get_logger
@@ -82,6 +83,11 @@ def create_app(
     )
     app.state.settings = settings
     app.state.clock = clock or system_clock
+    app.state.auth_limits = AuthLimits(
+        failed_logins=settings.auth_rate_failed_logins_per_ip,
+        signups=settings.auth_rate_signups_per_ip,
+        window_seconds=settings.auth_rate_window_seconds,
+    )
     if engine is None and Dependency.POSTGRES in settings.enabled_dependencies:
         assert settings.database_url is not None  # noqa: S101 - guaranteed by config validation
         engine = make_engine(settings.database_url.get_secret_value())
@@ -100,7 +106,9 @@ def create_app(
 
     @app.exception_handler(ApiError)
     async def api_error_handler(_: Request, exc: ApiError) -> JSONResponse:
-        return _problem(exc.status, exc.title, exc.code, exc.detail)
+        response = _problem(exc.status, exc.title, exc.code, exc.detail)
+        response.headers.update(exc.headers or {})
+        return response
 
     app.include_router(identity_router)
     app.include_router(knowledge_router)
@@ -119,6 +127,7 @@ def create_app(
             log.exception("request_failed", method=request.method, path=request.url.path)
             response = _problem(500, "Internal Server Error", "Internal")
         response.headers["x-request-id"] = request_id
+        response.headers.setdefault("x-content-type-options", "nosniff")
         log.info(
             "request",
             method=request.method,

@@ -30,3 +30,6 @@ minimumReleaseAgeExclude:
   - playwright@1.65.1
   - "@langchain/core@1.4.2"
   - minimatch@11.0.1
+  - cross-spawn@7.1.2
+overrides:
+  cross-spawn: ">=7.1.2 <8"
