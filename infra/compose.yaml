@@ -111,7 +111,7 @@ services:
 
   seaweedfs:
     # MinIO is not used: its community edition was archived upstream in 2026 (ADR 0019).
-    image: chrislusf/seaweedfs:4.53
+    image: chrislusf/seaweedfs:4.56
     profiles: [s3, all, app]
     entrypoint: ["/bin/sh", "/etc/ghostrelay/seaweedfs-entrypoint.sh"]
     environment:
