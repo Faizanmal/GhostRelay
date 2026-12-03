@@ -174,7 +174,7 @@ services:
     logging: *default-logging
 
   grafana:
-    image: grafana/grafana:13.2.6
+    image: grafana/grafana:13.3.2
     profiles: [observability, all]
     environment:
       GF_SECURITY_ADMIN_USER: ${GR_GRAFANA_ADMIN_USER:?set in .env}
