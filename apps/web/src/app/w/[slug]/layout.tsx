@@ -26,7 +26,7 @@ function Shell({ children }: { children: ReactNode }) {
         <h1 className="mb-4 text-2xl font-semibold">Workspace unavailable</h1>
         <Notice>{error}</Notice>
         <p className="mt-4">
-          <Link className="text-accent hover:underline" href="/workspaces">
+          <Link className="text-accent-fg underline" href="/workspaces">
             Back to workspaces
           </Link>
         </p>

@@ -12,10 +12,7 @@ import {
   b64uEncode,
   type Signer,
 } from "@ghostrelay/kernel/core";
-import { fieldOpsProjectors, fieldOpsRegistry, type FieldOpsContext } from "@ghostrelay/fieldops";
-import { TWIN_EVENTS, twinProjector } from "@ghostrelay/twinforge";
-import { FLOW_EVENTS, flowProjector } from "@ghostrelay/flowengine";
-import { MIND_EVENTS } from "@ghostrelay/mind";
+import type { FieldOpsContext } from "@ghostrelay/fieldops";
 import { liveProjectors, replayRegistry } from "@/lib/timemachine/composition";
 import {
   DexieBlobStore,

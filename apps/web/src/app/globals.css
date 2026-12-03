@@ -65,6 +65,8 @@
   --color-panel: var(--panel);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  /* Accent as text on dark surfaces: #a78bfa is about 7:1 on --bg-0 (WCAG AA needs 4.5:1); #7c3aed was 3.4:1. */
+  --color-accent-fg: var(--accent-400);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);

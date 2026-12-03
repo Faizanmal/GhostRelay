@@ -57,8 +57,8 @@ const TONES: Record<string, string> = {
   high: "border-warn text-warn",
   normal: "border-border text-foreground",
   low: "border-border text-muted",
-  open: "border-accent text-accent",
-  in_progress: "border-accent text-accent",
+  open: "border-accent text-accent-fg",
+  in_progress: "border-accent text-accent-fg",
   on_hold: "border-warn text-warn",
   completed: "border-warn text-warn",
   approved: "border-ok text-ok",
@@ -67,7 +67,7 @@ const TONES: Record<string, string> = {
   operational: "border-ok text-ok",
   degraded: "border-warn text-warn",
   out_of_service: "border-bad text-bad",
-  scheduled: "border-accent text-accent",
+  scheduled: "border-accent text-accent-fg",
   decided: "border-ok text-ok",
   disputed: "border-bad text-bad",
   overdue: "border-bad text-bad",
@@ -76,7 +76,7 @@ const TONES: Record<string, string> = {
   done: "border-ok text-ok",
   verified: "border-ok text-ok",
   blocked: "border-bad text-bad",
-  assigned: "border-accent text-accent",
+  assigned: "border-accent text-accent-fg",
   declared: "border-bad text-bad",
   acknowledged: "border-warn text-warn",
   mitigating: "border-warn text-warn",
@@ -151,7 +151,7 @@ export function RecordLink({
   return (
     <button
       type="button"
-      className="text-left text-accent hover:underline"
+      className="text-left text-accent-fg underline"
       onClick={() => open(target)}
     >
       {label}

@@ -144,7 +144,7 @@ export function FieldOpsApp({
                 type="button"
                 onClick={() => setSection(key)}
                 aria-current={section === key ? "page" : undefined}
-                className={`min-h-10 rounded-md px-3 py-1.5 text-sm ${section === key ? "bg-accent text-black" : "border border-border hover:bg-border/40"}`}
+                className={`min-h-10 rounded-md px-3 py-1.5 text-sm ${section === key ? "bg-accent text-white" : "border border-border hover:bg-border/40"}`}
               >
                 {label}
               </button>

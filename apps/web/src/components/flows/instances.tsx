@@ -51,7 +51,7 @@ export function InstanceList({
           <button
             type="button"
             onClick={() => onSelect(r.id)}
-            className={`flex w-full items-center justify-between gap-2 py-1.5 text-left hover:text-accent ${selected === r.id ? "text-accent" : ""}`}
+            className={`flex w-full items-center justify-between gap-2 py-1.5 text-left hover:text-accent-fg ${selected === r.id ? "text-accent-fg" : ""}`}
           >
             <span className="flex flex-col">
               <span className="font-mono">{r.id.slice(0, 16)}</span>

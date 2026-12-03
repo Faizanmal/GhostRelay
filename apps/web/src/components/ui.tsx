@@ -23,7 +23,7 @@ export function Button({
   size?: "sm" | "md" | "lg";
 }) {
   const variantStyles = {
-    primary: "bg-accent text-black hover:bg-accent-400 active:bg-accent-600",
+    primary: "bg-accent text-white hover:bg-accent-600 active:bg-accent-600",
     secondary: "border border-border bg-transparent hover:bg-border/40 text-foreground",
     danger: "border border-bad text-bad hover:bg-bad/10 active:bg-bad/20",
     ghost: "text-foreground hover:bg-border/20 active:bg-border/40",
@@ -250,9 +250,12 @@ export function Notice({
 export function ErrorText({ message }: { message?: string | null }) {
   if (!message) return null;
   return (
-    <div className="rounded-md bg-bad/10 border border-bad/40 px-3 py-2 text-sm text-bad">
+    <p
+      role="alert"
+      className="rounded-md bg-bad/10 border border-bad/40 px-3 py-2 text-sm text-bad"
+    >
       {message}
-    </div>
+    </p>
   );
 }
 

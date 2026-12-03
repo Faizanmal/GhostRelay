@@ -135,7 +135,7 @@ export function Inspector({
         {entity.physicalAssetId && (
           <p className="text-xs">
             Asset record:{" "}
-            <Link className="text-accent hover:underline" href={`/field/${ws}`}>
+            <Link className="text-accent-fg underline" href={`/field/${ws}`}>
               {entity.physicalAssetId}
             </Link>{" "}
             <span className="text-muted">
@@ -208,7 +208,7 @@ export function Inspector({
                   <button
                     key={ms}
                     type="button"
-                    className={`rounded border px-2 py-0.5 text-xs ${win === ms ? "border-accent text-accent" : "border-border text-muted"}`}
+                    className={`rounded border px-2 py-0.5 text-xs ${win === ms ? "border-accent text-accent-fg" : "border-border text-muted"}`}
                     onClick={() => setWin(ms)}
                     aria-pressed={win === ms}
                   >
@@ -360,7 +360,7 @@ function EntityLink({
   onSelect: (id: string) => void;
 }) {
   return (
-    <button type="button" className="mr-1 text-accent hover:underline" onClick={() => onSelect(id)}>
+    <button type="button" className="mr-1 text-accent-fg underline" onClick={() => onSelect(id)}>
       {label}
     </button>
   );

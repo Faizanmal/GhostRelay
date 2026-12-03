@@ -82,7 +82,7 @@ export function AlertsPanel({
                 </Badge>
                 <button
                   type="button"
-                  className="font-medium hover:text-accent"
+                  className="font-medium hover:text-accent-fg"
                   onClick={() => onSelect(String(t["entityId"]))}
                 >
                   {String(t["title"])}
@@ -105,7 +105,7 @@ export function AlertsPanel({
                 <p className="text-xs">
                   Work order{" "}
                   <Link
-                    className="text-accent hover:underline"
+                    className="text-accent-fg underline"
                     href={`/field/${ws}`}
                     data-testid="trigger-effect"
                   >
@@ -162,7 +162,7 @@ export function AlertsPanel({
               </Badge>
               <button
                 type="button"
-                className="text-left hover:text-accent"
+                className="text-left hover:text-accent-fg"
                 onClick={() => onSelect(a.entityId)}
               >
                 <strong>{tag(a.entityId)}</strong> {a.detail}{" "}
@@ -456,7 +456,7 @@ export function EntityTable({
               <td className="py-1">
                 <button
                   type="button"
-                  className="font-mono hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+                  className="font-mono hover:text-accent-fg focus-visible:outline-2 focus-visible:outline-accent"
                   onClick={() => onSelect(e.id)}
                   aria-label={`Select ${e.tag} ${e.name}`}
                 >

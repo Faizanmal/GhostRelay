@@ -50,7 +50,7 @@ export function AssetLabel({ ws, assetId, name }: { ws: string; assetId: string;
         <a
           href={href}
           download={`label-${assetId}.png`}
-          className="text-sm text-accent hover:underline"
+          className="text-sm text-accent-fg underline"
         >
           Download label (PNG)
         </a>

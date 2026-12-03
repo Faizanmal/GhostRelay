@@ -26,7 +26,7 @@ export default function MindHome() {
           <ul className="flex flex-col divide-y divide-border">
             {workspaces.map((w) => (
               <li key={w.ws}>
-                <Link className="flex flex-col py-3 hover:text-accent" href={`/mind/${w.ws}`}>
+                <Link className="flex flex-col py-3 hover:text-accent-fg" href={`/mind/${w.ws}`}>
                   <span className="font-medium">{w.name}</span>
                   <span className="text-xs text-muted">
                     as {w.actor} · {w.ws}
@@ -39,7 +39,7 @@ export default function MindHome() {
       ) : (
         <Notice>
           No local workspace yet. Create one on the{" "}
-          <Link className="text-accent hover:underline" href="/twin">
+          <Link className="text-accent-fg underline" href="/twin">
             TwinForge
           </Link>{" "}
           page.

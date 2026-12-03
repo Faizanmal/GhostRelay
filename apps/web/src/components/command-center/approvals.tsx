@@ -2,7 +2,7 @@
 
 import { Card, Button, Badge, Notice } from "@/components/ui";
 import { CommandCenterLayout } from "./layout";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 /**
  * Approvals Screen
@@ -101,6 +101,12 @@ export function ApprovalsScreen() {
   ]);
 
   const [selectedApproval, setSelectedApproval] = useState<string | null>(null);
+
+  // The detail card renders below the list; bring it into view when it opens.
+
+  useEffect(() => {
+    if (selectedApproval) document.getElementById("cc-detail")?.scrollIntoView({ block: "start" });
+  }, [selectedApproval]);
 
   const typeIcon = (type: Approval["type"]) => {
     const icons = {
@@ -266,6 +272,7 @@ export function ApprovalsScreen() {
       </Card>
 
       {/* Detail view */}
+      <div id="cc-detail" className="scroll-mt-4" />
       {selectedApproval && (
         <Card
           title="Approval Details"

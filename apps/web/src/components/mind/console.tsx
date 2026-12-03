@@ -363,7 +363,7 @@ export function MindConsole({ app }: { app: MindApp }) {
                   <li key={r.runId}>
                     <button
                       type="button"
-                      className={`w-full py-2 text-left hover:text-accent ${r.runId === run?.runId ? "text-accent" : ""}`}
+                      className={`w-full py-2 text-left hover:text-accent-fg ${r.runId === run?.runId ? "text-accent-fg" : ""}`}
                       onClick={() => setSelected(r.runId)}
                     >
                       <div className="truncate">{r.requested?.request.question}</div>

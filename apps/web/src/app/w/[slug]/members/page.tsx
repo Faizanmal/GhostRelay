@@ -192,7 +192,9 @@ export default function MembersPage() {
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{m.display_name}</span>
                     <Badge>{m.status}</Badge>
-                    {m.user_id === me?.user.id && <span className="text-xs text-accent">you</span>}
+                    {m.user_id === me?.user.id && (
+                      <span className="text-xs text-accent-fg">you</span>
+                    )}
                   </span>
                   <span className="text-xs text-muted">{m.email}</span>
                   <span className="flex flex-wrap gap-1">

@@ -613,7 +613,7 @@ export function FlowsApp({ app }: { app: FlowApp }) {
                   </p>
                   <button
                     type="button"
-                    className="text-accent hover:underline"
+                    className="text-accent-fg underline"
                     onClick={() => setGraph(v["graph"] as unknown as WorkflowGraph)}
                   >
                     Load into editor

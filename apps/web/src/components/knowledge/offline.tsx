@@ -179,7 +179,7 @@ export function OfflinePanel({
               <code>{pinned.slice(0, 16)}…</code>{" "}
               <button
                 type="button"
-                className="text-accent hover:underline"
+                className="text-accent-fg underline"
                 onClick={() => {
                   if (
                     window.confirm(

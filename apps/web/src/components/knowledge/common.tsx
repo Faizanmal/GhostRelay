@@ -99,7 +99,7 @@ export function CitationList({
             {onOpen && (
               <button
                 type="button"
-                className="text-xs text-accent hover:underline"
+                className="text-xs text-accent-fg underline"
                 onClick={() => {
                   onOpen(c);
                 }}

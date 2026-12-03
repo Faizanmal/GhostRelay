@@ -95,7 +95,7 @@ export function KnowledgeApp({ workspaceId }: { workspaceId: string }) {
     return (
       <main className="mx-auto w-full max-w-5xl px-4 py-8">
         <Notice>{error}</Notice>
-        <Link className="text-accent hover:underline" href="/knowledge">
+        <Link className="text-accent-fg underline" href="/knowledge">
           Back
         </Link>
       </main>
@@ -110,7 +110,7 @@ export function KnowledgeApp({ workspaceId }: { workspaceId: string }) {
             {ws?.name ?? "…"}
           </h1>
         </div>
-        <Link className="text-sm text-accent hover:underline" href={`/w/${ws?.slug ?? ""}`}>
+        <Link className="text-sm text-accent-fg underline" href={`/w/${ws?.slug ?? ""}`}>
           Workspace →
         </Link>
       </header>

@@ -53,7 +53,10 @@ export default function WorkspacesPage() {
                 <ul className="flex flex-col divide-y divide-border">
                   {me.workspaces.map((w) => (
                     <li key={w.id}>
-                      <Link href={`/w/${w.slug}`} className="flex flex-col py-3 hover:text-accent">
+                      <Link
+                        href={`/w/${w.slug}`}
+                        className="flex flex-col py-3 hover:text-accent-fg"
+                      >
                         <span className="font-medium">{w.name}</span>
                         <span className="text-xs text-muted">{w.slug}</span>
                       </Link>

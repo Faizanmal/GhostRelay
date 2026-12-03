@@ -23,7 +23,7 @@ export default function FlowsWorkspace() {
     return (
       <main className="mx-auto w-full max-w-5xl px-4 py-8">
         <Notice>{error}</Notice>
-        <Link className="text-accent hover:underline" href="/field">
+        <Link className="text-accent-fg underline" href="/field">
           Back
         </Link>
       </main>
@@ -41,10 +41,10 @@ export default function FlowsWorkspace() {
           </h1>
         </div>
         <nav className="flex gap-3 text-sm">
-          <Link className="text-accent hover:underline" href={`/field/${ws}`}>
+          <Link className="text-accent-fg underline" href={`/field/${ws}`}>
             FieldOps →
           </Link>
-          <Link className="text-accent hover:underline" href={`/twin/${ws}`}>
+          <Link className="text-accent-fg underline" href={`/twin/${ws}`}>
             TwinForge →
           </Link>
         </nav>

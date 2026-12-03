@@ -86,7 +86,7 @@ function FileRow({ rt, row }: { rt: Runtime; row: Row }) {
             />
             <button
               type="button"
-              className="text-xs text-accent hover:underline"
+              className="text-xs text-accent-fg underline"
               onClick={() => void download()}
             >
               Download

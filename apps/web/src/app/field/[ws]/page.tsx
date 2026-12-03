@@ -168,7 +168,7 @@ export default function FieldWorkspace() {
     return (
       <main className="mx-auto w-full max-w-5xl px-4 py-8">
         <Notice>{error}</Notice>
-        <Link className="text-accent hover:underline" href="/field">
+        <Link className="text-accent-fg underline" href="/field">
           Back
         </Link>
       </main>

@@ -23,7 +23,7 @@ export default function TwinWorkspace() {
     return (
       <main className="mx-auto w-full max-w-5xl px-4 py-8">
         <Notice>{error}</Notice>
-        <Link className="text-accent hover:underline" href="/twin">
+        <Link className="text-accent-fg underline" href="/twin">
           Back
         </Link>
       </main>
@@ -44,7 +44,7 @@ export default function TwinWorkspace() {
             {rt.field.meta.name}
           </h1>
         </div>
-        <Link className="text-sm text-accent hover:underline" href={`/field/${ws}`}>
+        <Link className="text-sm text-accent-fg underline" href={`/field/${ws}`}>
           FieldOps for this workspace →
         </Link>
       </header>

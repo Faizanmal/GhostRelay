@@ -112,7 +112,7 @@ export function EventDetail({
           device {h.dev}
         </p>
         <p className="text-xs">
-          <Link className="text-accent hover:underline" href={link.href}>
+          <Link className="text-accent-fg underline" href={link.href}>
             Open {link.label} record
           </Link>
           {" · "}

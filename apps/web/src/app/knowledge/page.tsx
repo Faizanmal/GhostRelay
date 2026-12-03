@@ -25,7 +25,7 @@ export default function KnowledgeHome() {
         ) : me.workspaces.length === 0 ? (
           <Notice>
             You are not a member of a workspace yet. Create one on the{" "}
-            <Link className="text-accent hover:underline" href="/workspaces">
+            <Link className="text-accent-fg underline" href="/workspaces">
               Workspaces
             </Link>{" "}
             page.
@@ -37,7 +37,7 @@ export default function KnowledgeHome() {
                 <li key={w.id}>
                   <Link
                     href={`/knowledge/${w.id}`}
-                    className="flex flex-col py-3 hover:text-accent"
+                    className="flex flex-col py-3 hover:text-accent-fg"
                   >
                     <span className="font-medium">{w.name}</span>
                     <span className="text-xs text-muted">{w.slug}</span>

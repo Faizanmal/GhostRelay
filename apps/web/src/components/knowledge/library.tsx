@@ -208,7 +208,7 @@ function VersionRow({
         )}
         {canWrite &&
           (v.status === "failed" || (v.status === "indexed" && v.embed_state === "failed")) && (
-            <button type="button" className="ml-2 text-accent hover:underline" onClick={onRetry}>
+            <button type="button" className="ml-2 text-accent-fg underline" onClick={onRetry}>
               Retry
             </button>
           )}
@@ -509,7 +509,7 @@ export function Library({
             <li key={d.id}>
               <button
                 type="button"
-                className="flex w-full flex-wrap items-center justify-between gap-2 py-3 text-left hover:text-accent"
+                className="flex w-full flex-wrap items-center justify-between gap-2 py-3 text-left hover:text-accent-fg"
                 onClick={() => {
                   setOpen(d.id);
                 }}

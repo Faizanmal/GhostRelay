@@ -23,7 +23,7 @@ function AnswerText({ answer, count }: { answer: string; count: number }): React
         <a
           key={i}
           href={`#source-${String(n)}`}
-          className="align-super text-xs text-accent hover:underline"
+          className="align-super text-xs text-accent-fg underline"
           aria-label={`Source ${String(n)}`}
         >
           [{n}]

@@ -67,7 +67,7 @@ export default function OverviewPage() {
                 </span>
                 {!step.done && STEP_LINK[step.key] && (
                   <Link
-                    className="text-sm text-accent hover:underline"
+                    className="text-sm text-accent-fg underline"
                     href={`${base}${STEP_LINK[step.key]}`}
                   >
                     Start

@@ -1,8 +1,8 @@
 "use client";
 
-import { Card, Button, Badge, Notice, StatusDot } from "@/components/ui";
+import { Card, Button, Badge } from "@/components/ui";
 import { CommandCenterLayout } from "./layout";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 /**
  * Nodes Screen
@@ -87,6 +87,12 @@ export function NodesScreen() {
   ]);
 
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
+
+  // The detail card renders below the list; bring it into view when it opens.
+
+  useEffect(() => {
+    if (selectedNode) document.getElementById("cc-detail")?.scrollIntoView({ block: "start" });
+  }, [selectedNode]);
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredNodes = nodes.filter(
@@ -108,16 +114,6 @@ export function NodesScreen() {
 
   const storagePercent = (node: Node) => Math.round((node.storageUsed / node.storageTotal) * 100);
   const storageStatus = (percent: number) => (percent > 80 ? "bad" : percent > 50 ? "warn" : "ok");
-
-  const statusColor = (status: Node["status"]) => {
-    const colors = {
-      online: "text-ok",
-      offline: "text-bad",
-      degraded: "text-warn",
-      syncing: "text-info",
-    };
-    return colors[status];
-  };
 
   const statusLabel = (status: Node["status"]) => {
     const labels = {
@@ -245,6 +241,7 @@ export function NodesScreen() {
       </Card>
 
       {/* Node detail panel */}
+      <div id="cc-detail" className="scroll-mt-4" />
       {selectedNode && (
         <Card
           title={`Node: ${nodes.find((n) => n.id === selectedNode)?.name}`}

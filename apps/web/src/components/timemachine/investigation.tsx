@@ -257,7 +257,7 @@ export function Investigation({
               <li key={p.eventId} className="flex items-center justify-between text-xs">
                 <button
                   type="button"
-                  className="underline text-accent"
+                  className="underline text-accent-fg"
                   onClick={() => onJump(p.eventId)}
                 >
                   {short(p.eventId)}

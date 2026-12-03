@@ -416,7 +416,7 @@ export function Scenarios({
                     <td>
                       <button
                         type="button"
-                        className="text-accent underline"
+                        className="text-accent-fg underline"
                         onClick={() => {
                           const d = alts.defs.find((x) => x.id === r.definitionId);
                           if (d) {

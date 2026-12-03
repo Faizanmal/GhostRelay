@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, Button, Badge, Notice, Spinner } from "@/components/ui";
+import { Card, Button } from "@/components/ui";
 import { CommandCenterLayout } from "./layout";
 import React, { useState } from "react";
 
@@ -22,7 +22,7 @@ interface Workspace {
 }
 
 export function WorkspacesScreen() {
-  const [workspaces, setWorkspaces] = useState<Workspace[]>([
+  const [workspaces] = useState<Workspace[]>([
     {
       id: "ws-prod-001",
       name: "Production",

@@ -23,7 +23,7 @@ export default function MindWorkspace() {
     return (
       <main className="mx-auto w-full max-w-5xl px-4 py-8">
         <Notice>{error}</Notice>
-        <Link className="text-accent hover:underline" href="/mind">
+        <Link className="text-accent-fg underline" href="/mind">
           Back
         </Link>
       </main>
@@ -41,16 +41,16 @@ export default function MindWorkspace() {
           </h1>
         </div>
         <nav className="flex gap-3 text-sm">
-          <Link className="text-accent hover:underline" href={`/twin/${ws}`}>
+          <Link className="text-accent-fg underline" href={`/twin/${ws}`}>
             TwinForge →
           </Link>
-          <Link className="text-accent hover:underline" href={`/field/${ws}`}>
+          <Link className="text-accent-fg underline" href={`/field/${ws}`}>
             FieldOps →
           </Link>
-          <Link className="text-accent hover:underline" href={`/flows/${ws}`}>
+          <Link className="text-accent-fg underline" href={`/flows/${ws}`}>
             FlowEngine →
           </Link>
-          <Link className="text-accent hover:underline" href="/knowledge">
+          <Link className="text-accent-fg underline" href="/knowledge">
             Knowledge →
           </Link>
         </nav>

@@ -79,14 +79,14 @@ export default function InvitePage() {
               ) : (
                 <Notice>
                   <Link
-                    className="text-accent hover:underline"
+                    className="text-accent-fg underline"
                     href={`/signup?next=${encodeURIComponent(here)}`}
                   >
                     Create an account
                   </Link>{" "}
                   or{" "}
                   <Link
-                    className="text-accent hover:underline"
+                    className="text-accent-fg underline"
                     href={`/login?next=${encodeURIComponent(here)}`}
                   >
                     sign in

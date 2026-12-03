@@ -109,7 +109,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           <>
             Already have an account?{" "}
             <Link
-              className="text-accent hover:underline"
+              className="text-accent-fg underline"
               href={`/login?next=${encodeURIComponent(next)}`}
             >
               Sign in
@@ -119,7 +119,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           <>
             New here?{" "}
             <Link
-              className="text-accent hover:underline"
+              className="text-accent-fg underline"
               href={`/signup?next=${encodeURIComponent(next)}`}
             >
               Create an account

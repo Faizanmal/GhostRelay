@@ -335,7 +335,7 @@ export default function DevicesPage() {
                   <span className="font-medium">{d.name}</span>
                   <Badge>{d.status}</Badge>
                   {d.id === local?.deviceId && (
-                    <span className="text-xs text-accent">this browser</span>
+                    <span className="text-xs text-accent-fg">this browser</span>
                   )}
                 </span>
                 <span className="text-xs text-muted">

@@ -71,7 +71,7 @@ export default function SessionsPage() {
                       {s.active ? "active" : s.revoked_at ? "revoked" : "expired"}
                     </Badge>
                     <span className="text-sm">{s.auth_method}</span>
-                    {s.current && <span className="text-xs text-accent">this browser</span>}
+                    {s.current && <span className="text-xs text-accent-fg">this browser</span>}
                   </span>
                   <span className="break-all text-xs text-muted">
                     {s.user_agent ?? "unknown client"}

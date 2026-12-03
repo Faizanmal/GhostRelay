@@ -45,7 +45,7 @@ export default function TwinHome() {
           <ul className="flex flex-col divide-y divide-border">
             {workspaces.map((w) => (
               <li key={w.ws}>
-                <Link className="flex flex-col py-3 hover:text-accent" href={`/twin/${w.ws}`}>
+                <Link className="flex flex-col py-3 hover:text-accent-fg" href={`/twin/${w.ws}`}>
                   <span className="font-medium">{w.name}</span>
                   <span className="text-xs text-muted">
                     as {w.actor} · {w.ws}

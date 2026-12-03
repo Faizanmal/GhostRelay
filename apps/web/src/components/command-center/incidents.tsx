@@ -2,7 +2,7 @@
 
 import { Card, Button, Badge, Notice } from "@/components/ui";
 import { CommandCenterLayout } from "./layout";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 /**
  * Incidents Screen
@@ -65,6 +65,12 @@ export function IncidentsScreen() {
   ]);
 
   const [selectedIncident, setSelectedIncident] = useState<string | null>(null);
+
+  // The detail card renders below the list; bring it into view when it opens.
+
+  useEffect(() => {
+    if (selectedIncident) document.getElementById("cc-detail")?.scrollIntoView({ block: "start" });
+  }, [selectedIncident]);
 
   const severityBadge = (severity: Incident["severity"]) => {
     const tones = {
@@ -215,6 +221,7 @@ export function IncidentsScreen() {
       </div>
 
       {/* Detail view */}
+      <div id="cc-detail" className="scroll-mt-4" />
       {selectedIncident && (
         <Card
           title="Incident Details"

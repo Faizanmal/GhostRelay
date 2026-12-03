@@ -25,7 +25,7 @@ export default function FlowsHome() {
           <ul className="flex flex-col divide-y divide-border">
             {workspaces.map((w) => (
               <li key={w.ws}>
-                <Link className="flex flex-col py-3 hover:text-accent" href={`/flows/${w.ws}`}>
+                <Link className="flex flex-col py-3 hover:text-accent-fg" href={`/flows/${w.ws}`}>
                   <span className="font-medium">{w.name}</span>
                   <span className="text-xs text-muted">
                     as {w.actor} · {w.ws}
@@ -38,7 +38,7 @@ export default function FlowsHome() {
       ) : (
         <Notice>
           No local workspace yet. Create one on the{" "}
-          <Link className="text-accent hover:underline" href="/field">
+          <Link className="text-accent-fg underline" href="/field">
             field node
           </Link>{" "}
           page.
