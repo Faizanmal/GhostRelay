@@ -87,7 +87,7 @@ services:
     logging: *default-logging
 
   mosquitto:
-    image: eclipse-mosquitto:2.1.2-alpine
+    image: eclipse-mosquitto:2.1.4-alpine
     profiles: [mqtt, all, app]
     # The password file is generated at start from .env values, so no credentials are committed.
     entrypoint: ["/bin/sh", "/mosquitto/config/entrypoint.sh"]
