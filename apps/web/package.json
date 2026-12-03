@@ -30,7 +30,7 @@
     "@ghostrelay/twinforge": "workspace:*",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
-    "@xyflow/react": "12.12.1",
+    "@xyflow/react": "13.0.3",
     "next": "16.4.6",
     "pino": "catalog:",
     "qrcode": "1.5.4",
