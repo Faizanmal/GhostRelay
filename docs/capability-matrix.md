@@ -313,7 +313,7 @@ Status is per `docs/development/verification-report.md`. A row is `REAL` only wh
 | Database migrations (Alembic, pgvector) | REAL | `docs/test-reports/2026-12-03-infra-integration-after-fix.txt` (upgrade/downgrade/upgrade in a scratch database on PostgreSQL 18 + pgvector 0.8.7) |
 | Compose services and profiles | REAL (on this machine) | `docs/test-reports/2026-12-03-infra-integration.txt`, `2026-12-03-infra-integration-after-fix.txt` (postgres, redis, nats, mqtt, s3 up; init; readiness probes 4/4) |
 | Observability stack (OTel, Jaeger, Prometheus, Grafana) | EXPERIMENTAL | Configured. Telemetry export from the API is off by default |
-| CI workflow | UNIMPLEMENTED until first run on GitHub | `.github/workflows/ci.yml` (first push to `origin` on 2026-12-03; result not yet checked) |
+| CI workflow | REAL | `.github/workflows/ci.yml`: all 6 jobs (TypeScript, Python on PostgreSQL 18, E2E on PostgreSQL 18, integration with Compose, gitleaks, Kiroween compliance) passed on commit 848ed8b, https://github.com/Faizanmal/GhostRelay/actions/runs/47109552042. The first run failed: `setup-uv@v10` does not exist, and gitleaks flagged two false positives |
 
 ## Security controls (2026-12-03)
 

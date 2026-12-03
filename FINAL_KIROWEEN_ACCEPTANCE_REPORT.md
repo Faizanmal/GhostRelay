@@ -40,9 +40,10 @@ The 12 superseded status reports were moved to `docs/archive/2026-12-01-supersed
 | Blackout Labs | 65/65, including three experiments on real kernels | `2026-12-03-blackout-lab-tests.txt` |
 | Independent three-replica test (audit-written) | PASS | `2026-12-03-acceptance-three-replica.txt` |
 | API isolation and abuse probe (audit-written, live API) | 42 PASS, 2 FAIL at first run; both FAILs fixed (rate limit, CSP) | `2026-12-03-acceptance-api-isolation.txt`, `2026-12-03-ratelimit-tests.txt`, `2026-12-03-csp-nonce-check.txt` |
+| GitHub Actions CI on Linux (6 jobs; API, E2E and integration on PostgreSQL 18) | All 6 PASS on `848ed8b` | https://github.com/Faizanmal/GhostRelay/actions/runs/47109552042. The first run on `78d369f` failed: `astral-sh/setup-uv@v10` does not exist (pinned to v10.4.2), and gitleaks found 2 false positives (the cipher name quoted in docs; exact fingerprints in `.gitleaksignore`; `2026-12-03-gitleaks-history.txt`: 32 commits, no leaks) |
 | UI audit, axe-core, 14 routes at 1440 px and 390 px | Before: serious violations on 13 of 14 routes. After: none; no horizontal overflow | `2026-12-03-acceptance-ui-audit.txt`, `...-after-fix.txt`, `2026-12-03-lab-ui-audit.txt` |
 
-Not run: tests on a phone or a second machine, a real LLM or embedding model, a GPU render, a load test, gitleaks (not installed locally; CI runs it).
+Not run: tests on a phone or a second machine, a real LLM or embedding model, a GPU render, a load test.
 
 ## 4. Distributed-systems verification
 
@@ -83,6 +84,7 @@ All in one OS process or same-machine browsers. Nodes are real Ghost Kernels wit
 | D-9 | Low | Stale spec checkboxes, contradictory status docs, missing ADRs 0029 and 0030 | Fixed (section 2) |
 | D-10 | **High (data loss)** | The migration roundtrip integration test downgraded the database configured in `.env` to `base`. Running it emptied the local Compose database (users, workspaces, audit log, knowledge documents) | Fixed: the test uses a scratch database it creates and drops. Migration 0002 no longer fails when the cluster-wide role is shared. A new steering rule forbids destructive tests on the configured database. **The data is lost; there was no backup** |
 | D-11 | Medium | Blackout "Site Partition and Heal" cut one link of three, so the third node relayed around it; no-data-loss checked only 2 of 3 nodes | Fixed: the whole site is isolated, and every node in scope is checked |
+| D-14 | High (CI) | CI could not start: `setup-uv@v10` is not a published tag; gitleaks flagged two false positives in history | Fixed: pinned to v10.4.2; reviewed fingerprints ignored; CI green |
 | D-13 | Low | Intermittent: the Knowledge Hub E2E journey failed once (`kb-ws-name` not visible within 15 s after opening the workspace) in `2026-12-03T08-19-02-verify.md`, a run made during the video recording. It passed in every other run today, including 12/12 in `2026-12-03-knowledge-e2e-repeat6.txt`. Signup had succeeded, so the rate limit is not the cause; the root cause is not established | Open, documented |
 | D-12 | Low | 7 unused imports in the field runtime and sample screens (registration had moved to the TimeMachine composition) | Removed; web lint has 0 warnings |
 
@@ -133,7 +135,7 @@ My scores (1–10) are judgments from the verified evidence, not measurements.
 **Submission checklist**
 
 1. Upload `out/kiroween/GhostRelay-Kiroween-2026-Demo.mp4` to YouTube as public; put the link in `README.md` (Demo section) and on Devpost. Optional: re-record the first shot with the API on the local profile, and add 15–20 s showing `.kiro/`.
-2. Check the CI run on GitHub after the push.
+2. CI is green on `main` (section 3). Check it again after any further push.
 3. Confirm eligibility (O-2 in `docs/blockers.md`) and re-read the Devpost Rules tab.
 
 ## 10. Remaining limitations
