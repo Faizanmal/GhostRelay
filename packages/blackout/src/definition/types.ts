@@ -4,7 +4,7 @@
  *
  * Scope:
  * - Define experiments with faults, assertions, safety bounds
- * - Record all state changes as signed ledger events
+ * - Record state changes in the run record and report (signed ledger events: not implemented yet)
  * - Protect against unintended failures: require explicit scope, lab mode, watchdog timer
  */
 
@@ -267,7 +267,7 @@ export interface ExperimentReport {
     timestamp: string;
     faultId: string;
     event: "injected" | "removed" | "failed";
-    detail?: string;
+    detail?: string | undefined;
   }[];
   eventStream: {
     nodeId: string;

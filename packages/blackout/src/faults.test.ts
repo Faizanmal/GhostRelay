@@ -12,8 +12,8 @@ import {
   clearAllFaults,
   getActiveFaults,
   isPartitioned,
-} from "./faults/index.js";
-import type { PartitionFault, DelayFault, CorruptFault } from "./definition/types.js";
+} from "./faults/index";
+import type { PartitionFault, DelayFault, CorruptFault } from "./definition/types";
 
 describe("Fault Injection", () => {
   it("creates a fault injector", () => {

@@ -37,9 +37,9 @@ export type {
   ExperimentRun,
   ExperimentReport,
   Scenario,
-} from "./definition/index.js";
+} from "./definition/index";
 
-export { validateExperiment, isLabMode, isComplete } from "./definition/index.js";
+export { validateExperiment, isLabMode, isComplete } from "./definition/index";
 
 // Faults module
 export {
@@ -49,21 +49,17 @@ export {
   removeFault,
   clearAllFaults,
   getActiveFaults,
-} from "./faults/index.js";
-export type { FaultInjector } from "./faults/index.js";
+} from "./faults/index";
+export type { FaultInjector } from "./faults/index";
 
 // Assertions module
-export {
-  evaluateAssertion,
-  allAssertionsPassed,
-  countPassedAssertions,
-} from "./assertions/index.js";
+export { evaluateAssertion, allAssertionsPassed, countPassedAssertions } from "./assertions/index";
 
 // Runner module
-export { ExperimentRunner, createExperimentRunner } from "./runner/index.js";
+export { ExperimentRunner, createExperimentRunner } from "./runner/index";
 
 // Report module
-export { generateReport, reportToJSON, reportToMarkdown } from "./report/index.js";
+export { generateReport, reportToJSON, reportToMarkdown } from "./report/index";
 
 // Scenarios module
 export {
@@ -77,4 +73,17 @@ export {
   builtInScenarios,
   getScenario,
   listScenarios,
-} from "./scenarios/index.js";
+} from "./scenarios/index";
+
+// Lab harness (in-memory nodes, simulated network)
+export { runLabExperiment, labUnsupportedReason, faultyLink, emptyStats } from "./lab/index";
+export type {
+  LabOptions,
+  LabResult,
+  LabSnapshot,
+  LabNodeStatus,
+  LabLogEntry,
+  LabLogKind,
+  LinkLike,
+  LinkFaultStats,
+} from "./lab/index";

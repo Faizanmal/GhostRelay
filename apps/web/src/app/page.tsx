@@ -9,6 +9,11 @@ const MODULES: { href: string; name: string; detail: string }[] = [
   { href: "/mind", name: "GhostMind", detail: "Agent investigations, human approval" },
   { href: "/knowledge", name: "Knowledge Hub", detail: "Documents and cited answers" },
   { href: "/verify", name: "Verify evidence", detail: "Check an evidence pack offline" },
+  {
+    href: "/lab",
+    name: "Blackout Labs",
+    detail: "Outage experiments on lab nodes (SIMULATED network)",
+  },
 ];
 
 export default function HomePage() {
@@ -24,7 +29,7 @@ export default function HomePage() {
         <div className="flex flex-wrap gap-3 pt-2">
           <Link
             href="/signup"
-            className="min-h-10 rounded-md bg-accent px-4 py-2 text-sm font-medium text-black hover:opacity-90"
+            className="min-h-10 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90"
           >
             Create an account
           </Link>
@@ -56,15 +61,15 @@ export default function HomePage() {
         </ul>
         <p className="text-sm text-muted">
           Layout previews with sample data, labeled SIMULATED:{" "}
-          <Link className="text-accent hover:underline" href="/nodes">
+          <Link className="text-accent-fg underline" href="/nodes">
             Nodes
           </Link>
           ,{" "}
-          <Link className="text-accent hover:underline" href="/incidents">
+          <Link className="text-accent-fg underline" href="/incidents">
             Incidents
           </Link>
           ,{" "}
-          <Link className="text-accent hover:underline" href="/approvals">
+          <Link className="text-accent-fg underline" href="/approvals">
             Approvals
           </Link>
           .

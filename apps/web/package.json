@@ -15,6 +15,7 @@
     "e2e:install": "playwright install chromium"
   },
   "dependencies": {
+    "@ghostrelay/blackout": "workspace:*",
     "@ghostrelay/contracts": "workspace:*",
     "@ghostrelay/domain": "workspace:*",
     "@ghostrelay/fieldops": "workspace:*",

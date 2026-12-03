@@ -16,7 +16,7 @@ import {
   builtInScenarios,
   getScenario,
   listScenarios,
-} from "./scenarios/index.js";
+} from "./scenarios/index";
 
 describe("Scenarios", () => {
   const scope = { nodeIds: ["node-a", "node-b", "node-c"] };

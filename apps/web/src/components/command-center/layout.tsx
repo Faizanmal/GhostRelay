@@ -36,6 +36,7 @@ export const COMMAND_CENTER_NAV: NavItem[] = [
   { id: "mind", label: "🧠 GhostMind", href: "/mind" },
   { id: "knowledge", label: "📚 Knowledge Hub", href: "/knowledge" },
   { id: "verify", label: "🔐 Verify evidence", href: "/verify" },
+  { id: "lab", label: "🧪 Blackout Labs", href: "/lab" },
   { id: "nodes", label: "🖥 Nodes (sample)", href: "/nodes" },
   { id: "incidents", label: "⚠️ Incidents (sample)", href: "/incidents" },
   { id: "approvals", label: "✅ Approvals (sample)", href: "/approvals" },
@@ -76,23 +77,26 @@ export function CommandCenterLayout({
             {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
           </div>
 
-          {/* Global search */}
-          <div className="flex-1 max-w-xs">
-            <input
-              type="search"
-              placeholder="Search (Cmd+K)…"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                onSearch?.(e.target.value);
-              }}
-              className="
+          {/* Filter box: only on screens that pass onSearch, so it never shows as a dead control. */}
+          {onSearch && (
+            <div className="flex-1 max-w-xs">
+              <input
+                type="search"
+                aria-label="Filter this list"
+                placeholder="Filter this list…"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  onSearch?.(e.target.value);
+                }}
+                className="
                 w-full h-10 rounded-md border border-border bg-background px-3
                 text-sm text-foreground placeholder-muted
                 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
               "
-            />
-          </div>
+              />
+            </div>
+          )}
 
           {/* Header actions */}
           {actions && <div className="flex gap-2">{actions}</div>}
@@ -134,7 +138,7 @@ export function CommandCenterLayout({
                 </strong>
                 Sample data for layout preview. Nothing on this screen comes from your workspaces or
                 devices, and its actions do nothing. Real data lives under{" "}
-                <a className="text-accent underline" href="/workspaces">
+                <a className="text-accent-fg underline" href="/workspaces">
                   Workspaces
                 </a>{" "}
                 and the module screens in the sidebar.
@@ -196,7 +200,7 @@ function NavButton({ item }: { item: NavItem }) {
         <span>{item.label}</span>
       </span>
       {item.badge && (
-        <span className="text-xs bg-accent/20 text-accent px-2 py-1 rounded-full">
+        <span className="text-xs bg-accent/20 text-accent-fg px-2 py-1 rounded-full">
           {item.badge}
         </span>
       )}

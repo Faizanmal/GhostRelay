@@ -12,13 +12,13 @@
     "./faults": "./src/faults/index.ts",
     "./assertions": "./src/assertions/index.ts",
     "./report": "./src/report/index.ts",
-    "./scenarios": "./src/scenarios/index.ts"
+    "./scenarios": "./src/scenarios/index.ts",
+    "./lab": "./src/lab/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run",
-    "bench": "vitest run --config bench/vitest.config.ts"
+    "test": "vitest run"
   },
   "dependencies": {
     "@ghostrelay/kernel": "workspace:*",

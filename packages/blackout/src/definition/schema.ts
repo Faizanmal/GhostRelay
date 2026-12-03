@@ -6,7 +6,7 @@
  */
 
 import { z } from "zod";
-import type { ExperimentDefinition } from "./types.js";
+import type { ExperimentDefinition } from "./types";
 
 // Fault schemas
 const PartitionFaultSchema = z.object({

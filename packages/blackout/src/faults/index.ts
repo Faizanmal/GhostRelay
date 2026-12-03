@@ -10,7 +10,7 @@ import type {
   PartitionFault,
   InferenceDownFault,
   TwinSensorLossFault,
-} from "../definition/types.js";
+} from "../definition/types";
 
 /**
  * FaultInjector: applies faults to in-flight data without mutating storage.

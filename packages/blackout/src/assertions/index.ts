@@ -16,7 +16,7 @@ import type {
   SuspectMarkedAssertion,
   UIDetectedAssertion,
   CustomAssertion,
-} from "../definition/types.js";
+} from "../definition/types";
 import type { Cut } from "@ghostrelay/timemachine";
 
 /**
@@ -84,9 +84,9 @@ function evaluateConvergenceTime(
   run: ExperimentRun,
   recordedAtMs: number,
 ): AssertionResult {
-  const convergenceMs = run.nodeStates.find((ns) => ns.convergedAtMs)?.convergedAtMs;
+  const convergenceMs = run.nodeStates.find((ns) => ns.convergedAtMs !== undefined)?.convergedAtMs;
 
-  if (!convergenceMs) {
+  if (convergenceMs === undefined) {
     return {
       id: `convergence-${recordedAtMs}`,
       kind: "convergence-time",

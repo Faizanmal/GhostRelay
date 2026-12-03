@@ -3,7 +3,8 @@
  *
  * Requirement R1, R4: Runner with watchdog, abort, restoration verification.
  * Implements the experiment state machine: Defined → Armed → Running → Restoring → Verified/Failed → Reported
- * Requirement R3: Records all state changes as signed ledger events.
+ * Requirement R3 (partial): state changes are kept in the in-memory run record and the report. Writing them
+ * to the ledger as signed events is not implemented yet (tasks.md BL-01).
  */
 
 import type {
@@ -11,14 +12,10 @@ import type {
   ExperimentRun,
   ExperimentState,
   AssertionResult,
-} from "../definition/types.js";
-import { isComplete, validateExperiment } from "../definition/schema.js";
-import { createFaultInjector, applyFault, removeFault, clearAllFaults } from "../faults/index.js";
-import {
-  evaluateAssertion,
-  allAssertionsPassed,
-  countPassedAssertions,
-} from "../assertions/index.js";
+} from "../definition/types";
+import { isComplete, validateExperiment } from "../definition/schema";
+import { createFaultInjector, applyFault, removeFault, clearAllFaults } from "../faults/index";
+import { evaluateAssertion, allAssertionsPassed, countPassedAssertions } from "../assertions/index";
 import type { Cut } from "@ghostrelay/timemachine";
 
 /**
@@ -126,7 +123,13 @@ export class ExperimentRunner {
 
     // Set watchdog timer (R1)
     const maxDurationMs = this.run.definition.maxDurationMs;
+    // The watchdog is a safety bound: faults must never outlive maxDurationMs, so it removes them itself.
     this.watchdogTimer = setTimeout(() => {
+      this.watchdogTimer = null;
+      if (this.run.state !== "running") return;
+      this.clearInjectedFaults();
+      this.run.restoreStartedAtMs = Date.now();
+      this.run.failureReason = "watchdog: maxDurationMs exceeded, faults removed";
       this.run.state = "restoring";
     }, maxDurationMs);
   }
@@ -141,6 +144,19 @@ export class ExperimentRunner {
       status,
       witnessedAtMs: Date.now(),
     });
+  }
+
+  /**
+   * Record a node's measured state. `convergedAtMs` is the time from restore start until the node agreed with
+   * every other node (a duration, as the convergence-time assertion and the report read it).
+   */
+  recordNodeState(
+    nodeId: string,
+    patch: { stateHashBefore?: string; stateHashAfter?: string; convergedAtMs?: number },
+  ): void {
+    const ns = this.run.nodeStates.find((n) => n.nodeId === nodeId);
+    if (!ns) throw new Error(`node ${nodeId} is not in the experiment scope`);
+    Object.assign(ns, patch);
   }
 
   /**
@@ -167,43 +183,55 @@ export class ExperimentRunner {
     return results;
   }
 
-  /**
-   * Restore baseline: stop injecting faults.
-   * Requirement R1: verification step (optional rollback).
-   */
-  async restore(): Promise<void> {
-    if (this.run.state !== "running") {
-      throw new Error(`Cannot restore from state ${this.run.state}`);
-    }
-
-    this.run.restoreStartedAtMs = Date.now();
-    this.run.state = "restoring";
-
-    // Clear all faults
-    for (const injector of this.faultInjectors.values()) {
-      clearAllFaults(injector);
-      for (const log of this.run.faultInjectionLog) {
-        if (!log.removedAtMs) {
-          log.removedAtMs = Date.now();
-        }
-      }
-    }
-
-    // Wait for baseline restoration (with timeout)
-    const restoreTimeoutMs = this.run.definition.rollback?.restoreTimeoutMs ?? 10000;
-    const restoreDeadline = Date.now() + restoreTimeoutMs;
-
-    while (Date.now() < restoreDeadline) {
-      // Check if baseline is restored
-      // In a real implementation, this would compare state hashes
-      // For now, we assume restoration succeeds
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-
-    this.run.state = "verified";
-    this.run.restoreCompletedAtMs = Date.now();
+  private clearInjectedFaults(): void {
+    for (const injector of this.faultInjectors.values()) clearAllFaults(injector);
+    const now = Date.now();
+    for (const log of this.run.faultInjectionLog) log.removedAtMs ??= now;
   }
 
+  private faultsRemaining(): number {
+    let n = 0;
+    for (const injector of this.faultInjectors.values()) n += injector.activeFaults.size;
+    return n;
+  }
+
+  /**
+   * Restore baseline: remove every fault, then verify restoration.
+   * Verification = no fault remains on any injector AND, when given, `probe` (for example "all replicas
+   * converged") returns true within `rollback.restoreTimeoutMs`. Without a probe only fault removal is
+   * verified; data convergence is then the caller's assertion, not a claim of this method.
+   * Requirement R1: a run is "verified" only if restoration was actually observed, otherwise "failed".
+   */
+  async restore(probe?: () => boolean | Promise<boolean>): Promise<void> {
+    if (this.run.state !== "running" && this.run.state !== "restoring") {
+      throw new Error(`Cannot restore from state ${this.run.state}`);
+    }
+    if (this.watchdogTimer) {
+      clearTimeout(this.watchdogTimer);
+      this.watchdogTimer = null;
+    }
+    this.run.restoreStartedAtMs ??= Date.now();
+    this.run.state = "restoring";
+    this.clearInjectedFaults();
+
+    const deadline = Date.now() + (this.run.definition.rollback?.restoreTimeoutMs ?? 10000);
+    let restored = this.faultsRemaining() === 0;
+    while (restored && probe && !(await probe())) {
+      if (Date.now() >= deadline) {
+        restored = false;
+        break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    this.run.endedAtMs = Date.now();
+    if (restored) {
+      this.run.state = "verified";
+      this.run.restoreCompletedAtMs = Date.now();
+    } else {
+      this.run.state = "failed";
+      this.run.failureReason = `baseline not restored within the timeout${this.run.failureReason ? `; ${this.run.failureReason}` : ""}`;
+    }
+  }
   /**
    * Abort the experiment (user-initiated or watchdog).
    * Requirement R1: abort control removes all faults and verifies restoration.

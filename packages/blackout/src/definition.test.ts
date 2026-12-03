@@ -5,8 +5,8 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { validateExperiment, isComplete, isLabMode } from "./definition/index.js";
-import type { ExperimentDefinition } from "./definition/types.js";
+import { validateExperiment, isComplete, isLabMode } from "./definition/index";
+import type { ExperimentDefinition } from "./definition/types";
 
 describe("Experiment Definition", () => {
   it("validates a complete experiment", () => {

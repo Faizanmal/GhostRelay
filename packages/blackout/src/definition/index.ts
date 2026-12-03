@@ -26,6 +26,6 @@ export type {
   ExperimentRun,
   ExperimentReport,
   Scenario,
-} from "./types.js";
+} from "./types";
 
-export { validateExperiment, isLabMode, isComplete } from "./schema.js";
+export { validateExperiment, isLabMode, isComplete } from "./schema";

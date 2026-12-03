@@ -5,15 +5,17 @@
  * Reports contain assertions, fault timeline, event stream, topology and topology.
  */
 
-import type { ExperimentRun, ExperimentReport } from "../definition/types.js";
-import { countPassedAssertions, allAssertionsPassed } from "../assertions/index.js";
+import type { ExperimentRun, ExperimentReport } from "../definition/types";
+import { countPassedAssertions, allAssertionsPassed } from "../assertions/index";
 
 /**
  * Generate a report from an experiment run.
  * Only recorded results; no speculation or hardcoded success metrics.
  */
 export function generateReport(run: ExperimentRun): ExperimentReport {
-  const convergenceTimeMs = run.nodeStates.find((ns) => ns.convergedAtMs)?.convergedAtMs;
+  const convergenceTimeMs = run.nodeStates.find(
+    (ns) => ns.convergedAtMs !== undefined,
+  )?.convergedAtMs;
   const recoveryTimeMs = run.restoreCompletedAtMs
     ? run.restoreCompletedAtMs - (run.restoreStartedAtMs ?? 0)
     : undefined;
@@ -48,7 +50,10 @@ export function generateReport(run: ExperimentRun): ExperimentReport {
     status: obs.status,
   }));
 
-  const pass = allAssertionsPassed(run);
+  // A run passes only if restoration was verified and every recorded assertion passed. Runs that were
+  // aborted, failed restoration or never reached restore are reported as FAIL even with passing assertions.
+  const restorationOk = ["verified", "reported"].includes(run.state);
+  const pass = restorationOk && allAssertionsPassed(run);
   const passedCount = countPassedAssertions(run);
 
   const markdown = generateMarkdown(run, pass, passedCount, convergenceTimeMs, recoveryTimeMs);

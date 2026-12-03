@@ -14,7 +14,7 @@ import type {
   ClockSkewFault,
   InferenceDownFault,
   TwinSensorLossFault,
-} from "../definition/types.js";
+} from "../definition/types";
 
 /**
  * Scenario 1: Site partition and heal
@@ -24,7 +24,7 @@ export const sitePartitionAndHeal: Scenario = {
   id: "site-partition-heal",
   name: "Site Partition and Heal",
   description:
-    "Two sites become partitioned, then reconnect. Verifies that divergent changes converge after healing.",
+    "One site loses every link, keeps working offline, then reconnects. Verifies that divergent changes converge after healing.",
   createExperiment: (scope) => {
     const [node1, node2] = scope.nodeIds;
 
@@ -32,14 +32,15 @@ export const sitePartitionAndHeal: Scenario = {
       throw new Error("Site partition scenario requires at least 2 nodes");
     }
 
+    // The first site loses every link (both directions), so no other node can relay around the cut.
+    const others = scope.nodeIds.filter((n) => n !== node1);
     const partitionFault: PartitionFault = {
       kind: "partition",
-      blocked: [
-        { from: node1, to: node2 },
-        { from: node2, to: node1 },
-      ],
+      blocked: others.flatMap((n) => [
+        { from: node1, to: n },
+        { from: n, to: node1 },
+      ]),
     };
-
     const faults: Fault[] = [partitionFault];
 
     return {
@@ -56,7 +57,8 @@ export const sitePartitionAndHeal: Scenario = {
         },
         {
           kind: "no-data-loss",
-          nodeIds: [node1, node2],
+          // Every node in scope must end with the same events, not just the first two.
+          nodeIds: [...scope.nodeIds],
         },
       ],
       maxDurationMs: 30000,
@@ -107,7 +109,8 @@ export const flappingLink: Scenario = {
         },
         {
           kind: "no-data-loss",
-          nodeIds: [node1, node2],
+          // Every node in scope must end with the same events, not just the first two.
+          nodeIds: [...scope.nodeIds],
         },
       ],
       maxDurationMs: 30000,

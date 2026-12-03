@@ -5,8 +5,8 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { createExperimentRunner } from "./runner/index.js";
-import type { ExperimentDefinition } from "./definition/types.js";
+import { createExperimentRunner } from "./runner/index";
+import type { ExperimentDefinition } from "./definition/types";
 
 describe("Experiment Runner", () => {
   let definition: ExperimentDefinition;
@@ -127,6 +127,28 @@ describe("Experiment Runner", () => {
     expect(runner.getState()).toBe("verified");
     const run = runner.getRun();
     expect(run.restoreCompletedAtMs).toBeGreaterThan(0);
+  });
+
+  it("marks the run failed when the restoration probe never succeeds", async () => {
+    const runner = createExperimentRunner({
+      ...definition,
+      rollback: { restoreBaseline: true, restoreTimeoutMs: 150 },
+    });
+    await runner.arm(["node-a", "node-b"]);
+    await runner.start();
+    await runner.restore(() => false);
+    expect(runner.getState()).toBe("failed");
+    expect(runner.getRun().failureReason).toContain("not restored");
+  });
+
+  it("verifies restoration when the probe succeeds, without waiting out the timeout", async () => {
+    const runner = createExperimentRunner(definition);
+    await runner.arm(["node-a", "node-b"]);
+    await runner.start();
+    const t0 = Date.now();
+    await runner.restore(() => true);
+    expect(runner.getState()).toBe("verified");
+    expect(Date.now() - t0).toBeLessThan(2000);
   });
 
   it("aborts the experiment", async () => {

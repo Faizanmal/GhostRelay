@@ -6,8 +6,8 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { generateReport, reportToJSON, reportToMarkdown } from "./report/index.js";
-import type { ExperimentRun } from "./definition/types.js";
+import { generateReport, reportToJSON, reportToMarkdown } from "./report/index";
+import type { ExperimentRun } from "./definition/types";
 
 describe("Report Generation", () => {
   function createSampleRun(): ExperimentRun {
