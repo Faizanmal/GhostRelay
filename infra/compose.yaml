@@ -132,7 +132,7 @@ services:
     logging: *default-logging
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.165.0
+    image: otel/opentelemetry-collector-contrib:0.166.0
     profiles: [observability, all]
     command: ["--config=/etc/otelcol/config.yaml"]
     volumes:
