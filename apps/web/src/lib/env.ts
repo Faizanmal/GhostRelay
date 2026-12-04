@@ -22,6 +22,19 @@ export class ConfigError extends Error {
   }
 }
 
+/**
+ * Hardened profiles require https to the hub API. The one exception is a single-label hostname such as
+ * `api`: a container-network service name that resolves only inside the host, so the traffic never crosses
+ * a network. Any dotted name, IP address or `localhost` still needs https.
+ */
+function isAllowedHardenedApiUrl(url: URL): boolean {
+  if (url.protocol === "https:") return true;
+  return (
+    url.protocol === "http:" &&
+    /^[a-z][a-z0-9-]*$/.test(url.hostname) &&
+    url.hostname !== "localhost"
+  );
+}
 export function parseEnv(source: Record<string, string | undefined>): ServerEnv {
   const result = ServerEnvSchema.safeParse(source);
   if (!result.success) {
@@ -34,7 +47,7 @@ export function parseEnv(source: Record<string, string | undefined>): ServerEnv 
   if (isHardenedProfile(env.GR_ENV) && env.GR_LOG_LEVEL === "debug") {
     throw new ConfigError(`Invalid configuration: GR_LOG_LEVEL must not be debug in ${env.GR_ENV}`);
   }
-  if (isHardenedProfile(env.GR_ENV) && new URL(env.GR_API_BASE_URL).protocol !== "https:") {
+  if (isHardenedProfile(env.GR_ENV) && !isAllowedHardenedApiUrl(new URL(env.GR_API_BASE_URL))) {
     throw new ConfigError(`Invalid configuration: GR_API_BASE_URL must use https in ${env.GR_ENV}`);
   }
   return env;

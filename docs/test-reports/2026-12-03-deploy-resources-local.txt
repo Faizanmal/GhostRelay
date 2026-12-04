@@ -1,0 +1,10 @@
+idle memory (docker stats, after smoke, flow and browser tests; host has 15.5 GiB):
+ghostrelay-prod-caddy-1 mem=12.95MiB / 15.46GiB
+ghostrelay-prod-web-1 mem=81.53MiB / 15.46GiB
+ghostrelay-prod-api-1 mem=117.2MiB / 15.46GiB
+ghostrelay-prod-postgres-1 mem=28.36MiB / 15.46GiB
+log bytes scanned: 31699
+postgres password present in logs: False
+encryption key present in logs: False
+session cookie token pattern in logs: False
+host-published ports: only caddy 80/443 (mapped to 8080/8443 for this local test)

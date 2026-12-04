@@ -135,3 +135,22 @@ def test_kek_must_be_32_bytes_base64url() -> None:
 def test_cookie_security_defaults_by_profile() -> None:
     assert make().secure_cookies is False
     assert make(env="staging", key_encryption_key="a" * 43).secure_cookies is True
+
+
+def test_repo_root_is_none_for_the_container_layout_and_found_in_a_checkout() -> None:
+    from pathlib import Path
+
+    from ghostrelay_api import config
+
+    # Regression: in the Docker image the module is /app/src/ghostrelay_api/config.py, which has no fourth
+    # parent. `parents[4]` raised IndexError at import, so the container could never start.
+    assert config.find_repo_root(Path("/app/src/ghostrelay_api/config.py")) is None
+    checkout = Path("/work/repo/services/api/src/ghostrelay_api/config.py")
+    assert config.find_repo_root(checkout) == Path("/work/repo").resolve()
+
+
+def test_env_files_are_empty_without_a_repo_root(monkeypatch: pytest.MonkeyPatch) -> None:
+    from ghostrelay_api import config
+
+    monkeypatch.setattr(config, "REPO_ROOT", None)
+    assert config.env_files("production") == ()

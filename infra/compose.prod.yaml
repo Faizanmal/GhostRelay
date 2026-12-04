@@ -1,0 +1,120 @@
+# GhostRelay single-VPS stack: Caddy (HTTPS) -> web (Next.js) -> api (FastAPI) -> PostgreSQL 18 + pgvector.
+# Only Caddy publishes ports (80, 443). Everything else is on the private network.
+#
+#   cp .env.production.example .env.production   # or: ./scripts/deploy/make-env.sh your.domain
+#   docker compose -f infra/compose.prod.yaml --env-file .env.production up -d --build
+#
+# Runs on its own project name and volumes, so it never touches the development stack (infra/compose.yaml).
+name: ghostrelay-prod
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg18-trixie
+    environment:
+      POSTGRES_USER: ${GR_POSTGRES_USER:?set in .env.production}
+      POSTGRES_PASSWORD: ${GR_POSTGRES_PASSWORD:?set in .env.production}
+      POSTGRES_DB: ${GR_POSTGRES_DB:?set in .env.production}
+    volumes:
+      # PostgreSQL 18 images keep data under /var/lib/postgresql/<major>/docker.
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+    logging: *default-logging
+
+  # One-shot: applies Alembic migrations, then exits. The API starts only after it succeeds.
+  migrate:
+    build:
+      context: ../services/api
+      dockerfile: Dockerfile
+    image: ghostrelay-api:prod
+    command: ["ghostrelay-api", "migrate"]
+    environment:
+      GR_ENV: production
+      GR_LOG_FORMAT: json
+      GR_ENABLED_DEPENDENCIES: postgres
+      GR_DATABASE_URL: postgresql+psycopg://${GR_POSTGRES_USER}:${GR_POSTGRES_PASSWORD}@postgres:5432/${GR_POSTGRES_DB}
+      GR_KEY_ENCRYPTION_KEY: ${GR_KEY_ENCRYPTION_KEY:?set in .env.production}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+    logging: *default-logging
+
+  api:
+    image: ghostrelay-api:prod
+    command: ["ghostrelay-api", "serve"]
+    environment:
+      GR_ENV: production
+      GR_HOST: 0.0.0.0
+      GR_PORT: "8000"
+      GR_LOG_FORMAT: json
+      GR_ENABLED_DEPENDENCIES: postgres
+      GR_DATABASE_URL: postgresql+psycopg://${GR_POSTGRES_USER}:${GR_POSTGRES_PASSWORD}@postgres:5432/${GR_POSTGRES_DB}
+      GR_KEY_ENCRYPTION_KEY: ${GR_KEY_ENCRYPTION_KEY:?set in .env.production}
+      GR_SIGNUP_ENABLED: ${GR_SIGNUP_ENABLED:-false}
+    depends_on:
+      postgres: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health').status == 200 else 1)",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    logging: *default-logging
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/docker/web.Dockerfile
+    image: ghostrelay-web:prod
+    environment:
+      GR_ENV: production
+      GR_LOG_LEVEL: info
+      # Single-label service name on the private Docker network: the one http URL production mode accepts.
+      GR_API_BASE_URL: http://api:8000
+      GR_API_TIMEOUT_MS: "5000"
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+    logging: *default-logging
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    environment:
+      GR_DOMAIN: ${GR_DOMAIN:?set in .env.production}
+    ports:
+      - "${GR_HTTP_PORT:-80}:80"
+      - "${GR_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web: { condition: service_healthy }
+    restart: unless-stopped
+    logging: *default-logging
+
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:

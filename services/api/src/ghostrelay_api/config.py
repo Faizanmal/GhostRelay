@@ -18,7 +18,15 @@ from typing import Annotated, Literal
 from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
+
+# In a source checkout this is the repository root. In the Docker image the code sits at /app/src, so there is
+# no such directory: configuration then comes only from environment variables (and `parents[4]` would crash).
+def find_repo_root(module_file: Path) -> Path | None:
+    parents = module_file.resolve().parents
+    return parents[4] if len(parents) > 4 else None
+
+
+REPO_ROOT: Path | None = find_repo_root(Path(__file__))
 
 # Values that must never be accepted in hardened profiles.
 _WEAK_SECRETS = frozenset({"", "changeme", "password", "postgres", "ghostrelay", "secret", "admin"})
@@ -306,7 +314,12 @@ def _url_password(value: SecretStr | None) -> str | None:
 
 
 def env_files(profile: str) -> tuple[Path, ...]:
-    """`.env` then `.env.<profile>` from the repo root. Later files override earlier ones."""
+    """`.env` then `.env.<profile>` from the repo root. Later files override earlier ones.
+
+    Empty when there is no repository root (container image): settings then come from the environment only.
+    """
+    if REPO_ROOT is None:
+        return ()
     return (REPO_ROOT / ".env", REPO_ROOT / f".env.{profile}")
 
 

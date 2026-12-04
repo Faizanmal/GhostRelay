@@ -1,0 +1,17 @@
+# Reverse proxy and automatic HTTPS (Let's Encrypt). Only ports 80 and 443 are published; the web app and API
+# stay on the private Docker network. GR_DOMAIN comes from .env.production.
+{$GR_DOMAIN} {
+	encode zstd gzip
+
+	# HSTS is sent only over HTTPS. The web app adds CSP (with a per-request nonce), X-Frame-Options,
+	# Referrer-Policy and Permissions-Policy itself.
+	header Strict-Transport-Security "max-age=31536000"
+
+	# The hub API is reached only through the web app's same-origin /hub proxy, never directly from outside.
+	reverse_proxy web:3000
+
+	log {
+		output stdout
+		format json
+	}
+}

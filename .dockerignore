@@ -1,0 +1,26 @@
+# Docker build context for infra/docker/web.Dockerfile (repository root). Keep secrets and build output out.
+.git
+.github
+.kiro
+.turbo
+.verify-clean
+temp_e
+out
+docs
+datasets
+scripts
+node_modules
+**/node_modules
+**/.next
+**/dist
+**/test-results
+**/playwright-report
+**/.venv
+**/.venv.*
+**/__pycache__
+services/api
+!services/api/package.json
+.env
+.env.*
+!.env.example
+*.log

@@ -35,4 +35,19 @@ describe("parseEnv", () => {
       "production",
     );
   });
+
+  it("allows http to a container-network service name in production, but never to a real address", () => {
+    expect(parseEnv({ GR_ENV: "production", GR_API_BASE_URL: "http://api:8000" }).GR_ENV).toBe(
+      "production",
+    );
+    for (const bad of [
+      "http://localhost:8000",
+      "http://127.0.0.1:8000",
+      "http://10.0.0.5:8000",
+      "http://api.example.com:8000",
+      "http://[::1]:8000",
+    ]) {
+      expect(() => parseEnv({ GR_ENV: "production", GR_API_BASE_URL: bad })).toThrow(/https/);
+    }
+  });
 });
