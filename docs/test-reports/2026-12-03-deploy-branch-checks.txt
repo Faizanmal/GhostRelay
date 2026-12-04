@@ -1,0 +1,6 @@
+branch deploy/vps @ 60989c5 (plus the uncommitted guide)
+pnpm format:check: exit 0 (All matched files use Prettier code style)
+pnpm lint: exit 0 (20/20 tasks)
+pnpm typecheck: exit 0 (20/20 tasks)
+pnpm --filter @ghostrelay/web test: exit 0 (22 passed, includes 1 new env test)
+uv run pytest (services/api): exit 0 (219 passed, 4 deselected, 323 s; includes 2 new config tests)

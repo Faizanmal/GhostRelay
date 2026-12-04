@@ -35,5 +35,6 @@ Format: Context, Decision, Alternatives considered, Consequences, Validation. St
 | [0029](0029-timemachine.md) | TimeMachine: replay, cuts and scenario forks over the ledger | Accepted. Recorded retroactively 2026-12-03 |
 | [0030](0030-blackout-labs.md) | Blackout Labs: scoped fault experiments, verified restoration, in-browser lab on real nodes | Accepted. Parts recorded retroactively 2026-12-03 |
 | [0031](0031-web-csp-and-auth-rate-limits.md) | Nonce CSP for the web app, per-client rate limits on anonymous auth endpoints | Accepted. Refines 0014, 0020 |
+| [0032](0032-single-vps-deployment.md) | Single-VPS deployment: Caddy, Docker Compose, same-origin API, tested backup and restore | Accepted. Refines 0019, 0031 |
 
 Template: copy any ADR and edit.

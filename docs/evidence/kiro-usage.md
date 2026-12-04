@@ -129,3 +129,8 @@ Dated, factual notes on how Kiro features shaped the build. Source material for 
 - A screenshot review of the first lab run showed the "partition" cut only one of three links, so the third node relayed around it (3 frames blocked, 4 ms to converge). The scenario now isolates a whole site. This was caught by looking at the UI, not by the passing test, and the test now asserts the isolation.
 - Mistake recorded honestly: running the project's own `--infra` integration tests against the developer database emptied it, because one test downgrades to `base`. The test now uses a scratch database. Lesson for the steering files: destructive test steps must never default to the configured database.
 - Kiro's bundled Next.js docs (`node_modules/next/dist/docs`, required by `apps/web/AGENTS.md`) were used for the CSP design rather than memory; the Next.js 16 `proxy.ts` convention differs from older `middleware.ts` guidance.
+
+## 2026-12-04 (single-VPS deployment)
+- Built the production stack spec-first from the existing ADRs (0019 hub tier, 0031 security) and verified it from a clean clone instead of trusting the images that already existed on the machine. The clean-clone run found two bugs that earlier local runs could not show: the API image crashed at import (`parents[4]`), and a first-boot PostgreSQL healthcheck race. A restore onto a throwaway server found a third (missing cluster-wide role).
+- The guide and `docs/blockers.md` keep the "tested vs untested" split explicit: a real certificate and a small VM are unverified.
+- Docker's install steps and image tags were read from the official docs and registries on the day, not from memory.
