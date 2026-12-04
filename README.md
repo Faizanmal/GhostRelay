@@ -140,6 +140,8 @@ A 2 min 45 s video: a Blackout Labs partition experiment on three nodes (SIMULAT
 
 **Link:** [GhostRelay – Kiroween 2026 (YouTube)](https://youtu.be/kUJpsga3MEs)
 
+**Live instance:** <https://ghostrelay.faizanmalik.me>. Blackout Labs (`/lab`), FieldOps, TwinForge, FlowEngine, GhostMind and the evidence verifier run in your browser and keep their data there. Sign-in and the Knowledge Hub run on the server; signup is closed (a demo login is given in the Devpost testing instructions). Self-hosting: [`docs/deployment/vps.md`](docs/deployment/vps.md).
+
 ---
 
 ## Documentation

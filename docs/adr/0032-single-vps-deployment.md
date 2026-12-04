@@ -25,5 +25,5 @@ The submission needs an optional hosted demo on one small virtual machine with a
 ## Consequences
 
 - Evidence: `docs/test-reports/2026-12-03-deploy-*` (image builds, clean-clone deploy, smoke, flow, browser, backup, restore, restart persistence, failure modes, resources).
-- **Not verified:** a real Let's Encrypt certificate, a public IP, a small VM (build memory), and IPv6. The per-IP rate limiter sees only the web proxy's address (docs/blockers.md).
+- **Verified after deployment (2026-12-04):** a real Let's Encrypt certificate, a public IP and the build on the VM (`docs/test-reports/2026-12-04-live-*.txt`). **Still not verified:** peak build memory on that VM and IPv6. The per-IP rate limiter sees only the web proxy's address (docs/blockers.md).
 - Operator steps: `docs/deployment/vps.md`.
