@@ -68,12 +68,11 @@ docker compose version
 
 ```bash
 sudo mkdir -p /opt/ghostrelay && sudo chown "$USER": /opt/ghostrelay
-git clone --branch deploy/vps https://github.com/Faizanmal/GhostRelay.git /opt/ghostrelay
+git clone https://github.com/Faizanmal/GhostRelay.git /opt/ghostrelay
 cd /opt/ghostrelay
 git log --oneline -1
 ```
 
-(`deploy/vps` is the branch with the deployment files. Once you merge it into `main`, drop `--branch deploy/vps`.)
 
 ## 4. Create the secrets file
 
@@ -203,6 +202,5 @@ gr down -v                                             # DELETES THE DATABASE. B
 
 ## 12. After it works
 
-1. Merge `deploy/vps` into `main` (the branch passed unit, lint and type checks; CI runs on the merge).
-2. Add the URL to the README (`## Demo`) and the Devpost form.
-3. Run the smoke test once more from a different network (for example your phone's mobile data).
+1. Add the URL to the README (`## Demo`) and the Devpost form.
+2. Run the smoke test once more from a different network (for example your phone's mobile data).
